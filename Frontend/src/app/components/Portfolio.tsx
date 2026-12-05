@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import FeaturedProjects from "./FeaturedProjects";
 import HeroPortrait from "./HeroPortrait";
+import LivePresence from "./presence/LivePresence";
 import Capabilities from "./Capabilities";
 import { Experience, SectionHeading } from "./Editorial";
 import GitHubActivity from "./github/GitHubActivity";
@@ -39,8 +40,11 @@ export default function Portfolio() {
               </Link>
             </div>
           </div>
-          <HeroPortrait />
+          <div className="hero-visual">
+            <HeroPortrait />
+          </div>
         </div>
+        <LivePresence />
         <div className="hero-bottom eyebrow">
           <span>SOFTWARE ENGINEERING / DESIGN / RESEARCH</span>
           <span>SCROLL TO EXPLORE ↓</span>

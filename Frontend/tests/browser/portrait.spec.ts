@@ -1,6 +1,16 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+// Keep existing layout/portrait checks independent of live third-party presence.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.lanyard.rest/v1/users/*", (route) =>
+    route.fulfill({ status: 503, json: { success: false } }),
+  );
+  await page.routeWebSocket("wss://api.lanyard.rest/socket", (socket) => {
+    void socket.close({ code: 1011, reason: "Presence is tested separately" });
+  });
+});
+
 test("halftone portrait looks in eight cursor directions and retains the hover pose", async ({
   page,
 }) => {

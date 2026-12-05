@@ -49,11 +49,17 @@ npm run test:e2e
 
 The portrait uses ten local SVG halftone frames, including the neutral and thumbs-up views. [Source mapping and artwork rebuild instructions](artwork/portraits/README.md).
 
+## Live Discord presence
+
+The Currently panel beneath FIG. 01 uses the owner's confirmed public account and shows status, activity, workspace, elapsed time, custom status, Spotify, and devices. [Configuration, privacy controls, and architecture](docs/lanyard-presence.md).
+
 ## Documentation
 
 - [Design system](docs/design-system.md)
+- [Lanyard integration](docs/lanyard-presence.md)
 - [GitHub integration and Vercel setup](docs/github-integration.md)
-- [Implementation and validation report](../report.md)
+- [Current implementation and validation report](../report.md)
+- [Prior editorial redesign report](../report-editorial-portfolio-v2.md)
 - [Visual previews](../previews/README.md)
 
 No production deployment, push, or pull request is part of this local redesign.
