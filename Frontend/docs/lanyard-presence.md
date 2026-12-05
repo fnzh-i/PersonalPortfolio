@@ -1,6 +1,6 @@
 # Live presence beneath FIG. 01
 
-The compact Currently panel sits directly beneath the homepage portrait and caption. It uses the confirmed public Discord account `603162667825365012`. No Discord authentication, visitor account access, bot token, or Spotify OAuth is required.
+The Currently panel spans the homepage width beneath the hero text and FIG. 01 portrait. It uses the confirmed public Discord account `603162667825365012`. No Discord authentication, visitor account access, bot token, or Spotify OAuth is required.
 
 ## Reference implementation
 
@@ -70,6 +70,8 @@ Spotify progress is clamped to the supplied start/end window. Ended windows show
 ## Presentation
 
 The section uses the existing light/dark theme, paper/ink/cobalt palette, thin borders, square artwork, and small editorial labels. Status colors are centralized theme tokens and always accompanied by words. Long text wraps at 320px. Meaningful connection/status changes use small live regions; second-by-second clocks do not.
+
+Discord presence, current activity, and music sit in three horizontal columns. Container queries adapt to the available panel width: at 760px or less, two columns share the first row and music spans the second; at 500px or less, the sections stack. Custom status remains with the Discord identity. Dividers switch from vertical to horizontal as the layout wraps, and all enabled details remain visible.
 
 ## Verification
 

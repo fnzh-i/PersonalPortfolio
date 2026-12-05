@@ -175,52 +175,54 @@ export default function LivePresence({
         </p>
       </div>
       <div className="presence-body">
-        <div className="presence-identity">
-          <ActivityArtwork src={known?.user.avatar} label="FN.SH" avatar />
-          <div className="presence-identity-copy">
-            <p className="eyebrow">01 / Discord presence</p>
-            <p className="presence-name">
-              {known ? (
-                <a
-                  href={`https://discord.com/users/${known.user.id}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {known.user.displayName} ↗
-                </a>
-              ) : (
-                "FN.SH"
-              )}
-            </p>
-            {config.showStatus && (
-              <p className="presence-status" role="status" aria-atomic="true">
-                <span
-                  className="presence-dot"
-                  data-status={
-                    !snapshot.stale && known ? known.status : "unavailable"
-                  }
-                  aria-hidden="true"
-                />
-                {status
-                  ? `${snapshot.stale ? "Last known: " : ""}${status}`
-                  : snapshot.connection === "loading"
-                    ? "Loading Discord status…"
-                    : "Presence Unavailable"}
+        <div className="presence-profile">
+          <h3 className="eyebrow">01 / Discord presence</h3>
+          <div className="presence-identity">
+            <ActivityArtwork src={known?.user.avatar} label="FN.SH" avatar />
+            <div className="presence-identity-copy">
+              <p className="presence-name">
+                {known ? (
+                  <a
+                    href={`https://discord.com/users/${known.user.id}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {known.user.displayName} ↗
+                  </a>
+                ) : (
+                  "FN.SH"
+                )}
               </p>
-            )}
-            {config.showDevices && current && current.devices.length > 0 && (
-              <p className="presence-devices">{current.devices.join(" / ")}</p>
-            )}
+              {config.showStatus && (
+                <p className="presence-status" role="status" aria-atomic="true">
+                  <span
+                    className="presence-dot"
+                    data-status={
+                      !snapshot.stale && known ? known.status : "unavailable"
+                    }
+                    aria-hidden="true"
+                  />
+                  {status
+                    ? `${snapshot.stale ? "Last known: " : ""}${status}`
+                    : snapshot.connection === "loading"
+                      ? "Loading Discord status…"
+                      : "Presence Unavailable"}
+                </p>
+              )}
+              {config.showDevices && current && current.devices.length > 0 && (
+                <p className="presence-devices">{current.devices.join(" / ")}</p>
+              )}
+            </div>
           </div>
+          {custom && (customText || custom.emoji) && (
+            <p className="presence-custom">
+              {custom.emoji && (
+                <StatusEmoji name={custom.emoji.name} url={custom.emoji.url} />
+              )}
+              {customText}
+            </p>
+          )}
         </div>
-        {custom && (customText || custom.emoji) && (
-          <p className="presence-custom">
-            {custom.emoji && (
-              <StatusEmoji name={custom.emoji.name} url={custom.emoji.url} />
-            )}
-            {customText}
-          </p>
-        )}
         {config.showApplication && (
           <div className="presence-block">
             <h3 className="eyebrow">02 / Current activity</h3>

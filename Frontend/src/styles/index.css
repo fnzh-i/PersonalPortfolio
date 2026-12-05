@@ -1271,7 +1271,10 @@ p {
   display: inline;
 }
 
-/* Compact live presence directly beneath FIG. 01. */
+/* Full-width presence strip beneath the hero and FIG. 01. */
+.hero-grid {
+  padding-bottom: 32px;
+}
 .hero-visual {
   min-width: 0;
   align-self: start;
@@ -1280,7 +1283,8 @@ p {
   align-self: start;
 }
 .live-presence {
-  margin-top: 28px;
+  container-type: inline-size;
+  margin-bottom: 32px;
   border: 1px solid var(--border);
   min-width: 0;
 }
@@ -1303,7 +1307,14 @@ p {
   font: 9px/1.6 var(--font-mono);
 }
 .presence-body {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
   padding: 20px;
+}
+.presence-profile,
+.presence-block {
+  min-width: 0;
 }
 .presence-identity {
   display: flex;
@@ -1334,7 +1345,7 @@ p {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.presence-identity .eyebrow,
+.presence-profile > h3,
 .presence-block > h3 {
   font-size: 8px;
   color: var(--muted);
@@ -1395,10 +1406,10 @@ p {
   align-self: center;
 }
 .presence-block {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--subtle-border);
+  padding-left: 20px;
+  border-left: 1px solid var(--subtle-border);
 }
+.presence-profile > h3,
 .presence-block > h3 {
   letter-spacing: 0.075em;
   font-weight: 400;
@@ -1475,6 +1486,31 @@ p {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
+}
+@container (max-width: 760px) {
+  .presence-body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .presence-block:last-child:nth-child(3) {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--subtle-border);
+    padding: 16px 0 0;
+  }
+}
+@container (max-width: 500px) {
+  .presence-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .presence-block {
+    border-left: 0;
+    border-top: 1px solid var(--subtle-border);
+    padding: 16px 0 0;
+  }
+  .presence-custom {
+    margin-top: 10px;
+  }
 }
 @media (max-width: 767px) {
   .hero-visual {

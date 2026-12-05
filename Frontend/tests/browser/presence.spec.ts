@@ -51,6 +51,20 @@ test("presence sits below FIG. 01 and updates status, custom text, activities, d
   const figure = await page.locator(".hero-portrait").boundingBox();
   const box = await panel.boundingBox();
   expect(box!.y).toBeGreaterThan(figure!.y + figure!.height);
+  const columns = await panel
+    .locator(".presence-body > div")
+    .evaluateAll((items) =>
+      items.map((item) => {
+        const { x, y, width } = item.getBoundingClientRect();
+        return { x, y, width };
+      }),
+    );
+  expect(columns).toHaveLength(3);
+  expect(columns[1].x).toBeGreaterThan(columns[0].x + columns[0].width);
+  expect(columns[2].x).toBeGreaterThan(columns[1].x + columns[1].width);
+  expect(columns[1].y).toBe(columns[0].y);
+  expect(columns[2].y).toBe(columns[0].y);
+  expect(box!.height).toBeLessThan(340);
   await expect(
     panel.getByText("Test Account (fixture)", { exact: false }),
   ).toBeVisible();

@@ -1,8 +1,8 @@
 # Add Lanyard live presence beneath FIG. 01
 
-Added a compact Currently panel beneath the homepage portrait and caption, using the confirmed Discord account `603162667825365012`. All eight requested display flags are enabled. The panel displays public Discord status, custom status, devices, application details/workspace, elapsed time, and Spotify information when available.
+Added a Currently panel beneath the homepage hero and FIG. 01, using the confirmed Discord account `603162667825365012`. It now spans the content width, with three horizontal columns that wrap on smaller screens. All eight requested display flags are enabled. The panel displays public Discord status, custom status, devices, application details/workspace, elapsed time, and Spotify information when available.
 
-Work is local on `feat/lanyard-live-presence`, based on fetched `origin/feat/editorial-portfolio-v2` at `c4a09f9`. The redesign is not an ancestor of `origin/development`, so this feature depends on the unmerged redesign branch. No commit, push, merge, or deployment was performed.
+Work is on `feat/lanyard-live-presence`, originally based on fetched `origin/feat/editorial-portfolio-v2` at `c4a09f9`. This layout update is local; no commit, push, merge, or deployment was performed for it.
 
 ## Source analysis and adaptation
 
@@ -14,7 +14,7 @@ Eleven reference files were checked by SHA-256 against the initial read and rema
 
 ## Implementation
 
-- **Placement:** a `hero-visual` wrapper contains the existing portrait followed by the presence section. The hero text stays aligned at the top. Unrelated sections and routes retain their content and order.
+- **Placement:** the presence section spans the content width after the hero grid, beneath the text and FIG. 01 portrait. Discord, activity, and Spotify occupy three columns, wrapping into two at a panel width of 760px and one at 500px. The hero text stays aligned at the top. Unrelated sections and routes retain their content and order.
 - **WebSocket:** official Hello/Initialize subscription for the one configured ID; provider-specified heartbeat; initial-state and presence-update handling; ten-second handshake deadline; bounded exponential reconnection from one to thirty seconds.
 - **REST:** initial request for fast data, then forty-five-second fallback polling when the socket is unavailable; eight-second request timeout, cancellation, and no overlapping requests. A late REST response cannot overwrite newer socket data.
 - **Lifecycle:** one shared store per account through `useSyncExternalStore`; Strict Mode immediate resubscriptions reuse one session. Offline/hidden tabs suspend work. Recovery restores one session. Unmount clears requests, timers, and listeners.
@@ -75,6 +75,16 @@ Full setup, architecture, privacy controls, and protocol references: [Lanyard pr
 No project content, contact information, FN.SH branding, production domain, existing route, portrait artwork, or GitHub service was removed. No Redrum file was modified. Package dependencies and deployment configuration were not changed.
 
 ## Validation
+
+Latest horizontal-layout update (2026-12-06):
+
+- Lint and production build passed, including TypeScript compilation.
+- All six presence browser tests passed, including desktop column alignment and a compact-height assertion, live updates, timers, fallback, display controls, long text, and automated accessibility checks.
+- Checked the real live panel at viewport widths 320, 390, 558, 768, 1024, 1440, and 1920 in light and dark themes. All 14 combinations fit without page overflow; the expected one/two/three-column layouts were verified.
+- Desktop height was approximately 255px with the live data at capture time. Synthetic data including two applications and music measured approximately 305px. Height remains content-dependent.
+- Live and fixture panel previews were refreshed; a [tablet dark preview](previews/presence-live-tablet-dark.png) shows the intermediate layout.
+
+Original feature validation:
 
 - `npm run typecheck`: passed.
 - `npm run build`: passed.

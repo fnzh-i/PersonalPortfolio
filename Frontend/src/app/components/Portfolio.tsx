@@ -42,9 +42,9 @@ export default function Portfolio() {
           </div>
           <div className="hero-visual">
             <HeroPortrait />
-            <LivePresence />
           </div>
         </div>
+        <LivePresence />
         <div className="hero-bottom eyebrow">
           <span>SOFTWARE ENGINEERING / DESIGN / RESEARCH</span>
           <span>SCROLL TO EXPLORE ↓</span>
