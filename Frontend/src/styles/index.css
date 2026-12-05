@@ -361,7 +361,14 @@ p {
   pointer-events: none;
   transition: opacity 160ms ease-out;
 }
+.hero-portrait-media > img:first-child {
+  opacity: 1;
+  transition: opacity 160ms ease-out;
+}
 @media (hover: hover) and (pointer: fine) {
+  .hero-portrait-media:hover > img:first-child {
+    opacity: 0;
+  }
   .hero-portrait-media:hover .hero-portrait-hover {
     opacity: 1;
   }

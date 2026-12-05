@@ -27,3 +27,14 @@ The browser suite regenerates the full-page screenshots. Lighthouse reports are 
 Lighthouse measurements predate the hero portrait revision; current screenshots show the updated portrait.
 
 The hero now uses the supplied local photographs. [Default portrait](portrait-default.png) · [Hover portrait](portrait-hover.png).
+
+## Cursor-following halftone portraits
+
+The current homepage previews show the final finer-dot transparent cutouts.
+
+- [Neutral](halftone-default.png)
+- [Hover / thumbs-up](halftone-hover.png)
+- [Looking up-right](halftone-up-right.png)
+- [Replacement right-facing pose in dark mode](halftone-right-dark.png)
+- [Neutral in dark mode](halftone-default-dark.png)
+- [Mobile](halftone-mobile.png)

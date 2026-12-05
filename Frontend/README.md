@@ -35,7 +35,7 @@ npm run test:e2e
 
 ## Structure
 
-- `src/app/components`: route content, shared layout, project cards, profile portrait, and GitHub UI.
+- `src/app/components`: route content, shared layout, project cards, cursor-following halftone portrait, and GitHub UI.
 - `src/app/context`: appearance preference and system synchronization.
 - `src/app/services/github.ts`: public response types and contribution streak calculation.
 - `src/styles`: semantic tokens, local font declarations, and responsive component styles.
@@ -44,6 +44,10 @@ npm run test:e2e
 - `scripts/metadata.mjs`: build-time metadata for existing pages and project details.
 - `tests`: API, metadata, browser, and accessibility coverage.
 - `public`: original screenshots, responsive WebP variants, licensed local fonts, favicon, sitemap, and sharing image.
+
+## Portrait artwork
+
+The portrait uses ten local SVG halftone frames, including the neutral and thumbs-up views. [Source mapping and artwork rebuild instructions](artwork/portraits/README.md).
 
 ## Documentation
 

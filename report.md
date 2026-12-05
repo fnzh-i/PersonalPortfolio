@@ -4,7 +4,7 @@ Implemented locally on `feat/editorial-portfolio-v2`, based on fetched `origin/d
 
 ## Implementation
 
-The portfolio now introduces Evert Matthew Matias by name and title, uses the supplied default and hover portraits, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
+The portfolio now introduces Evert Matthew Matias by name and title, uses a cursor-responsive halftone portrait, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
 
 The five original routes remain: `/`, `/about`, `/skills`, `/stack`, and `/projects`. Each of the four existing projects also has a detail route. Project filters, full descriptions, repository links, and Redrum's live link remain available. Details use the existing data without inventing project roles, outcomes, or metrics.
 
@@ -156,3 +156,13 @@ The homepage uses the two supplied photographs as local, unchanged PNG assets: `
 Files changed: `HeroPortrait.tsx`, portrait styles in `src/styles/index.css`, the two new local image assets, and updated homepage previews/report. About retains its existing image.
 
 Validation: production build and ESLint passed. Browser checks passed for default/hover/mouse-leave behavior, both loaded images, and stable document layout at 558px and 1440px in both themes. Touch and reduced-motion checks passed. SHA-256 checks confirmed both copied assets match the supplied files exactly. Lighthouse was not remeasured for this revision.
+
+## Cursor-following halftone cutouts
+
+Added all eight supplied directional portraits and replaced the right-facing source with the subsequently supplied image. The portrait looks toward the mouse in eight screen directions; direct image hover retains the thumbs-up pose. The neutral and thumbs-up images receive the same halftone rendering. Original photographs remain unchanged outside the rendered vector output.
+
+The final artwork uses transparent subject cutouts, with the wall removed and paper highlights confined to the person rather than a white rectangle. A 256 × 256 grid halves the dot spacing/diameter compared with the initial 128 × 128 draft, retaining more facial detail. Dot area follows sampled luminance; these are genuine varying-size dots rather than a uniform pattern over a photograph.
+
+New files: `src/app/services/portrait.ts`, `scripts/build_portrait_halftones.py`, `scripts/portrait_masks.swift`, source portraits and masks under `artwork/portraits`, ten served SVG assets under `public/images/portraits`, `tests/portrait.test.ts`, and `tests/browser/portrait.spec.ts`. `HeroPortrait.tsx` now tracks the cursor with requestAnimationFrame, decoded-frame preloading, direction-boundary hysteresis, off-screen pausing, and listener cleanup. The portrait CSS hides the underlying pose during direct hover so transparent cutouts do not overlap. No runtime dependency was added. [Artwork build instructions](Frontend/artwork/portraits/README.md).
+
+Validation: build, ESLint, and all 9 Node tests passed. Three portrait browser tests passed, covering all eight directions, transparent SVG corners, decoded assets, hover/reset, touch behavior, reduced motion, page overflow, and an axe scan of the hero. The screenshot-capture test passed. The replacement right-facing source was verified against the supplied file by SHA-256. Dark-mode cutouts were visually inspected. Lighthouse scores above predate this artwork revision and were not remeasured.
