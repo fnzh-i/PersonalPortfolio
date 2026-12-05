@@ -35,7 +35,7 @@ npm run test:e2e
 
 ## Structure
 
-- `src/app/components`: route content, shared layout, project cards, architecture artwork, and GitHub UI.
+- `src/app/components`: route content, shared layout, project cards, profile portrait, and GitHub UI.
 - `src/app/context`: appearance preference and system synchronization.
 - `src/app/services/github.ts`: public response types and contribution streak calculation.
 - `src/styles`: semantic tokens, local font declarations, and responsive component styles.

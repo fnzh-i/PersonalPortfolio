@@ -23,3 +23,5 @@ The browser suite regenerates the full-page screenshots. Lighthouse reports are 
 | Desktop | 100 | 100 | 100 | 100 |
 
 [Mobile report](lighthouse-mobile.report.html) · [Desktop report](lighthouse-desktop.report.html) · [Machine-readable measurements](measurements.json)
+
+Lighthouse measurements predate the hero portrait revision; current screenshots show the updated portrait.

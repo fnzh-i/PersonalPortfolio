@@ -4,7 +4,7 @@ Implemented locally on `feat/editorial-portfolio-v2`, based on fetched `origin/d
 
 ## Implementation
 
-The portfolio now introduces Evert Matthew Matias by name and title, uses an original isometric architecture illustration, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
+The portfolio now introduces Evert Matthew Matias by name and title, uses the authentic profile photo already shown on the About page, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
 
 The five original routes remain: `/`, `/about`, `/skills`, `/stack`, and `/projects`. Each of the four existing projects also has a detail route. Project filters, full descriptions, repository links, and Redrum's live link remain available. Details use the existing data without inventing project roles, outcomes, or metrics.
 
@@ -15,7 +15,7 @@ The experience section uses the OJT material's IT Automation Intern role at Crow
 | Before | After |
 | --- | --- |
 | Floating glass navigation, rounded panels, gradients, blur, and ambient effects | Sticky rectangular navigation, thin borders, deliberate whitespace, paper/ink/cobalt tokens |
-| Generic engineering headline; identity primarily inside a photograph | Oversized full name, professional role, and original software architecture SVG |
+| Generic engineering headline; identity primarily inside a photograph | Oversized full name, professional role, and authentic profile portrait |
 | Forced light CSS and dark inline page backgrounds | Complete explicit light/dark palettes and system appearance detection |
 | Timed introductory loading screen | Immediate route content, lightweight real route fallback, localized API loading |
 | Project carousel and expandable truncated cards | Editorial project grid, full project detail routes, functional filters and links |
@@ -32,7 +32,7 @@ The experience section uses the OJT material's IT Automation Intern role at Crow
 | --- | --- |
 | `Frontend/src/app/context/{theme.ts,ThemeProvider.tsx}` | Central appearance preference, persistence, system updates, storage synchronization |
 | `Frontend/src/app/components/ThemeToggle.tsx` | Accessible three-option appearance control |
-| `Frontend/src/app/components/Architecture.tsx` | Original responsive, theme-aware technical SVG |
+| `Frontend/src/app/components/HeroPortrait.tsx` | Responsive authentic profile portrait |
 | `Frontend/src/app/components/Editorial.tsx` | Shared page/section headings, contact section, experience timeline |
 | `Frontend/src/app/components/Capabilities.tsx` | Reusable capabilities with project references |
 | `Frontend/src/app/components/data/{capabilities.ts,navigation.ts}` | Shared content and navigation definitions |
@@ -77,7 +77,7 @@ The experience section uses the OJT material's IT Automation Intern role at Crow
 - The Redrum project and its configuration. Redrum is referenced only as portfolio content.
 - Production domain settings and remote Git branches.
 
-No tracked source file was removed. Dependencies and obsolete visual behavior were removed where superseded by the redesign.
+The portrait revision replaces `Architecture.tsx` with `HeroPortrait.tsx`. Dependencies and obsolete visual behavior were removed where superseded by the redesign.
 
 ## Design and API documentation
 
@@ -140,3 +140,11 @@ Actual screenshots are indexed in [previews/README.md](previews/README.md): desk
 - Vercel routing, CDN behavior, domain configuration, and production Core Web Vitals were not tested against a deployment. INP requires field or interaction measurements and is not inferred from Lighthouse TBT.
 - The unrelated Next-style Discord draft is retained and is not connected to this Vite application.
 - The existing dependency audit reports 21 advisories: 2 low, 10 moderate, 8 high, and 1 critical. These were present in the existing locked toolchain/runtime dependencies, not caused by the new browser tools. Broad dependency updates are outside this redesign and should be reviewed separately before release.
+
+## Hero portrait revision
+
+Replaced the homepage system diagram with the same authentic profile image used on About, as requested in browser feedback. Updated its figure label and caption to describe the person, kept the editorial frame, and retained a square image at mobile and desktop sizes. The photo has descriptive alternative text, explicit dimensions, and high fetch priority. The old `Architecture.tsx` component was replaced with `HeroPortrait.tsx`.
+
+The Lighthouse measurements above were taken before this portrait revision and were not remeasured for it.
+
+Portrait revision checks: production build and ESLint passed. Browser checks confirmed the photo loads, stays square, and causes no page overflow at 320px, 558px, and 1440px in light and dark. The screenshot capture test passed and refreshed the homepage previews.
