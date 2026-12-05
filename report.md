@@ -4,7 +4,7 @@ Implemented locally on `feat/editorial-portfolio-v2`, based on fetched `origin/d
 
 ## Implementation
 
-The portfolio now introduces Evert Matthew Matias by name and title, uses the authentic profile photo already shown on the About page, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
+The portfolio now introduces Evert Matthew Matias by name and title, uses the supplied default and hover portraits, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
 
 The five original routes remain: `/`, `/about`, `/skills`, `/stack`, and `/projects`. Each of the four existing projects also has a detail route. Project filters, full descriptions, repository links, and Redrum's live link remain available. Details use the existing data without inventing project roles, outcomes, or metrics.
 
@@ -148,3 +148,11 @@ Replaced the homepage system diagram with the same authentic profile image used 
 The Lighthouse measurements above were taken before this portrait revision and were not remeasured for it.
 
 Portrait revision checks: production build and ESLint passed. Browser checks confirmed the photo loads, stays square, and causes no page overflow at 320px, 558px, and 1440px in light and dark. The screenshot capture test passed and refreshed the homepage previews.
+
+## Default and hover portraits
+
+The homepage uses the two supplied photographs as local, unchanged PNG assets: `Frontend/public/images/evert-matias-default.png` for the default view and `evert-matias-hover.png` for the thumbs-up hover view. Both use the same square crop aligned at the bottom to preserve the face and hand. The photos retain their supplied colors. A short opacity transition overlays the already-loaded hover image without moving the layout; mouse leave restores the default. The hover effect is limited to fine pointers with hover support, so touch devices retain the default. Reduced-motion preferences remove the transition, and the decorative alternate image is hidden from assistive technology.
+
+Files changed: `HeroPortrait.tsx`, portrait styles in `src/styles/index.css`, the two new local image assets, and updated homepage previews/report. About retains its existing image.
+
+Validation: production build and ESLint passed. Browser checks passed for default/hover/mouse-leave behavior, both loaded images, and stable document layout at 558px and 1440px in both themes. Touch and reduced-motion checks passed. SHA-256 checks confirmed both copied assets match the supplied files exactly. Lighthouse was not remeasured for this revision.
