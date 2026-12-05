@@ -38,3 +38,10 @@ Thumbs.db
 .netlify
 coverage/
 *.tsbuildinfo
+# Local secrets and environment variants
+.env.*
+!.env.example
+
+# Browser test outputs
+test-results/
+playwright-report/
