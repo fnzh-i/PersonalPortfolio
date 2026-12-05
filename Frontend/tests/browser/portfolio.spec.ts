@@ -1,5 +1,15 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+// Keep existing layout/portrait checks independent of live third-party presence.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.lanyard.rest/v1/users/*", (route) =>
+    route.fulfill({ status: 503, json: { success: false } }),
+  );
+  await page.routeWebSocket("wss://api.lanyard.rest/socket", (socket) => {
+    void socket.close({ code: 1011, reason: "Presence is tested separately" });
+  });
+});
 const sizes = [
   [320, 568],
   [375, 812],
@@ -291,7 +301,7 @@ test("theme bootstrap works before the application JavaScript runs", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.route("**/src/main.tsx", (route) => route.abort());
+  await page.route("**/src/main.tsx*", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.evaluate(() => localStorage.setItem("fnsh-appearance", "light"));
@@ -343,7 +353,12 @@ test("homepage first render keeps layout shift below the target", async ({
   await expect(page.locator("h1")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".activity-unavailable")).toBeVisible();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
   const shift = await page.evaluate(
     () =>
       (window as typeof window & { fnshLayoutShift: number }).fnshLayoutShift,

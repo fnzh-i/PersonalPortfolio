@@ -38,3 +38,9 @@ The current homepage previews show the final finer-dot transparent cutouts.
 - [Replacement right-facing pose in dark mode](halftone-right-dark.png)
 - [Neutral in dark mode](halftone-default-dark.png)
 - [Mobile](halftone-mobile.png)
+
+## Live presence beneath FIG. 01
+
+Genuine account data at capture time: [desktop light](presence-live-desktop-light.png), [desktop dark](presence-live-desktop-dark.png), [mobile light](presence-live-mobile-light.png), [mobile dark](presence-live-mobile-dark.png).
+
+Clearly synthetic fixture states: [development activity and Spotify](presence-fixture-desktop-light.png), [dark](presence-fixture-desktop-dark.png), [mobile light](presence-fixture-mobile-light.png), [mobile dark](presence-fixture-mobile-dark.png), [Discord offline](presence-fixture-offline.png). Fixture data is confined to tests and is labeled in the screenshots.

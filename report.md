@@ -1,168 +1,116 @@
-# Redesign FN.SH as a Swiss editorial software engineering portfolio
+# Add Lanyard live presence beneath FIG. 01
 
-Implemented locally on `feat/editorial-portfolio-v2`, based on fetched `origin/development` as approved. No commit, push, pull request, merge, or production deployment was performed.
+Added a compact Currently panel beneath the homepage portrait and caption, using the confirmed Discord account `603162667825365012`. All eight requested display flags are enabled. The panel displays public Discord status, custom status, devices, application details/workspace, elapsed time, and Spotify information when available.
+
+Work is local on `feat/lanyard-live-presence`, based on fetched `origin/feat/editorial-portfolio-v2` at `c4a09f9`. The redesign is not an ancestor of `origin/development`, so this feature depends on the unmerged redesign branch. No commit, push, merge, or deployment was performed.
+
+## Source analysis and adaptation
+
+Read Redrum's local `assets/index.js`, `assets/index.css`, `assets/users.json`, homepage, and profile pages. Its REST fetching, avatar construction, custom status, and Discord/Spotify artwork concepts informed the new integration. The owner confirmed the account ID after the source was found to contain several community accounts without a reliable owner mapping.
+
+Manual DOM insertion was replaced with typed React rendering. The new service validates account identity and optional data, shares a single-account WebSocket session, and provides REST fallback. Redrum's multi-user directory, page refresh, redirects, raw emoji HTML, background media, tilt effects, and crimson styling were excluded.
+
+Eleven reference files were checked by SHA-256 against the initial read and remained unchanged. Redrum's existing untracked `.DS_Store` was left untouched.
 
 ## Implementation
 
-The portfolio now introduces Evert Matthew Matias by name and title, uses a cursor-responsive halftone portrait, and presents selected work, capabilities, GitHub activity, experience, biography, and contact information in a consistent editorial layout.
+- **Placement:** a `hero-visual` wrapper contains the existing portrait followed by the presence section. The hero text stays aligned at the top. Unrelated sections and routes retain their content and order.
+- **WebSocket:** official Hello/Initialize subscription for the one configured ID; provider-specified heartbeat; initial-state and presence-update handling; ten-second handshake deadline; bounded exponential reconnection from one to thirty seconds.
+- **REST:** initial request for fast data, then forty-five-second fallback polling when the socket is unavailable; eight-second request timeout, cancellation, and no overlapping requests. A late REST response cannot overwrite newer socket data.
+- **Lifecycle:** one shared store per account through `useSyncExternalStore`; Strict Mode immediate resubscriptions reuse one session. Offline/hidden tabs suspend work. Recovery restores one session. Unmount clears requests, timers, and listeners.
+- **Honest states:** API failure, browser offline, reconnecting, polling, paused, missing account, valid Discord Offline, and stale cached data have distinct labels. Stale activity and music are not shown as current. Cached data older than five minutes is discarded when re-evaluated.
+- **Activities:** development tools are prioritized, application details and state/workspace remain distinct, and custom status/Spotify are not duplicated in the application list. Missing images use neutral letter tiles.
+- **Timing:** one visible-section clock derives elapsed/progress values from timestamps, pauses off-screen/hidden, and stops when there is no relevant ongoing timestamp. Future/missing timestamps are omitted. Spotify progress is clamped; expired track windows wait for new data without claiming the old track is current or paused.
+- **Design:** existing paper/ink/cobalt theme tokens, sharp borders, compact editorial labels, wrapping text, and small semantic live regions. Status color tokens are centralized. Timer updates are not announced each second.
 
-The five original routes remain: `/`, `/about`, `/skills`, `/stack`, and `/projects`. Each of the four existing projects also has a detail route. Project filters, full descriptions, repository links, and Redrum's live link remain available. Details use the existing data without inventing project roles, outcomes, or metrics.
+## Configuration and privacy
 
-The experience section uses the OJT material's IT Automation Intern role at Crowdsource Innovative Solutions Inc., September–December 2026. The description is limited to general development, database, automation, staging verification, and documentation responsibilities. It omits private system details, unverified final-week outcomes, and any claim of completed training hours. The education section names Philippine Christian University–Manila without guessing a start date.
+`Frontend/src/app/config/presence.ts` contains the confirmed account and all-on settings:
 
-## Before and after
+```json
+{
+  "showStatus": true,
+  "showApplication": true,
+  "showActivityDetails": true,
+  "showWorkspace": true,
+  "showElapsedTime": true,
+  "showCustomStatus": true,
+  "showSpotify": true,
+  "showDevices": true
+}
+```
 
-| Before | After |
+Override the public ID with `VITE_DISCORD_USER_ID`; an explicitly empty ID is unconfigured. Set `VITE_LIVE_PRESENCE_ENABLED=false` or `enabled: false` to disable the section. No authentication key is needed for the public presence API.
+
+Optional controls hide filenames/local paths, exclude applications, suppress specific phrases, or disable each field. Filename hiding is currently false to honor the requested detailed display. Obvious token/password assignments are suppressed. An ordinary workspace name cannot automatically be classified as confidential: configure these controls before sharing sensitive activity through Rich Presence.
+
+External data is rendered as text, never raw HTML. User identity, timestamps, text lengths, activity counts, IDs, and artwork URLs are validated. Artwork is restricted to appropriate Discord/Spotify HTTPS sources. Visitor Discord accounts are not accessed, no background audio is played, and no new runtime dependency or server endpoint was added.
+
+Full setup, architecture, privacy controls, and protocol references: [Lanyard presence documentation](Frontend/docs/lanyard-presence.md).
+
+## File changes
+
+| File | Purpose |
 | --- | --- |
-| Floating glass navigation, rounded panels, gradients, blur, and ambient effects | Sticky rectangular navigation, thin borders, deliberate whitespace, paper/ink/cobalt tokens |
-| Generic engineering headline; identity primarily inside a photograph | Oversized full name, professional role, and authentic profile portrait |
-| Forced light CSS and dark inline page backgrounds | Complete explicit light/dark palettes and system appearance detection |
-| Timed introductory loading screen | Immediate route content, lightweight real route fallback, localized API loading |
-| Project carousel and expandable truncated cards | Editorial project grid, full project detail routes, functional filters and links |
-| Arbitrary proficiency percentages | Capabilities grouped around actual tools and project examples |
-| Placeholder contact and résumé actions | Existing email, GitHub, and LinkedIn links; no fabricated résumé URL |
-| Unconfigured fonts and large PNG delivery | Local licensed WOFF2 fonts, display-font preload, responsive WebP sources |
-| Minimal page metadata | Unique build-time route metadata, canonical URLs, social image, Person/project data, sitemap, robots |
+| `Frontend/src/app/config/presence.ts` | Confirmed account, enable switch, requested display flags, privacy controls |
+| `Frontend/src/app/types/lanyard.ts` | Validated public presence/activity/Spotify/store types |
+| `Frontend/src/app/services/lanyard.ts` | REST retrieval, response parsing, artwork resolution, field filtering, timestamp helpers |
+| `Frontend/src/app/services/lanyardClient.ts` | Shared WebSocket/store lifecycle, reconnect, polling, cancellation, stale-state handling |
+| `Frontend/src/app/hooks/useLanyard.ts` | React subscription to shared state |
+| `Frontend/src/app/hooks/usePresenceClock.ts` | Visible-section timer lifecycle |
+| `Frontend/src/app/components/presence/LivePresence.tsx` | Status, custom status/emoji, activities, Spotify, connection/provider labels |
+| `Frontend/src/app/components/presence/ActivityArtwork.tsx` | Safe artwork rendering and finite error fallback |
+| `Frontend/src/app/components/Portfolio.tsx` | Section placement beneath FIG. 01 |
+| `Frontend/src/styles/index.css`, `themes.css` | Responsive panel styling and semantic status colors |
+| `Frontend/.env.example` | Public ID and feature-enable configuration |
+| `Frontend/tests/lanyard.test.ts` | Parsing, identity, artwork, privacy, and timestamp behavior |
+| `Frontend/tests/lanyard-client.test.ts` | Socket protocol, cleanup, Strict Mode, fallback, backoff, lifecycle, races, and timeouts |
+| `Frontend/tests/fixtures/lanyard.ts` | Clearly synthetic test-only data |
+| `Frontend/tests/browser/presence.spec.ts` | Live updates, timers, Spotify, fallback, recovery, responsive themes, missing/disabled config, safe text and accessibility |
+| Existing browser specs | Isolate prior layout/portrait checks from the newly added third-party network dependency |
+| `Frontend/docs/lanyard-presence.md`, `Frontend/README.md` | Configuration, source analysis, architecture, scope, limitations |
+| `previews/presence-*` | Genuine live screenshots and clearly labeled fixture states |
+| `report-editorial-portfolio-v2.md` | Prior report preserved unchanged at a sibling root path |
 
-## Files changed
-
-### New implementation files
-
-| Files | Purpose |
-| --- | --- |
-| `Frontend/src/app/context/{theme.ts,ThemeProvider.tsx}` | Central appearance preference, persistence, system updates, storage synchronization |
-| `Frontend/src/app/components/ThemeToggle.tsx` | Accessible three-option appearance control |
-| `Frontend/src/app/components/HeroPortrait.tsx` | Responsive authentic profile portrait |
-| `Frontend/src/app/components/Editorial.tsx` | Shared page/section headings, contact section, experience timeline |
-| `Frontend/src/app/components/Capabilities.tsx` | Reusable capabilities with project references |
-| `Frontend/src/app/components/data/{capabilities.ts,navigation.ts}` | Shared content and navigation definitions |
-| `Frontend/src/app/components/ProjectDetails.tsx` | Detail views for all four existing projects |
-| `Frontend/src/app/components/github/{GitHubActivity.tsx,ContributionHeatmap.tsx}` | Authentic API states, native calendar, accessible day selection, statistics and scope labels |
-| `Frontend/src/app/services/github.ts` | Shared response types and date-based streak calculations |
-| `Frontend/server/github.ts`, `Frontend/api/github.ts` | Secure GraphQL service and Vercel GET endpoint |
-| `Frontend/.env.example` | Empty server-side credential template |
-| `Frontend/src/styles/{themes.css,fonts.css}` | Semantic palettes, spacing tokens, local font definitions |
-| `Frontend/public/fonts/*` | Three WOFF2 fonts and their Open Font Licenses |
-| `Frontend/public/projects/*-640.webp`, `*-960.webp`, `*.webp` | Responsive copies of authentic screenshots |
-| `Frontend/public/images/social-preview.png` | Branded social sharing asset |
-| `Frontend/public/{robots.txt,sitemap.xml}` | Search crawler entry points |
-| `Frontend/scripts/metadata.mjs` | Build-time documents with unique route metadata and project structured data |
-| `Frontend/tests/{github.test.ts,metadata.test.ts}` | API/privacy/cache/streak behavior and actual generated metadata checks |
-| `Frontend/playwright.config.ts`, `Frontend/tests/browser/portfolio.spec.ts` | Responsive, theme, keyboard, touch, accessibility, and screenshot checks |
-| `Frontend/docs/{design-system.md,github-integration.md}` | Design tokens, layout, API scope, caching, local and Vercel configuration |
-| `previews/*`, `report.md` | Screenshots, measurement artifacts, and handoff documentation |
-
-### Modified files
-
-- `Frontend/src/app/components/{Portfolio,About,Skills,TechStack,Projects}.tsx`: redesigned content and responsive layouts, retaining the existing route architecture.
-- `Frontend/src/app/components/{Navbar,Root,Footer,LoadingScreen}.tsx`: shared shell, accessible navigation, route focus, metadata synchronization, contact/footer, and genuine loading fallback.
-- `Frontend/src/app/components/FeaturedProjects.tsx` and `data/{ProjectCard,FeaturedProjectCard}.tsx`: reusable editorial project presentation. The old featured-card export remains as a compatibility alias.
-- `Frontend/src/app/{App,Route}.tsx`: appearance provider, direct homepage rendering, lazy secondary routes, project detail routes, missing-page fallback, and production-only telemetry on non-local hosts.
-- `Frontend/src/styles/index.css`: global editorial styles, responsive layouts, controls, calendar, focus, and reduced-motion handling.
-- `Frontend/index.html`: identity, pre-render appearance bootstrap, sharing metadata, structured identity, and font preload.
-- `Frontend/vite.config.ts`: local API middleware using the same server service.
-- `Frontend/vercel.json`: route metadata rewrites, API exclusion from SPA fallback, basic response headers.
-- `Frontend/tsconfig.{app,node}.json`: server/client checking boundaries. The unrelated pre-existing `src/app/api` Next-style draft stays outside the Vite client check.
-- `Frontend/eslint.config.js`: appropriate globals and exclusions for generated output, browser tests, and the unrelated Next-style draft.
-- `Frontend/package.json` and `package-lock.json`: test commands, Node requirement, Playwright/axe development dependencies; unused Framer Motion and Lucide removed.
-- `Frontend/.gitignore`: local secret variants and generated browser test outputs.
-- `Frontend/README.md`: accurate development instructions, project map, validation, and documentation links; original proprietary license retained.
-
-### Preserved and not touched
-
-- `Frontend/src/app/components/data/projectsData.ts`, including all four projects and existing links.
-- Original project PNGs, logos, favicons, and other existing static assets.
-- The pre-existing `.DS_Store` modification and untracked `Frontend/src/app/api/discord/route.ts` draft.
-- Existing professional contact links and FN.SH branding.
-- The Redrum project and its configuration. Redrum is referenced only as portfolio content.
-- Production domain settings and remote Git branches.
-
-The portrait revision replaces `Architecture.tsx` with `HeroPortrait.tsx`. Dependencies and obsolete visual behavior were removed where superseded by the redesign.
-
-## Design and API documentation
-
-See [design-system.md](Frontend/docs/design-system.md) for token values, fonts, spacing, grids, appearance, and interaction rules. See [github-integration.md](Frontend/docs/github-integration.md) for credentials, Vite/Vercel setup, public scope, restricted-activity protection, caching, timeouts, and error states.
-
-The contribution calendar uses official GitHub dates and intensity levels. Statistics are limited to the displayed period or explicitly labeled repository sample. No fixture counts are bundled into production. When GitHub includes restricted activity, the calendar is withheld. No real credential was used, so authenticated success and deployed function routing still require verification.
-
-Build-time metadata documents improve crawler and link-preview access while preserving React/Vite. Full content pre-rendering was evaluated but not added: the page body remains client-rendered. A future static-rendering step could improve indexing for crawlers that do not execute JavaScript without changing the framework.
+No project content, contact information, FN.SH branding, production domain, existing route, portrait artwork, or GitHub service was removed. No Redrum file was modified. Package dependencies and deployment configuration were not changed.
 
 ## Validation
 
-| Check | Result |
-| --- | --- |
-| TypeScript | `npm run typecheck` passed, including server and function code |
-| ESLint | `npm run lint` passed with the project’s normal dependencies |
-| API and metadata tests | `npm test`: 6 passed |
-| Browser cases | 10 passed across the full run and the targeted rerun of the 2 corrected regressions |
-| Production build | `npm run build` passed; 9 route HTML documents including the homepage |
-| Responsive matrix | All 9 content routes at 10 viewport sizes in light and dark: 180 combinations, no horizontal page overflow |
-| Appearance | System changes, manual persistence, return to System, unavailable storage, and pre-React bootstrap passed |
-| Navigation and projects | Keyboard menu dismissal/focus, route selection, project filters, and detail links passed |
-| Accessibility | axe WCAG A/AA scans across all 9 routes in both themes: no violations |
-| GitHub UI | Loading, unavailable, configured test fixture, restricted-data state, keyboard and actual touch selection passed |
-| Local API | Actual `GET /api/github` returned 503 JSON with `no-store` and a safe unavailable message, as expected without a token |
-| Build output | No credential names or token patterns found in client assets; `git diff --check` passed |
+- `npm run typecheck`: passed.
+- `npm run build`: passed.
+- `npm test`: 21 tests passed, including existing GitHub/metadata/portrait checks.
+- Feature browser checks passed for updates, elapsed ticking, track changes/ended windows, valid Offline state, fallback, browser offline recovery, missing/disabled configuration, 320px/tablet/desktop layouts, both themes, long untrusted text, and no automated WCAG A/AA violations in the panel.
+- Actual public REST response was verified for the confirmed account. An actual WebSocket Hello/Initialize exchange returned a matching account. The browser also reached Live connection and rendered genuine presence and application activity. Real Spotify data was observed during API verification; capture-time live screens reflect the current account and may show Not Playing.
+- Original Redrum reference hashes were unchanged.
 
-The environment used Chromium for Testing on macOS. Safari, Firefox, Edge, physical devices, screen readers, and production deployment were not exercised. Tests do not imply those environments were validated.
+- `npm run lint`: passed after final clock cleanup.
+- Browser regression: all 19 cases passed across the full run and targeted reruns, including the added all-fields-hidden check. The full run passed 17/18 cases; a Vite query-string mismatch in the bootstrap test was corrected and that case passed on rerun, followed by the additional display-control test.
+- Existing responsive coverage passed all 180 route/viewport/theme combinations, and prior route/theme/GitHub/portrait accessibility and interaction checks remained green.
+- Current live screenshots were refreshed using the real WebSocket connection; fixture previews remain explicitly separate.
 
-The existing local dependency files initially stalled ESLint. A fresh installation from the exact lockfile resolved the tooling issue; the normal commands then passed. No dependency advisory remediation was included.
+## Previews
 
-### Lighthouse
+Genuine provider data at capture time:
 
-Lighthouse 13.7.0 against the local static production preview (`http://127.0.0.1:4173`), using its mobile simulation and desktop preset. These are single-run lab measurements with optional GitHub data unavailable, not production field results.
+- [Desktop light](previews/presence-live-desktop-light.png)
+- [Desktop dark](previews/presence-live-desktop-dark.png)
+- [Mobile light](previews/presence-live-mobile-light.png)
+- [Mobile dark](previews/presence-live-mobile-dark.png)
 
-| Metric | Mobile | Desktop |
-| --- | --- | --- |
-| Performance | 99 | 100 |
-| Accessibility | 100 | 100 |
-| Best practices | 100 | 100 |
-| SEO | 100 | 100 |
-| LCP | 0.758 seconds | 0.204 seconds |
-| CLS | 0 | 0.000049 |
-| TBT | 146.5 ms | 0 ms |
+Synthetic fixtures, labeled as fixtures within the UI and filenames:
 
-The homepage renders directly rather than through a lazy fallback, preventing visible first-load shifts. Secondary pages retain code splitting. Lighthouse's TBT is not a measurement of field INP.
+- [Development activity and Spotify, desktop light](previews/presence-fixture-desktop-light.png)
+- [Desktop dark](previews/presence-fixture-desktop-dark.png)
+- [Mobile light](previews/presence-fixture-mobile-light.png)
+- [Mobile dark](previews/presence-fixture-mobile-dark.png)
+- [Discord offline](previews/presence-fixture-offline.png)
 
-[Mobile Lighthouse report](previews/lighthouse-mobile.report.html), [desktop Lighthouse report](previews/lighthouse-desktop.report.html), and [raw measurements](previews/measurements.json).
+## Limits and remaining review
 
-## Visual previews
-
-Actual screenshots are indexed in [previews/README.md](previews/README.md): desktop light/dark, tablet, mobile light/dark, Projects, About, and the real GitHub unavailable section. These previews contain no synthetic calendar data.
-
-## Outstanding items and limits
-
-- Configure a suitable server-side `GITHUB_TOKEN` and verify the real GraphQL response in a Vercel preview. Do not expose private activity simply to make the heatmap visible.
-- Supply an approved résumé asset before adding a résumé action. Existing broken `href="#"` résumé links were replaced with working biography/contact destinations.
-- Confirm ongoing biography and independent-development dates before publishing. Employer accomplishments, full case-study ownership, measured outcomes, and additional projects require approved content before expansion.
-- Website Scraper has no authentic screenshot; it uses a clearly typographic project panel rather than its previous unrelated stock image. About retains the existing GitHub avatar, so its availability depends on GitHub.
-- Automated accessibility testing does not establish complete WCAG conformance. Screen-reader/device review and Safari, Firefox, and Edge testing remain outstanding.
-- Vercel routing, CDN behavior, domain configuration, and production Core Web Vitals were not tested against a deployment. INP requires field or interaction measurements and is not inferred from Lighthouse TBT.
-- The unrelated Next-style Discord draft is retained and is not connected to this Vite application.
-- The existing dependency audit reports 21 advisories: 2 low, 10 moderate, 8 high, and 1 critical. These were present in the existing locked toolchain/runtime dependencies, not caused by the new browser tools. Broad dependency updates are outside this redesign and should be reviewed separately before release.
-
-## Hero portrait revision
-
-Replaced the homepage system diagram with the same authentic profile image used on About, as requested in browser feedback. Updated its figure label and caption to describe the person, kept the editorial frame, and retained a square image at mobile and desktop sizes. The photo has descriptive alternative text, explicit dimensions, and high fetch priority. The old `Architecture.tsx` component was replaced with `HeroPortrait.tsx`.
-
-The Lighthouse measurements above were taken before this portrait revision and were not remeasured for it.
-
-Portrait revision checks: production build and ESLint passed. Browser checks confirmed the photo loads, stays square, and causes no page overflow at 320px, 558px, and 1440px in light and dark. The screenshot capture test passed and refreshed the homepage previews.
-
-## Default and hover portraits
-
-The homepage uses the two supplied photographs as local, unchanged PNG assets: `Frontend/public/images/evert-matias-default.png` for the default view and `evert-matias-hover.png` for the thumbs-up hover view. Both use the same square crop aligned at the bottom to preserve the face and hand. The photos retain their supplied colors. A short opacity transition overlays the already-loaded hover image without moving the layout; mouse leave restores the default. The hover effect is limited to fine pointers with hover support, so touch devices retain the default. Reduced-motion preferences remove the transition, and the decorative alternate image is hidden from assistive technology.
-
-Files changed: `HeroPortrait.tsx`, portrait styles in `src/styles/index.css`, the two new local image assets, and updated homepage previews/report. About retains its existing image.
-
-Validation: production build and ESLint passed. Browser checks passed for default/hover/mouse-leave behavior, both loaded images, and stable document layout at 558px and 1440px in both themes. Touch and reduced-motion checks passed. SHA-256 checks confirmed both copied assets match the supplied files exactly. Lighthouse was not remeasured for this revision.
-
-## Cursor-following halftone cutouts
-
-Added all eight supplied directional portraits and replaced the right-facing source with the subsequently supplied image. The portrait looks toward the mouse in eight screen directions; direct image hover retains the thumbs-up pose. The neutral and thumbs-up images receive the same halftone rendering. Original photographs remain unchanged outside the rendered vector output.
-
-The final artwork uses transparent subject cutouts, with the wall removed and paper highlights confined to the person rather than a white rectangle. A 256 × 256 grid halves the dot spacing/diameter compared with the initial 128 × 128 draft, retaining more facial detail. Dot area follows sampled luminance; these are genuine varying-size dots rather than a uniform pattern over a photograph.
-
-New files: `src/app/services/portrait.ts`, `scripts/build_portrait_halftones.py`, `scripts/portrait_masks.swift`, source portraits and masks under `artwork/portraits`, ten served SVG assets under `public/images/portraits`, `tests/portrait.test.ts`, and `tests/browser/portrait.spec.ts`. `HeroPortrait.tsx` now tracks the cursor with requestAnimationFrame, decoded-frame preloading, direction-boundary hysteresis, off-screen pausing, and listener cleanup. The portrait CSS hides the underlying pose during direct hover so transparent cutouts do not overlap. No runtime dependency was added. [Artwork build instructions](Frontend/artwork/portraits/README.md).
-
-Validation: build, ESLint, and all 9 Node tests passed. Three portrait browser tests passed, covering all eight directions, transparent SVG corners, decoded assets, hover/reset, touch behavior, reduced motion, page overflow, and an axe scan of the hero. The screenshot-capture test passed. The replacement right-facing source was verified against the supplied file by SHA-256. Dark-mode cutouts were visually inspected. Lighthouse scores above predate this artwork revision and were not remeasured.
+- Presence is public activity reported by Discord/Lanyard, not professional employment availability. Missing applications do not imply that no software is running.
+- Production deployment, Safari/Firefox/Edge, physical devices, and manual screen-reader testing were not performed.
+- WebSocket/polling tests simulate failures and rate limits; the provider's real uptime and rate-limit policy are outside this app's control.
+- Future/special artwork formats can fall back to neutral artwork until explicitly supported.
+- Account activity, song, and connection labels can change after screenshots. Fixtures never appear in production.
+- No new Lighthouse run was performed; older measurements describe the earlier portfolio revision.
+- Existing unrelated dependency advisories remain as documented in the [prior report](report-editorial-portfolio-v2.md).

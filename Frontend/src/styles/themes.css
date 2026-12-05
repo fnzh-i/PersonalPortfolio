@@ -14,6 +14,9 @@
   --heat-2: #879dfa;
   --heat-3: #4a65eb;
   --heat-4: #2345e8;
+  --status-online: #23794c;
+  --status-idle: #916000;
+  --status-dnd: #b32939;
   --gutter: clamp(20px, 4vw, 64px);
   --section-space: clamp(64px, 8vw, 120px);
 }
@@ -26,6 +29,9 @@
   --border: #686868;
   --subtle-border: #303030;
   --muted: #a1a1aa;
+  --status-online: #61d095;
+  --status-idle: #e6b657;
+  --status-dnd: #ff8391;
   --heat-0: #252525;
   --heat-1: #263767;
   --heat-2: #3853a1;
