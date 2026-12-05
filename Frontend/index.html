@@ -4,10 +4,102 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FNSH</title>
+    <meta
+      name="theme-color"
+      content="#f2f1eb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#101010"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="description"
+      content="Personal portfolio of Evert Matthew Matias, a Full Stack Software Engineer focused on web development, reliable backend systems, and API integration."
+    />
+    <link rel="canonical" href="https://fnsh.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="FN.SH" />
+    <meta
+      property="og:title"
+      content="Evert Matthew Matias - Full Stack Software Engineer"
+    />
+    <meta
+      property="og:description"
+      content="Personal portfolio of Evert Matthew Matias, a Full Stack Software Engineer focused on web development, reliable backend systems, and API integration."
+    />
+    <meta property="og:url" content="https://fnsh.dev/" />
+    <meta
+      property="og:image"
+      content="https://fnsh.dev/images/social-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="FN.SH — Evert Matthew Matias. Full Stack Software Engineer."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Evert Matthew Matias - Full Stack Software Engineer"
+    />
+    <meta
+      name="twitter:description"
+      content="Personal portfolio of Evert Matthew Matias, a Full Stack Software Engineer focused on web development, reliable backend systems, and API integration."
+    />
+    <meta
+      name="twitter:image"
+      content="https://fnsh.dev/images/social-preview.png"
+    />
+    <title>Evert Matthew Matias - Full Stack Software Engineer</title>
+    <link
+      rel="preload"
+      href="/fonts/geist-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <script>
+      (() => {
+        let preference = "system";
+        try {
+          const saved = localStorage.getItem("fnsh-appearance");
+          if (saved === "light" || saved === "dark") preference = saved;
+        } catch {}
+        const theme =
+          preference === "system"
+            ? matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : preference;
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Evert Matthew Matias",
+        "url": "https://fnsh.dev",
+        "jobTitle": "Full Stack Software Engineer",
+        "sameAs": [
+          "https://github.com/fnzh-i",
+          "https://www.linkedin.com/in/evertmatthewmatias/"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript
+      >FN.SH — Evert Matthew Matias, Full Stack Software Engineer in the
+      Philippines. Explore projects at github.com/fnzh-i or contact
+      hello@fanshi.dev. Enable JavaScript to browse this interactive
+      portfolio.</noscript
+    >
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

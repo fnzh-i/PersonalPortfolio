@@ -1,0 +1,157 @@
+import { Link } from "react-router";
+export function SectionHeading({
+  number,
+  label,
+  title,
+  href,
+  link,
+}: {
+  number: string;
+  label: string;
+  title: string;
+  href?: string;
+  link?: string;
+}) {
+  return (
+    <div className="section-heading">
+      <div>
+        <p className="eyebrow">
+          {number} / {label}
+        </p>
+        <h2>{title}</h2>
+      </div>
+      {href && (
+        <Link className="text-link" to={href}>
+          {link} <span aria-hidden="true">↗</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+export function PageHeading({
+  number,
+  label,
+  title,
+  description,
+}: {
+  number: string;
+  label: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <header className="page-heading">
+      <p className="eyebrow">
+        {number} / {label}
+      </p>
+      <h1>
+        {title}
+        <span className="accent">.</span>
+      </h1>
+      <p className="lede">{description}</p>
+    </header>
+  );
+}
+export function Contact() {
+  return (
+    <section
+      id="contact"
+      className="contact-section container"
+      aria-labelledby="contact-title"
+    >
+      <div className="contact-top">
+        <p className="eyebrow">Let’s make it happen</p>
+        <p>
+          Have a project, opportunity, or technical
+          <br className="desktop-break" /> challenge in mind? Let’s connect.
+        </p>
+      </div>
+      <a className="contact-title" href="mailto:hello@fanshi.dev">
+        <h2 id="contact-title">
+          LET’S BUILD
+          <br />
+          SOMETHING<span className="accent">.</span>
+        </h2>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <div className="contact-links">
+        <a href="mailto:hello@fanshi.dev">hello@fanshi.dev ↗</a>
+        <a href="https://github.com/fnzh-i" target="_blank" rel="noreferrer">
+          GitHub ↗
+        </a>
+        <a
+          href="https://www.linkedin.com/in/evertmatthewmatias/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          LinkedIn ↗
+        </a>
+      </div>
+    </section>
+  );
+}
+export function Experience() {
+  return (
+    <section className="experience section" aria-labelledby="experience-title">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">04 / Experience & education</p>
+          <h2 id="experience-title">
+            Always building.
+            <br />
+            Always learning.
+          </h2>
+        </div>
+      </div>
+      <div className="timeline">
+        <article>
+          <p className="eyebrow">
+            Sep — Dec 2026
+            <br />
+            On-the-job training
+          </p>
+          <div>
+            <h3>
+              Crowdsource Innovative
+              <br />
+              Solutions Inc.
+            </h3>
+            <p className="experience-role">IT Automation Intern</p>
+            <p>
+              Supported web interfaces, database queries, and workflow
+              automation. Tested scoped changes in staging and documented
+              verification results for technical review.
+            </p>
+            <ul className="tool-list">
+              <li>PostgreSQL</li>
+              <li>n8n</li>
+              <li>APIs</li>
+              <li>Git</li>
+            </ul>
+          </div>
+        </article>
+        <article>
+          <p className="eyebrow">2022 — Present</p>
+          <div>
+            <h3>Full-Stack Developer</h3>
+            <p>
+              Building web products, APIs, and database-driven client software
+              solutions.
+            </p>
+          </div>
+        </article>
+        <article>
+          <p className="eyebrow">In progress</p>
+          <div>
+            <h3>Philippine Christian University–Manila</h3>
+            <p>
+              Pursuing a Bachelor of Science in Computer Science in the
+              Philippines. Connecting academic theory with practical software
+              development.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  );
+}

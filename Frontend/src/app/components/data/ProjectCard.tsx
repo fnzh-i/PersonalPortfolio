@@ -1,74 +1,90 @@
-import React, { useState } from 'react';
-import type { Project } from './projectsData';
-
-interface ProjectCardProps {
+import { Link } from "react-router";
+import type { Project } from "./projectsData";
+export const ProjectCard = ({
+  project,
+  index = 0,
+  prominent = false,
+}: {
   project: Project;
-}
-
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-  return (
-    <article className="macos-glass-thick rounded-[32px] p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-8 items-stretch justify-between w-full">
-      {project.imageUrl && (
-        <div className="w-full md:w-2/5 aspect-[16/10] rounded-2xl overflow-hidden border border-white/80 shadow-sm flex-shrink-0 bg-black/5">
+  index?: number;
+  prominent?: boolean;
+}) => (
+  <article className={`project-card project-${project.id}`}>
+    <Link
+      className="project-image"
+      to={`/projects/${project.id}`}
+      aria-label={`Explore ${project.title}`}
+    >
+      {project.imageUrl?.startsWith("/") ? (
+        <picture>
+          <source
+            srcSet={`${project.imageUrl.replace(".png", "-640.webp")} 640w, ${project.imageUrl.replace(".png", "-960.webp")} 960w, ${project.imageUrl.replace(".png", ".webp")} 1440w`}
+            sizes={
+              prominent
+                ? "(min-width: 1568px) 840px, (min-width: 768px) 55vw, calc(100vw - 40px)"
+                : "(min-width: 1568px) 704px, (min-width: 540px) calc(50vw - 60px), calc(100vw - 40px)"
+            }
+            type="image/webp"
+          />
           <img
             src={project.imageUrl}
-            alt={`${project.title} preview`}
+            alt={`${project.title} application screenshot`}
+            width="1200"
+            height="750"
             loading="lazy"
             decoding="async"
-            fetchPriority="low"
-            className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
           />
+        </picture>
+      ) : (
+        <div
+          className="project-placeholder"
+          aria-label="No project screenshot available"
+        >
+          <span aria-hidden="true">{"{ / }"}</span>
+          <span>PYTHON / DATA EXTRACTION</span>
         </div>
       )}
-
-      <div className="flex-1 flex flex-col justify-between space-y-4">
-        <div>
-          <span className="text-[11px] text-secondary uppercase tracking-[0.2em] font-bold">
-            {project.featured ? 'Featured Project' : 'Project'}
-          </span>
-
-          <h3 className="text-2xl md:text-3xl font-display-lg text-on-background font-medium mt-1 mb-3">
-            {project.title}
-          </h3>
-
-          <p className="text-secondary text-[15px] md:text-[16px] leading-relaxed">
-            {isExpanded ? project.fullSummary : project.summary}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2 pt-2">
-          {project.highlights.map((highlight) => (
-            <span
-              key={highlight}
-              className="px-3 py-1.5 bg-white/70 border border-white/80 rounded-xl text-[12px] text-on-background font-medium shadow-sm"
-            >
-              {highlight}
-            </span>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 pt-4">
-          <button
-            type="button"
-            onClick={() => setIsExpanded((prev) => !prev)}
-            className="bg-brand-blue text-white px-5 py-2.5 rounded-xl font-semibold text-[14px] hover:shadow-lg hover:shadow-brand-blue/20 transition-all active:scale-95"
+      <span className="image-arrow" aria-hidden="true">
+        ↗
+      </span>
+    </Link>
+    <div className="project-caption">
+      <p className="eyebrow">
+        {String(index + 1).padStart(2, "0")} /{" "}
+        {project.featured ? "Selected project" : "Developer utility"}
+      </p>
+      <h3>
+        <Link to={`/projects/${project.id}`}>{project.title}</Link>
+      </h3>
+      <p>{project.summary}</p>
+      <ul className="tool-list">
+        {project.highlights.map((item) => (
+          <li key={item}>{item.trim()}</li>
+        ))}
+      </ul>
+      <div className="project-actions">
+        <Link className="text-link" to={`/projects/${project.id}`}>
+          Explore project ↗
+        </Link>
+        <a
+          className="text-link"
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {project.id === "redrum" ? "GitHub profile" : "Repository"} ↗
+        </a>
+        {project.liveUrl && (
+          <a
+            className="text-link"
+            href={project.liveUrl}
+            target="_blank"
+            rel="noreferrer"
           >
-            {isExpanded ? 'View brief summary' : 'View full summary'}
-          </button>
-
-          {project.repoUrl && (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="bg-white text-on-background px-5 py-2.5 rounded-xl font-semibold text-[14px] border border-white/80 hover:bg-white/90 transition-all shadow-sm"
-            >
-              View GitHub Repo
-            </a>
-          )}
-        </div>
+            Live site ↗
+          </a>
+        )}
       </div>
-    </article>
-  );
-};
+    </div>
+  </article>
+);
