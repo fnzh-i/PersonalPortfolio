@@ -1,43 +1,50 @@
-import { Suspense, lazy, type ComponentType, type LazyExoticComponent } from "react";
-import { createBrowserRouter } from "react-router";
-
-const Root = lazy(() => import("./components/Root"));
+/* Route configuration exports router data; page components live in their own modules. */
+/* eslint-disable react-refresh/only-export-components */
+import {
+  Suspense,
+  lazy,
+  type ComponentType,
+  type LazyExoticComponent,
+} from "react";
+import { createBrowserRouter, Link } from "react-router";
+import Root from "./components/Root";
+import LoadingScreen from "./components/LoadingScreen";
+import Portfolio from "./components/Portfolio";
 const About = lazy(() => import("./components/About"));
-const Portfolio = lazy(() => import("./components/Portfolio"));
 const Skills = lazy(() => import("./components/Skills"));
 const TechStack = lazy(() => import("./components/TechStack"));
 const Projects = lazy(() => import("./components/Projects"));
-
-function RouteFallback() {
-    return (
-        <div className="min-h-screen w-full flex items-center justify-center bg-[#050508] text-white">
-            <div className="flex items-center gap-3">
-                <span className="h-4 w-4 rounded-full border-2 border-white/70 border-t-transparent animate-spin" />
-                <span className="text-sm tracking-wide text-white/80">Loading page...</span>
-            </div>
-        </div>
-    );
+const ProjectDetails = lazy(() => import("./components/ProjectDetails"));
+function page(Component: LazyExoticComponent<ComponentType>) {
+  return (
+    <Suspense fallback={<LoadingScreen />}>
+      <Component />
+    </Suspense>
+  );
 }
-
-function withSuspense(Component: LazyExoticComponent<ComponentType>) {
-    return (
-        <Suspense fallback={<RouteFallback />}>
-            <Component />
-        </Suspense>
-    );
-}
-
-
 export const router = createBrowserRouter([
-    {
-        path: "/",
-        element: withSuspense(Root),
-        children: [
-        { index: true, element: withSuspense(Portfolio) },
-        { path: "about", element: withSuspense(About) },
-        { path: "skills", element: withSuspense(Skills) },
-        { path: "stack", element: withSuspense(TechStack) },
-        { path: "projects", element: withSuspense(Projects) },
-        ],
-    },
+  {
+    path: "/",
+    element: <Root />,
+    children: [
+      { index: true, element: <Portfolio /> },
+      { path: "about", element: page(About) },
+      { path: "skills", element: page(Skills) },
+      { path: "stack", element: page(TechStack) },
+      { path: "projects", element: page(Projects) },
+      { path: "projects/:id", element: page(ProjectDetails) },
+      {
+        path: "*",
+        element: (
+          <div className="container page-heading">
+            <p className="eyebrow">404 / Page not found</p>
+            <h1>Lost in the system.</h1>
+            <Link className="button" to="/">
+              Return home ↗
+            </Link>
+          </div>
+        ),
+      },
+    ],
+  },
 ]);

@@ -1,12 +1,30 @@
-import React from "react";
-
-const Footer: React.FC = () => {
+import { Link } from "react-router";
+import { navigation } from "./data/navigation";
+export default function Footer() {
   return (
-    <footer className="relative z-10 w-full max-w-[1280px] mx-auto px-16 py-12 flex flex-col md:flex-row justify-between items-center border-t border-black/5 mt-10">
-      <div className="text-[11px] text-secondary tracking-[0.2em] font-bold">FN.SH</div>
-      <div className="text-[14px] text-secondary/60">© 2026 FNSH. All rights reserved.</div>
+    <footer className="site-footer container">
+      <div className="footer-identity">
+        <Link className="wordmark" to="/">
+          FN.SH
+        </Link>
+        <p>
+          Evert Matthew Matias
+          <br />
+          <span>Full Stack Software Engineer</span>
+        </p>
+      </div>
+      <nav aria-label="Footer navigation">
+        {navigation.map(([name, path]) => (
+          <Link key={path} to={path}>
+            {name}
+          </Link>
+        ))}
+      </nav>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} FN.SH</span>
+        <span>MANILA, PHILIPPINES</span>
+        <a href="#top">Back to top ↑</a>
+      </div>
     </footer>
   );
-};
-
-export default Footer;
+}
