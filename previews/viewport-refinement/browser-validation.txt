@@ -1,0 +1,75 @@
+
+> personalportfolio@0.0.0 test:e2e
+> playwright test
+
+
+Running 46 tests using 1 worker
+
+(node:59049) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser/portfolio.spec.ts:71:1 › every route fits all ten requested viewports in both themes (2.3m)
+  ✓   2 tests/browser/portfolio.spec.ts:107:1 › system changes, manual persistence, returning to system, and unavailable storage (1.8s)
+  ✓   3 tests/browser/portfolio.spec.ts:136:1 › mobile navigation supports keyboard dismissal, route selection, and project filters (1.5s)
+  ✓   4 tests/browser/portfolio.spec.ts:164:1 › activity handles loading and unavailable states without blocking the page (594ms)
+  ✓   5 tests/browser/portfolio.spec.ts:177:1 › calendar supports keyboard and touch selection, local scroll, and restricted data state (1.8s)
+  ✓   6 tests/browser/portfolio.spec.ts:225:1 › all pages pass automated WCAG A/AA checks in both themes (19.3s)
+  ✓   7 tests/browser/portfolio.spec.ts:241:1 › capture genuine portfolio previews (4.0s)
+  ✓   8 tests/browser/portfolio.spec.ts:301:1 › theme bootstrap works before the application JavaScript runs (107ms)
+  ✓   9 tests/browser/portfolio.spec.ts:314:1 › contribution days respond to actual touch input (635ms)
+  ✓  10 tests/browser/portfolio.spec.ts:336:1 › homepage first render keeps layout shift below the target (493ms)
+  ✓  11 tests/browser/portfolio.spec.ts:370:1 › public-profile calendar labels distinguish aggregate counts from public repositories (595ms)
+  ✓  12 tests/browser/portfolio.spec.ts:378:1 › calendar and repository failures have independent UI fallbacks (873ms)
+  ✓  13 tests/browser/portrait.spec.ts:14:1 › halftone portrait looks in eight cursor directions and retains the hover pose (2.1s)
+  ✓  14 tests/browser/portrait.spec.ts:113:1 › reduced motion keeps a neutral portrait and supports immediate hover feedback (354ms)
+  ✓  15 tests/browser/portrait.spec.ts:136:1 › touch retains the neutral halftone without downloading directional poses (419ms)
+  ✓  16 tests/browser/presence.spec.ts:41:1 › presence sits below FIG. 01 and updates status, custom text, activities, devices, Spotify and timers (2.5s)
+  ✓  17 tests/browser/presence.spec.ts:120:1 › WebSocket failure uses REST and network recovery avoids misleading live activity (2.5s)
+  ✓  18 tests/browser/presence.spec.ts:160:1 › compact panel handles long untrusted text at 320px, tablet and desktop in both themes (2.3s)
+  ✓  19 tests/browser/presence.spec.ts:202:1 › missing or disabled configuration makes no Discord requests and leaves the portfolio usable (766ms)
+  ✓  20 tests/browser/presence.spec.ts:229:1 › capture clearly identified synthetic feature states (1.1s)
+  ✓  21 tests/browser/presence.spec.ts:264:1 › all eight display controls can hide their fields without publishing activity text (521ms)
+  ✓  22 tests/browser/project-deck.spec.ts:12:1 › Notako defaults, controls wrap, indicators select, keyboard preserves focus, and project routes work (2.4s)
+  ✓  23 tests/browser/project-deck.spec.ts:39:1 › both exposed background cards activate without following their internal links (1.6s)
+  ✓  24 tests/browser/project-deck.spec.ts:67:1 › inactive actions are excluded from keyboard focus; background selection hands focus back to the deck (520ms)
+  ✓  25 tests/browser/project-deck.spec.ts:83:1 › touch swipes navigate in both directions while vertical swipes scroll the page (2.3s)
+  ✓  26 tests/browser/project-deck.spec.ts:115:1 › all covers fit desktop, tablet, and 320px mobile in both themes with reduced motion (3.0s)
+  ✓  27 tests/browser/project-deck.spec.ts:136:1 › every active cover passes automated accessibility checks in both themes (1.8s)
+  ✓  28 tests/browser/project-deck.spec.ts:148:1 › archive retains five projects, removes scraper, and exposes only available actions (1.4s)
+  ✓  29 tests/browser/project-deck.spec.ts:159:1 › capture Editorial Project Deck previews (10.3s)
+  ✓  30 tests/browser/project-deck.spec.ts:181:1 › normal-motion fan stays inside the section, keeps its layout stable, and handles rapid navigation (9.5s)
+  ✓  31 tests/browser/scroll-navigation.spec.ts:51:1 › native scrolling tracks all actual sections downward, upward and at the document bottom (1.1s)
+  ✓  32 tests/browser/scroll-navigation.spec.ts:77:1 › each marker navigates without reload, respects the header, and retains browser hash history (1.2s)
+  ✓  33 tests/browser/scroll-navigation.spec.ts:128:1 › hover and keyboard previews don't select sections, Escape dismisses labels, and Enter moves focus (517ms)
+  ✓  34 tests/browser/scroll-navigation.spec.ts:163:1 › direct anchors, route changes, lazy pages, and back/forward clean up the old outline (4.3s)
+  ✓  35 tests/browser/scroll-navigation.spec.ts:197:1 › dynamic registration excludes missing/hidden sections and handles short, tall, and shifting layouts (619ms)
+  ✓  36 tests/browser/scroll-navigation.spec.ts:242:1 › async GitHub and Lanyard layout changes refresh tracking without stale section positions (405ms)
+  ✓  37 tests/browser/scroll-navigation.spec.ts:297:1 › responsive gutter, synchronized themes, reduced motion, dialogs and mobile native scrolling (1.1s)
+  ✓  38 tests/browser/scroll-navigation.spec.ts:385:1 › disabled presence leaves no marker and a single remaining section hides the rail (282ms)
+  ✓  39 tests/browser/scroll-navigation.spec.ts:407:1 › Strict Mode and repeated route transitions leave one tracking observer with complete cleanup (767ms)
+  ✓  40 tests/browser/scroll-navigation.spec.ts:462:1 › touch devices retain native panning and get large targets only when the gutter is wide enough (780ms)
+  ✓  41 tests/browser/scroll-navigation.spec.ts:536:1 › smooth navigation remains native and interruptible; capture light/dark desktop and mobile previews (4.5s)
+light [{"width":320,"height":568,"hero":1539.34375,"work":1102.03125},{"width":375,"height":812,"hero":1540.265625,"work":1098.4375},{"width":390,"height":844,"hero":1560.328125,"work":1100.5},{"width":768,"height":1024,"hero":878.609375,"work":1174.9375},{"width":1024,"height":768,"hero":687,"work":611.453125},{"width":1280,"height":720,"hero":639,"work":606.125},{"width":1280,"height":800,"hero":719,"work":625.15625},{"width":1366,"height":768,"hero":687,"work":611.453125},{"width":1440,"height":900,"hero":819,"work":667.921875},{"width":1920,"height":1080,"hero":999,"work":744.875},{"width":2560,"height":1440,"hero":1359,"work":820.46875}]
+  ✓  42 tests/browser/viewport-refinement.spec.ts:15:3 › light: responsive matrix, complete desktop compositions and contact links (4.2s)
+dark [{"width":320,"height":568,"hero":1539.34375,"work":1102.03125},{"width":375,"height":812,"hero":1540.265625,"work":1098.4375},{"width":390,"height":844,"hero":1560.328125,"work":1100.5},{"width":768,"height":1024,"hero":878.609375,"work":1174.9375},{"width":1024,"height":768,"hero":687,"work":611.453125},{"width":1280,"height":720,"hero":639,"work":606.125},{"width":1280,"height":800,"hero":719,"work":625.15625},{"width":1366,"height":768,"hero":687,"work":611.453125},{"width":1440,"height":900,"hero":819,"work":667.921875},{"width":1920,"height":1080,"hero":999,"work":744.875},{"width":2560,"height":1440,"hero":1359,"work":820.46875}]
+  ✓  43 tests/browser/viewport-refinement.spec.ts:15:3 › dark: responsive matrix, complete desktop compositions and contact links (4.1s)
+  ✓  44 tests/browser/viewport-refinement.spec.ts:55:1 › quarters track in both directions, keyboard exploration and aliases remain reachable (502ms)
+  ✓  45 tests/browser/viewport-refinement.spec.ts:77:1 › short windows and enlarged text grow naturally with reachable actions (647ms)
+  ✓  46 tests/browser/viewport-refinement.spec.ts:89:1 › live changes reserve the hero layout while long public details remain accessible (663ms)
+
+  46 passed (4.0m)
+
+Final screenshot/zoom-layout rerun:
+
+Running 5 tests using 1 worker
+
+(node:60043) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+light [{"width":320,"height":568,"hero":1539.34375,"work":1102.03125},{"width":375,"height":812,"hero":1540.265625,"work":1098.4375},{"width":390,"height":844,"hero":1560.328125,"work":1100.5},{"width":768,"height":1024,"hero":878.609375,"work":1174.9375},{"width":1024,"height":768,"hero":687,"work":611.453125},{"width":1280,"height":720,"hero":639,"work":606.125},{"width":1280,"height":800,"hero":719,"work":625.15625},{"width":1366,"height":768,"hero":687,"work":611.453125},{"width":1440,"height":900,"hero":819,"work":667.921875},{"width":1920,"height":1080,"hero":999,"work":744.875},{"width":2560,"height":1440,"hero":1359,"work":820.46875}]
+  ✓  1 tests/browser/viewport-refinement.spec.ts:15:3 › light: responsive matrix, complete desktop compositions and contact links (5.0s)
+dark [{"width":320,"height":568,"hero":1539.34375,"work":1102.03125},{"width":375,"height":812,"hero":1540.265625,"work":1098.4375},{"width":390,"height":844,"hero":1560.328125,"work":1100.5},{"width":768,"height":1024,"hero":878.609375,"work":1174.9375},{"width":1024,"height":768,"hero":687,"work":611.453125},{"width":1280,"height":720,"hero":639,"work":606.125},{"width":1280,"height":800,"hero":719,"work":625.15625},{"width":1366,"height":768,"hero":687,"work":611.453125},{"width":1440,"height":900,"hero":819,"work":667.921875},{"width":1920,"height":1080,"hero":999,"work":744.875},{"width":2560,"height":1440,"hero":1359,"work":820.46875}]
+  ✓  2 tests/browser/viewport-refinement.spec.ts:15:3 › dark: responsive matrix, complete desktop compositions and contact links (4.6s)
+  ✓  3 tests/browser/viewport-refinement.spec.ts:57:1 › quarters track in both directions, keyboard exploration and aliases remain reachable (581ms)
+  ✓  4 tests/browser/viewport-refinement.spec.ts:80:1 › short windows and enlarged text grow naturally with reachable actions (963ms)
+  ✓  5 tests/browser/viewport-refinement.spec.ts:95:1 › live changes reserve the hero layout while long public details remain accessible (570ms)
+
+  5 passed (12.3s)
