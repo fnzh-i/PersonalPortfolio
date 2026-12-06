@@ -35,9 +35,11 @@ Use `Frontend` as the Vercel project root, `npm run build` as the build command,
 
 The function is under `Frontend/api/github.ts`. Route rewrites serve the generated metadata documents for known pages and preserve SPA navigation. The SPA fallback excludes `/api`, so an API request cannot silently receive the application shell in deployment.
 
+The function imports the shared service with `../server/github.js`. TypeScript resolves that specifier to `server/github.ts` during compilation; Vercel traces and emits it as `server/github.js`. Node ESM then loads the emitted JavaScript dependency. A runtime `.ts` import would still point at a source file after emission and can crash before the handler runs. The service's client-type import is type-only and disappears from the output. Keep the Vite middleware on the same shared TypeScript service.
+
 Vercel Analytics and Speed Insights remain enabled in production. Localhost previews skip their Vercel-only script requests.
 
-Deployment was not performed. Function routing and provider environment configuration must be verified on a Vercel preview before production release.
+The module-resolution fix has been checked using the actual `@vercel/node` builder and its emitted files, then imported and exercised under Node 24 without TypeScript sources. This is local function packaging verification. Hosted Preview routing and provider environment configuration must still be verified before production release.
 
 ## Public scope and private activity
 
@@ -64,6 +66,22 @@ Memory caching is per warm server instance. Cold starts lose that cache; CDN cac
 ## Tests and remaining setup
 
 Node tests exercise privacy filtering, streaks, missing credentials, rate-limit responses, GraphQL errors, cache hits, deduplication, stale expiry, and HTTP methods. Browser tests use clearly synthetic fixtures to exercise the calendar, without placing fixture data in production.
+
+`tests/github-runtime.test.ts` compiles the API module graph with NodeNext resolution, copies only the emitted API and server JavaScript into an isolated package, and starts fresh Node processes without a TypeScript loader. The request fixture checks JSON 503 for missing credentials, sanitized authentication/upstream/GraphQL/network failures, 405 for unsupported methods, public-data success, and restricted-calendar success. This replaces the endpoint test that previously imported the TypeScript handler directly, which could conceal deployment import failures. Run it with `node --test tests/github-runtime.test.ts` or the normal `npm run test`.
+
+For hosted validation, authenticate the Vercel CLI and link the existing `fnsh-personal-portfolio` project with `Frontend` as its root. Pull Preview settings, build, and deploy a Preview only:
+
+```sh
+cd Frontend
+vercel link --project fnsh-personal-portfolio
+vercel pull --yes --environment=preview
+vercel build
+# Inspect .vercel/output/functions/ for the emitted handler and service.
+vercel deploy --prebuilt
+curl -i https://<preview-deployment>/api/github
+```
+
+Do not use `--prod` during this check. Never commit `.vercel`, pulled environment files, or build output. Confirm JSON responses and absence of `ERR_MODULE_NOT_FOUND` / `FUNCTION_INVOCATION_FAILED` in Preview logs. With a server-side Preview credential, first verify `query { viewer { login } }` in an authorized server environment without logging the token, then test the existing contribution query and browser UI. A restricted calendar must remain withheld while safe public statistics render. If Preview is access-protected, use the project's authorized access flow.
 
 No real credential was used in this implementation session. Authenticated live GitHub success and deployed Vercel routing remain unverified. The real unavailable state is included in the screenshots.
 
