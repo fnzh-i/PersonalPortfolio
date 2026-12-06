@@ -5,17 +5,7 @@ import Footer from "./Footer";
 import ReactiveDotGrid from "./effects/ReactiveDotGrid";
 import { Contact } from "./Editorial";
 import ScrollNavigationRail from "./navigation/ScrollNavigationRail";
-const descriptions: Record<string, string> = {
-  "/": "Personal portfolio of Evert Matthew Matias, a Full Stack Software Engineer focused on web development, reliable backend systems, and API integration.",
-  "/about":
-    "Meet Evert Matthew Matias, a Full Stack Software Engineer and Computer Science student based in the Philippines.",
-  "/skills":
-    "Frontend, backend, mobile, and infrastructure capabilities of Evert Matthew Matias.",
-  "/stack":
-    "The languages, frameworks, databases, and tools behind Evert Matthew Matias’s software projects.",
-  "/projects":
-    "Explore Notako, MDT Mobile Integration, GLTCH, Redrum, and Huling Piraso by Evert Matthew Matias.",
-};
+import { getPageSeo, getProjectStructuredData } from "../config/seo";
 export default function Root() {
   const { pathname, hash, key } = useLocation();
   const navigationType = useNavigationType();
@@ -64,14 +54,30 @@ export default function Root() {
     };
   }, [pathname, hash, key, navigationType]);
   useEffect(() => {
-    const name = pathname.split("/").filter(Boolean).at(-1);
-    const prefix = name
-      ? `${name.replaceAll(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())} — `
-      : "";
-    document.title = `${prefix}Evert Matthew Matias - Full Stack Software Engineer`;
-    const description =
-      descriptions[pathname] ??
-      "Project notes from the software engineering portfolio of Evert Matthew Matias.";
+    const seo = getPageSeo(pathname);
+    document.title = seo.title;
+    const project = getProjectStructuredData(pathname);
+    let projectScript = document.querySelector<HTMLScriptElement>("#project-structured-data");
+    if (project) {
+      if (!projectScript) {
+        projectScript = document.createElement("script");
+        projectScript.id = "project-structured-data";
+        projectScript.type = "application/ld+json";
+        document.head.append(projectScript);
+      }
+      projectScript.textContent = JSON.stringify(project).replaceAll("<", "\\u003c");
+    } else projectScript?.remove();
+    const description = seo.description;
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    // Preserve the preview build's noindex policy during client navigation.
+    if (robots?.dataset.deployment !== "preview") {
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.name = "robots";
+        document.head.append(robots);
+      }
+      robots.content = seo.indexable ? "index, follow" : "noindex, follow";
+    }
     for (const selector of [
       'meta[name="description"]',
       'meta[property="og:description"]',
@@ -88,11 +94,11 @@ export default function Root() {
       .querySelector('link[rel="canonical"]')
       ?.setAttribute(
         "href",
-        `https://fnsh.dev${pathname === "/" ? "/" : pathname}`,
+        seo.canonical,
       );
     document
       .querySelector('meta[property="og:url"]')
-      ?.setAttribute("content", `https://fnsh.dev${pathname}`);
+      ?.setAttribute("content", seo.canonical);
     if (previous.current !== pathname) {
       window.scrollTo({ top: 0, behavior: "instant" });
       document.querySelector<HTMLElement>("#main-content")?.focus();
