@@ -1,0 +1,37 @@
+import { useId } from "react";
+import type { Project } from "./data/projectsData";
+import { projectPosition } from "./data/projectDeck";
+import { useProjectDeck } from "../hooks/useProjectDeck";
+import EditorialProjectCard from "./EditorialProjectCard";
+import ProjectDeckNavigation from "./ProjectDeckNavigation";
+
+export default function FeaturedProjectDeck({ projects }: { projects: Project[] }) {
+  const instructionsId = useId();
+  const { activeIndex, deckRef, select, move, onKeyDown, gestures } = useProjectDeck(
+    projects.length, Math.max(0, projects.findIndex((project) => project.id === "notako")),
+  );
+  const active = projects[activeIndex];
+  if (!active) return null;
+  return (
+    <div className="project-deck" ref={deckRef} role="region" aria-roledescription="carousel"
+      aria-label="Editorial Project Deck" aria-describedby={instructionsId} tabIndex={0} onKeyDown={onKeyDown}>
+      <div className="deck-topline eyebrow"><span>Editorial Project Deck</span><span>Three builds. Different worlds.</span></div>
+      <p id={instructionsId} className="sr-only">Use the left and right arrow keys, select a background card, or swipe horizontally to browse projects.</p>
+      <div className="deck-stage" {...gestures}>
+        {projects.map((project, index) => <EditorialProjectCard key={project.id} project={project}
+          index={index} count={projects.length} position={projectPosition(index, activeIndex, projects.length)} onSelect={() => select(index)} />)}
+      </div>
+      <ProjectDeckNavigation projects={projects} activeIndex={activeIndex} select={select} move={move} />
+      <div className="deck-footnote">
+        <p className="eyebrow">Explore a cover.<br /><span>Then go behind the build.</span></p>
+        {/* Apple’s badge stays level and stationary, outside the transformed covers. */}
+        <div className="deck-release-action">
+          {active.appStoreUrl ? <a className="app-store-badge" href={active.appStoreUrl} target="_blank" rel="noreferrer" aria-label={`Download ${active.title} on the App Store`}>
+            <img src="/projects/notako/app-store.svg" alt="Download on the App Store" width="120" height="40" />
+          </a> : <span className="eyebrow">{active.status}</span>}
+        </div>
+      </div>
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{activeIndex + 1} of {projects.length}: {active.title}. {active.subtitle}.</p>
+    </div>
+  );
+}

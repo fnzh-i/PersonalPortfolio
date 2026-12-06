@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { PROJECTS_DATA } from "./data/projectsData";
 import { PageHeading } from "./Editorial";
+import { ProjectVisual } from "./data/ProjectVisual";
 export default function ProjectDetails() {
   const { id } = useParams();
   const project = PROJECTS_DATA.find((p) => p.id === id);
@@ -28,18 +29,7 @@ export default function ProjectDetails() {
       />
       {project.imageUrl?.startsWith("/") && (
         <div className="detail-image">
-          <picture>
-            <source
-              srcSet={project.imageUrl.replace(".png", ".webp")}
-              type="image/webp"
-            />
-            <img
-              src={project.imageUrl}
-              alt={`${project.title} application screenshot`}
-              width="1440"
-              height="900"
-            />
-          </picture>
+          <ProjectVisual project={project} sizes="(min-width: 1568px) 1440px, 92vw" />
         </div>
       )}
       <section className="project-overview section">
@@ -54,14 +44,17 @@ export default function ProjectDetails() {
             ))}
           </ul>
           <div className="hero-actions">
-            <a
+            {project.repoUrl && <a
               className="button primary"
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
             >
               {project.id === "redrum" ? "GitHub profile" : "View repository"} ↗
-            </a>
+            </a>}
+            {project.appStoreUrl && <a className="app-store-badge" href={project.appStoreUrl} target="_blank" rel="noreferrer" aria-label={`Download ${project.title} on the App Store`}>
+              <img src="/projects/notako/app-store.svg" alt="Download on the App Store" width="120" height="40" />
+            </a>}
             {project.liveUrl && (
               <a
                 className="button"

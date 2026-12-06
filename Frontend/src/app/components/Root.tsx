@@ -13,7 +13,7 @@ const descriptions: Record<string, string> = {
   "/stack":
     "The languages, frameworks, databases, and tools behind Evert Matthew Matias’s software projects.",
   "/projects":
-    "Explore Redrum, MDT Mobile Integration, GLTCH, and Website Scraper by Evert Matthew Matias.",
+    "Explore Notako, MDT Mobile Integration, GLTCH, Redrum, and Huling Piraso by Evert Matthew Matias.",
 };
 export default function Root() {
   const { pathname, hash, key } = useLocation();

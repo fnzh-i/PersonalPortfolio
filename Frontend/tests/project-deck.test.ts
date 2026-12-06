@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { access } from "node:fs/promises";
+import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
+import { projectPosition, swipeDirection, wrapProjectIndex } from "../src/app/components/data/projectDeck.ts";
+
+test("featured project order, archive membership, and public actions match the portfolio", async () => {
+  assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "mdt_mobile_integration", "gltch"]);
+  assert.equal(new Set(PROJECTS_DATA.map((p) => p.id)).size, PROJECTS_DATA.length);
+  assert.ok(PROJECTS_DATA.some((p) => p.id === "redrum" && !p.featured));
+  assert.ok(PROJECTS_DATA.some((p) => p.id === "huling-piraso" && !p.featured && !p.repoUrl));
+  assert.ok(!PROJECTS_DATA.some((p) => p.id === "website-scraper"));
+  for (const project of PROJECTS_DATA) {
+    for (const path of [project.imageUrl, project.iconUrl, project.backgroundUrl].filter(Boolean)) {
+      await access(new URL(`../public${path}`, import.meta.url));
+    }
+    for (const link of [project.liveUrl, project.repoUrl, project.appStoreUrl].filter(Boolean)) assert.ok(link?.startsWith("https://"));
+  }
+});
+test("every project has one active cover and one cover on each side, including wraparound", () => {
+  for (let active = 0; active < 3; active++) {
+    assert.deepEqual([0, 1, 2].map((index) => projectPosition(index, active, 3)).sort(), ["active", "next", "previous"]);
+    assert.equal(projectPosition(active, active, 3), "active");
+    assert.equal(projectPosition(wrapProjectIndex(active - 1, 3), active, 3), "previous");
+  }
+  assert.equal(wrapProjectIndex(-1, 3), 2);
+  assert.equal(wrapProjectIndex(6, 3), 0);
+});
+test("only intentional horizontal gestures navigate; short and vertical movement stay on the current project", () => {
+  assert.equal(swipeDirection(-80, 10), 1);
+  assert.equal(swipeDirection(80, -10), -1);
+  assert.equal(swipeDirection(20, 0), 0);
+  assert.equal(swipeDirection(70, 80), 0);
+  assert.equal(swipeDirection(0, 180), 0);
+});

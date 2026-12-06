@@ -31,7 +31,8 @@ const routes = [
   "/projects/redrum",
   "/projects/mdt_mobile_integration",
   "/projects/gltch",
-  "/projects/website-scraper",
+  "/projects/notako",
+  "/projects/huling-piraso",
 ];
 // Synthetic data is used ONLY in automated tests to exercise calendar states.
 const fixture = {
@@ -151,12 +152,12 @@ test("mobile navigation supports keyboard dismissal, route selection, and projec
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.locator("#mobile-navigation")).toBeHidden();
   await page.getByRole("button", { name: "Other projects" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(1);
+  await expect(page.locator(".project-card")).toHaveCount(2);
   await expect(
-    page.getByRole("heading", { name: "Website Scraper" }),
+    page.getByRole("heading", { name: "Huling Piraso" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "All work" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(4);
+  await expect(page.locator(".project-card")).toHaveCount(5);
   await page.getByRole("link", { name: "Explore Redrum" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Redrum");
 });
