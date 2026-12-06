@@ -163,6 +163,9 @@ export default function LivePresence({
     <section
       ref={section}
       className="live-presence"
+      id="live-presence"
+      data-scroll-label="Live presence"
+      tabIndex={-1}
       aria-labelledby="live-presence-title"
     >
       <div className="presence-heading">
