@@ -12,6 +12,44 @@ interface Outline {
   sections: RegisteredSection[];
   activeId: string | null;
   fits: boolean;
+  markers: ProgressMarker[];
+  activeMarker: string | null;
+}
+
+export interface ProgressMarker {
+  id: string;
+  sectionId: string;
+  progress: number;
+  top: number;
+}
+// Only expose reachable, distinct positions. A short final section may have no quarters.
+export function sectionMarkers(
+  sections: SectionPosition[],
+  maximum: number,
+  offset: number,
+): ProgressMarker[] {
+  return sections.flatMap((section, index) => {
+    const start = Math.max(0, Math.min(maximum, section.top - offset));
+    const end = Math.max(
+      start,
+      Math.min(maximum, (sections[index + 1]?.top ?? maximum + offset) - offset),
+    );
+    const progress = end - start >= 160 ? [0, .25, .5, .75] : [0];
+    return progress.map((fraction) => ({
+      id: `${section.id}:${fraction}`,
+      sectionId: section.id,
+      progress: fraction,
+      top: start + (end - start) * fraction,
+    }));
+  });
+}
+export function progressMarkerAt(
+  markers: ProgressMarker[],
+  sectionId: string | null,
+  scrollY: number,
+): string | null {
+  const section = markers.filter((marker) => marker.sectionId === sectionId);
+  return section.findLast((marker) => marker.top <= scrollY + 2)?.id ?? section[0]?.id ?? null;
 }
 
 // Section starts, rather than intersection ratios, work for nested, short and tall sections.
@@ -46,6 +84,8 @@ export default function useActiveSection(enabled: boolean): Outline {
     sections: [],
     activeId: null,
     fits: false,
+    markers: [],
+    activeMarker: null,
   });
   useEffect(() => {
     if (!enabled) return;
@@ -57,6 +97,8 @@ export default function useActiveSection(enabled: boolean): Outline {
     let sections: RegisteredSection[] = [];
     let activeId: string | null = null;
     let fits = false;
+    let markers: ProgressMarker[] = [];
+    let activeMarker: string | null = null;
     let headerHeight = 80;
     let documentHeight = 0;
     let viewportHeight = 0;
@@ -100,7 +142,8 @@ export default function useActiveSection(enabled: boolean): Outline {
           (section, i) =>
             section.id !== sections[i].id ||
             section.label !== sections[i].label ||
-            section.element !== sections[i].element,
+            section.element !== sections[i].element ||
+            Math.abs(section.top - sections[i].top) > 1,
         );
       if (changed) {
         resize.disconnect();
@@ -129,8 +172,11 @@ export default function useActiveSection(enabled: boolean): Outline {
           "--section-scroll-offset",
           offset,
         );
+      const nextMarkers = sectionMarkers(sections, Math.max(0, documentHeight - viewportHeight), headerHeight + 16);
+      const markersChanged = JSON.stringify(nextMarkers) !== JSON.stringify(markers);
+      markers = nextMarkers;
       dirty = false;
-      return changed;
+      return changed || markersChanged;
     };
     const update = () => {
       frame = 0;
@@ -143,14 +189,18 @@ export default function useActiveSection(enabled: boolean): Outline {
         headerHeight,
         activeId,
       );
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      const railHeight = sections.length * (coarse ? 44 : 24) + (markers.length - sections.length) * (coarse ? 24 : 12);
       const nextFits =
         sections.length > 1 &&
-        sections.length * 44 <= viewportHeight - headerHeight * 2 &&
+        railHeight <= viewportHeight - headerHeight * 2 &&
         documentHeight > viewportHeight + 1;
-      if (changed || nextActive !== activeId || nextFits !== fits) {
+      const nextMarker = progressMarkerAt(markers, nextActive, window.scrollY);
+      if (changed || nextActive !== activeId || nextFits !== fits || nextMarker !== activeMarker) {
         activeId = nextActive;
         fits = nextFits;
-        setOutline({ sections, activeId, fits });
+        activeMarker = nextMarker;
+        setOutline({ sections, activeId, fits, markers, activeMarker });
       }
     };
     const schedule = () => {

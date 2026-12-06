@@ -59,10 +59,10 @@ function CurrentActivity({
     <article className="presence-item">
       <ActivityArtwork src={activity.artwork} label={activity.name} />
       <div className="presence-item-copy">
-        <h4>{activity.name}</h4>
-        {activity.details && <p>{activity.details}</p>}
+        <h4 title={activity.name}>{activity.name}</h4>
+        {activity.details && <p title={activity.details}>{activity.details}</p>}
         {activity.state && (
-          <p className="presence-workspace">{activity.state}</p>
+          <p className="presence-workspace" title={activity.state}>{activity.state}</p>
         )}
         {showElapsed && elapsed !== null && (
           <span className="presence-time" aria-live="off">
@@ -82,10 +82,10 @@ function SpotifyNowPlaying({ song, now }: { song: Spotify; now: number }) {
       </p>
     );
   return (
-    <div className="presence-item presence-spotify">
+    <div className="presence-item presence-spotify" tabIndex={0} role="region" aria-label="Spotify track details">
       <ActivityArtwork src={song.artwork} label="Spotify" />
       <div className="presence-item-copy">
-        <h4>
+        <h4 title={song.song}>
           {song.trackId ? (
             <a
               href={`https://open.spotify.com/track/${song.trackId}`}
@@ -98,8 +98,8 @@ function SpotifyNowPlaying({ song, now }: { song: Spotify; now: number }) {
             song.song
           )}
         </h4>
-        <p>{song.artist}</p>
-        {song.album && <p className="presence-album">{song.album}</p>}
+        <p title={song.artist}>{song.artist}</p>
+        {song.album && <p className="presence-album" title={song.album}>{song.album}</p>}
         {progress && (
           <div className="presence-playback" aria-live="off">
             <progress
@@ -164,10 +164,10 @@ export default function LivePresence({
       ref={section}
       className="live-presence"
       id="live-presence"
-      data-scroll-label="Live presence"
       tabIndex={-1}
       aria-labelledby="live-presence-title"
     >
+      <span id="presence" className="presence-anchor" aria-hidden="true" />
       <div className="presence-heading">
         <h2 id="live-presence-title">
           CURRENTLY<span className="accent">.</span>
@@ -178,7 +178,7 @@ export default function LivePresence({
         </p>
       </div>
       <div className="presence-body">
-        <div className="presence-profile">
+        <div className="presence-profile" tabIndex={0} role="region" aria-label="Discord presence details">
           <h3 className="eyebrow">01 / Discord presence</h3>
           <div className="presence-identity">
             <ActivityArtwork src={known?.user.avatar} label="FN.SH" avatar />
@@ -218,7 +218,7 @@ export default function LivePresence({
             </div>
           </div>
           {custom && (customText || custom.emoji) && (
-            <p className="presence-custom">
+            <p className="presence-custom" title={customText}>
               {custom.emoji && (
                 <StatusEmoji name={custom.emoji.name} url={custom.emoji.url} />
               )}
@@ -230,14 +230,14 @@ export default function LivePresence({
           <div className="presence-block">
             <h3 className="eyebrow">02 / Current activity</h3>
             {activities.length ? (
-              activities.map((activity) => (
+              <div className="presence-activities" tabIndex={0} role="region" aria-label="Shared application activities">{activities.map((activity) => (
                 <CurrentActivity
                   key={activity.id}
                   activity={activity}
                   now={now}
                   showElapsed={config.showElapsedTime}
                 />
-              ))
+              ))}</div>
             ) : (
               <p className="presence-empty">
                 {snapshot.connection === "loading"

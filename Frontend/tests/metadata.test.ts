@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { CONTACT_EMAIL } from "../src/app/config/site.ts";
 test("homepage declares the requested search title and personal site identity without JavaScript", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const title = "Evert Matthew Matias - Full Stack Software Engineer";
@@ -24,6 +25,8 @@ test("homepage declares the requested search title and personal site identity wi
   assert.equal(websites[0].alternateName, "FN.SH");
   assert.equal(websites[0].url, "https://fnsh.dev/");
   assert.ok(structured.some((entry) => entry["@type"] === "Person" && entry.jobTitle === "Full Stack Software Engineer"));
+  assert.equal(structured.find(entry => entry["@type"] === "Person").email, CONTACT_EMAIL);
+  assert.ok(html.includes(CONTACT_EMAIL));
   assert.match(html, /<noscript\s*>Evert Matthew Matias - Full Stack Software Engineer\./);
 });
 test("build generates unique crawlable metadata for every route and structured project data", async () => {
@@ -43,6 +46,7 @@ test("build generates unique crawlable metadata for every route and structured p
       join(directory, "dist/about/index.html"),
       "utf8",
     );
+    assert.ok(about.includes(`"email": "${CONTACT_EMAIL}"`));
     assert.match(about, /<title>About — Evert Matthew Matias/);
     assert.match(about, /rel="canonical" href="https:\/\/fnsh.dev\/about"/);
     for (const selector of [

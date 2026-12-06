@@ -36,3 +36,16 @@ test("bottom, empty and non-scrollable documents have stable valid selections", 
     "only",
   );
 });
+
+test("quarter markers use real ranges and omit short or unreachable intermediate targets", async () => {
+  const { sectionMarkers, progressMarkerAt } = await import("../src/app/hooks/useActiveSection.ts");
+  const markers = sectionMarkers(sections, 4100, 96);
+  assert.deepEqual(markers.filter(m => m.sectionId === "intro").map(m => m.top), [0, 101, 202, 303]);
+  assert.equal(markers.filter(m => m.sectionId === "short").length, 1);
+  assert.equal(markers.filter(m => m.sectionId === "contact").length, 4);
+  assert.equal(progressMarkerAt(markers, "intro", 205), "intro:0.5");
+  assert.equal(progressMarkerAt(markers, "intro", 105), "intro:0.25");
+  assert.ok(markers.every(m => m.top >= 0 && m.top <= 4100));
+  const end = sectionMarkers([{ id: "a", top: 0 }, { id: "b", top: 950 }], 900, 96);
+  assert.deepEqual(end.filter(m => m.sectionId === "b").map(m => m.progress), [0]);
+});
