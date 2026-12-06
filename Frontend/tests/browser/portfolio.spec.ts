@@ -370,7 +370,20 @@ test("homepage first render keeps layout shift below the target", async ({
 test("public-profile calendar labels distinguish aggregate counts from public repositories", async ({ page }) => {
   await page.route("**/api/github", route => route.fulfill({json: {...fixture, contributionVisibility: "public-profile"}}));
   await page.goto("/");
-  await expect(page.getByText("Contribution counts may include anonymized private activity", {exact: false})).toBeVisible();
+  await expect(page.getByText("Contribution history reflects publicly visible GitHub profile activity", {exact: false})).toBeVisible();
   await expect(page.getByText("PUBLIC ORIGINAL REPOSITORIES", {exact: true})).toBeVisible();
   await expect(page.getByText("Private activity is excluded.", {exact: false})).toHaveCount(0);
+});
+
+test("calendar and repository failures have independent UI fallbacks", async ({page})=>{
+ await page.route("**/api/github", route=>route.fulfill({json:{...fixture,contributionVisibility:"public-profile",repositoriesAvailable:false,publicRepositories:0,languages:[],recentRepositories:[]}}));
+ await page.goto("/");
+ await expect(page.locator(".contribution-cell").first()).toBeVisible();
+ await expect(page.getByText("Public repository information is temporarily unavailable.")).toBeVisible();
+ await expect(page.locator(".activity-extras")).toBeHidden();
+ await page.unroute("**/api/github");
+ await page.route("**/api/github", route=>route.fulfill({json:{...fixture,calendar:null,calendarNotice:"Public contribution history is temporarily unavailable.",repositoriesAvailable:true}}));
+ await page.reload();
+ await expect(page.getByText("Public contribution history is temporarily unavailable.",{exact:true})).toBeVisible();
+ await expect(page.locator(".activity-extras")).toBeVisible();
 });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ test("compiled Vercel handler initializes without TypeScript sources and handles
       verbatimModuleSyntax: true,
     });
     program.emit();
-    // Copy only the function's runtime dependencies, never source .ts files or node_modules.
+    // Copy only the function's runtime dependencies, never application source .ts files. Runtime npm dependencies are linked below.
     const packaged = join(temporary, "function");
     for (const directory of ["api", "server"]) {
       await mkdir(join(packaged, directory), { recursive: true });
@@ -33,6 +33,7 @@ test("compiled Vercel handler initializes without TypeScript sources and handles
       assert.doesNotMatch(javascript, /(?:from\s*|import\s*\()["'][^"']+\.ts["']/);
       await writeFile(join(packaged, file), javascript);
     }
+    await symlink(join(root, "node_modules"), join(packaged, "node_modules"));
     await writeFile(join(packaged, "package.json"), '{"type":"module"}');
     // A fresh Node process has no TS loader and cannot fall back to source-tree modules.
     for (const visibility of ["public", "restricted"]) {
