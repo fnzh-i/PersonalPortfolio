@@ -4,7 +4,7 @@ import {
   contributionStreaks,
   type ContributionDay,
 } from "../src/app/services/github.ts";
-import { getGitHubActivity, sanitizeActivity } from "../server/github.ts";
+import { getGitHubActivity, sanitizeActivity, parsePublicCalendar, visibilityMode } from "../server/github.ts";
 const day = (date: string, count: number): ContributionDay => ({
   date,
   contributionCount: count,
@@ -146,4 +146,57 @@ test("missing credentials, errors, deduplication, fresh cache, and bounded stale
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
   }
+});
+
+test("public-profile counts require both opt-in and independent public verification", () => {
+  const source = structuredClone(user);
+  source.contributionsCollection.restrictedContributionsCount = 2;
+  source.contributionsCollection.hasAnyRestrictedContributions = true;
+  for (const mode of ["public", "public-profile"] as const) {
+    assert.equal(sanitizeActivity(source, "2026-12-01", "2026-12-03", "2026-12-03", mode, false).calendar, null);
+  }
+  const result = sanitizeActivity(source, "2026-12-01", "2026-12-03", "2026-12-03", "public-profile", true);
+  assert.equal(result.calendar?.totalContributions, 5);
+  assert.equal(result.contributionVisibility, "public-profile");
+  assert.equal(JSON.stringify(result).includes("SECRET"), false);
+});
+
+test("public calendar parser requires matched tooltips and fails closed on missing markup", () => {
+  const html = '<td data-date="2026-12-01" id="day-1"></td><tool-tip for="day-1">12 contributions on December 1st.</tool-tip>';
+  assert.equal(parsePublicCalendar(html).get("2026-12-01"), 12);
+  assert.equal(parsePublicCalendar('<td data-date="2026-12-01" id="day-1"></td>').size, 0);
+  assert.equal(visibilityMode(undefined), "public");
+  assert.equal(visibilityMode("invalid"), "public");
+  assert.equal(visibilityMode("public-profile"), "public-profile");
+});
+
+test("visibility changes isolate caches and broader authenticated counts remain hidden", async () => {
+  const original = globalThis.fetch;
+  const source = structuredClone(user);
+  source.contributionsCollection.restrictedContributionsCount = 2;
+  source.contributionsCollection.hasAnyRestrictedContributions = true;
+  let mismatch = false;
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("api.github.com")) return new Response(JSON.stringify({ data: { user: source } }));
+    assert.equal(new Headers(options?.headers).has("Authorization"), false);
+    return new Response([1, 2].map((day, index) => `<td data-date="2026-12-0${day}" id="d${day}"></td><tool-tip for="d${day}">${mismatch ? 0 : index + 2} contributions on December ${day}.</tool-tip>`).join(""));
+  };
+  try {
+    const shared = await getGitHubActivity("fixture", "public-profile");
+    assert.equal(shared.status, 200);
+    assert.ok("calendar" in shared.body && shared.body.calendar);
+    const limited = await getGitHubActivity("fixture", "public");
+    assert.ok("calendar" in limited.body && limited.body.calendar === null);
+    mismatch = true;
+    const broader = await getGitHubActivity("fixture", "public-profile");
+    assert.ok("calendar" in broader.body && broader.body.calendar === null);
+    assert.ok("publicRepositories" in broader.body && broader.body.publicRepositories === 2);
+    await getGitHubActivity("fixture", "public");
+    globalThis.fetch = async (url) => {
+      if (String(url).includes("api.github.com")) return new Response(JSON.stringify({data: {user: source}}));
+      throw new Error("Public comparison failed");
+    };
+    const unavailable = await getGitHubActivity("fixture", "public-profile");
+    assert.ok("calendar" in unavailable.body && unavailable.body.calendar === null);
+  } finally { globalThis.fetch = original; }
 });
