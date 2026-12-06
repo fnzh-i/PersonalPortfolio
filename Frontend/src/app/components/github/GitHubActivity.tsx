@@ -103,7 +103,7 @@ export default function GitHubActivity() {
                   {data.calendar.totalContributions.toLocaleString()} contributions
                 </p>
                 <ContributionHeatmap weeks={data.calendar.weeks} />
-                {data.contributionVisibility === "public-profile" && <p className="scope-note">Contribution counts may include anonymized private activity shared on my public GitHub profile. Private repository details are excluded.</p>}
+                {data.contributionVisibility === "public-profile" && <p className="scope-note">Contribution history reflects publicly visible GitHub profile activity, including anonymized private contribution counts when enabled on GitHub. Private repository details are excluded.</p>}
               </>
             ) : (
               <p className="scope-note">{data.calendarNotice}</p>
@@ -117,7 +117,7 @@ export default function GitHubActivity() {
               )}
               <div>
                 <dt>PUBLIC ORIGINAL REPOSITORIES</dt>
-                <dd>{data.publicRepositories}</dd>
+                <dd>{data.repositoriesAvailable === false ? "Unavailable" : data.publicRepositories}</dd>
               </div>
               {data.calendar && (
                 <>
@@ -138,7 +138,8 @@ export default function GitHubActivity() {
                 </>
               )}
             </dl>
-            <div className="activity-extras">
+            {data.repositoriesAvailable === false && <p className="scope-note">Public repository information is temporarily unavailable.</p>}
+            <div className="activity-extras" hidden={data.repositoriesAvailable === false}>
               <div>
                 <h3>Languages across repositories</h3>
                 {data.languages.length ? (

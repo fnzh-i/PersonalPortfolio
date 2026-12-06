@@ -21,6 +21,7 @@ export type ActivityData = {
     weeks: { contributionDays: ContributionDay[] }[];
   } | null;
   contributionVisibility?: "public" | "public-profile";
+  repositoriesAvailable?: boolean;
   calendarNotice?: string;
   publicRepositories: number;
   languages: { name: string; repositories: number }[];
