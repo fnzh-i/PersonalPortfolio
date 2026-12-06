@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { getGitHubActivity } from "../server/github.ts";
+import { getGitHubActivity } from "../server/github.js";
 export default async function handler(
   request: IncomingMessage,
   response: ServerResponse,

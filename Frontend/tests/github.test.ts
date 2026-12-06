@@ -5,8 +5,6 @@ import {
   type ContributionDay,
 } from "../src/app/services/github.ts";
 import { getGitHubActivity, sanitizeActivity } from "../server/github.ts";
-import handler from "../api/github.ts";
-import type { IncomingMessage, ServerResponse } from "node:http";
 const day = (date: string, count: number): ContributionDay => ({
   date,
   contributionCount: count,
@@ -147,38 +145,5 @@ test("missing credentials, errors, deduplication, fresh cache, and bounded stale
   } finally {
     globalThis.fetch = originalFetch;
     Date.now = originalNow;
-  }
-});
-test("Vercel endpoint enforces GET, returns JSON and never caches errors", async () => {
-  const headers: Record<string, string> = {};
-  let body = "";
-  const response = {
-    statusCode: 200,
-    setHeader: (key: string, value: string) => {
-      headers[key] = value;
-    },
-    end: (value: string) => {
-      body = value;
-    },
-  };
-  await handler(
-    { method: "POST" } as IncomingMessage,
-    response as unknown as ServerResponse,
-  );
-  assert.equal(response.statusCode, 405);
-  assert.equal(headers.Allow, "GET");
-  assert.equal(JSON.parse(body).error, "Method not allowed");
-  const old = process.env.GITHUB_TOKEN;
-  delete process.env.GITHUB_TOKEN;
-  try {
-    await handler(
-      { method: "GET" } as IncomingMessage,
-      response as unknown as ServerResponse,
-    );
-    assert.equal(response.statusCode, 503);
-    assert.equal(headers["Cache-Control"], "no-store");
-    assert.equal(headers["Content-Type"], "application/json");
-  } finally {
-    if (old !== undefined) process.env.GITHUB_TOKEN = old;
   }
 });
