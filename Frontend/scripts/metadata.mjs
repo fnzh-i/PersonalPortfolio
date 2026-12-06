@@ -1,33 +1,6 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
-import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
-const baseTitle = "Evert Matthew Matias - Full Stack Software Engineer";
-const pages = [
-  [
-    "about",
-    "About",
-    "Meet Evert Matthew Matias, a Full Stack Software Engineer and Computer Science student based in the Philippines.",
-  ],
-  [
-    "skills",
-    "Skills",
-    "Frontend, backend, mobile, and infrastructure capabilities of Evert Matthew Matias.",
-  ],
-  [
-    "stack",
-    "Stack",
-    "The languages, frameworks, databases, and tools behind Evert Matthew Matias’s software projects.",
-  ],
-  [
-    "projects",
-    "Projects",
-    "Explore Notako, MDT Mobile Integration, GLTCH, Redrum, and Huling Piraso by Evert Matthew Matias.",
-  ],
-  ...PROJECTS_DATA.map((project) => [
-    `projects/${project.id}`,
-    project.title,
-    project.summary,
-  ]),
-];
+import { SEO_PAGES, getPageSeo, getProjectStructuredData } from "../src/app/config/seo.ts";
+const preview = process.env.VERCEL_ENV === "preview";
 const escape = (value) =>
   value
     .replaceAll("&", "&amp;")
@@ -35,11 +8,13 @@ const escape = (value) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 const template = await readFile("dist/index.html", "utf8");
-for (const [path, title, description] of pages) {
+for (const page of SEO_PAGES) {
+  const { title, description, canonical } = getPageSeo(page.path);
+  const path = page.path.slice(1);
   let html = template
     .replace(
       /<title>.*?<\/title>/,
-      `<title>${escape(title)} — ${baseTitle}</title>`,
+      `<title>${escape(title)}</title>`,
     )
     .replace(
       /(<meta\s+(?:name="(?:description|twitter:description)"|property="og:description")\s+content=")[^"]*/g,
@@ -47,37 +22,35 @@ for (const [path, title, description] of pages) {
     )
     .replace(
       /(<meta\s+(?:name="twitter:title"|property="og:title")\s+content=")[^"]*/g,
-      `$1${escape(title)} — ${baseTitle}`,
+      `$1${escape(title)}`,
     )
     .replace(
       /(<link rel="canonical" href=")[^"]*/,
-      `$1https://fnsh.dev/${path}`,
+      `$1${canonical}`,
     )
     .replace(
       /(<meta property="og:url" content=")[^"]*/g,
-      `$1https://fnsh.dev/${path}`,
+      `$1${canonical}`,
     );
+  if (preview) {
+    html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow" data-deployment="preview" /></head>');
+  }
   // Route-specific metadata is emitted at build time for link preview crawlers.
-  const project = PROJECTS_DATA.find(
-    (project) => `projects/${project.id}` === path,
-  );
+  const project = getProjectStructuredData(page.path);
   if (project) {
-    const structured = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
-      name: project.title,
-      description: project.summary,
-      url: `https://fnsh.dev/${path}`,
-      ...(project.repoUrl && project.id !== "redrum" ? { codeRepository: project.repoUrl } : {}),
-      ...(project.appStoreUrl ? { installUrl: project.appStoreUrl, operatingSystem: "iOS", applicationCategory: "ProductivityApplication" } : {}),
-      ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
-    }).replaceAll("<", "\\u003c");
+    const structured = JSON.stringify(project).replaceAll("<", "\\u003c");
     html = html.replace(
       "</head>",
-      `<script type="application/ld+json">${structured}</script></head>`,
+      `<script id="project-structured-data" type="application/ld+json">${structured}</script></head>`,
     );
   }
   await mkdir(`dist/${path}`, { recursive: true });
   await writeFile(`dist/${path}/index.html`, html);
 }
-console.log(`Generated metadata for ${pages.length} routes.`);
+await writeFile("dist/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${SEO_PAGES.map(page => `  <url><loc>${getPageSeo(page.path).canonical}</loc></url>`).join("\n")}
+</urlset>
+`);
+if (preview) await writeFile("dist/robots.txt", "User-agent: *\nDisallow: /\n");
+console.log(`Generated metadata and sitemap for ${SEO_PAGES.length} routes (${preview ? "preview: noindex" : "production: indexable"}).`);
