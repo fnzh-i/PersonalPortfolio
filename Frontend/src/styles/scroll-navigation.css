@@ -116,3 +116,21 @@ body:has(dialog[open], [role="dialog"][aria-modal="true"]) .scroll-rail,
     transition: none;
   }
 }
+/* One keyboard stop per real section; arrow keys explore its quarter markers. */
+.scroll-rail a { height: 24px; }
+.scroll-rail-minor {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 36px; height: 12px; padding: 0; border: 0; outline-offset: -2px;
+}
+.scroll-rail-minor .scroll-rail-line { width: 6px; height: 1px; }
+.scroll-rail-minor[data-progress="0.5"] .scroll-rail-line { width: 10px; }
+.scroll-rail a .scroll-rail-line { width: 18px; }
+.scroll-rail-minor[data-active="true"] .scroll-rail-line { width: 28px; height: 2px; background: var(--accent); }
+.scroll-rail-minor:is(:hover, :focus-visible) .scroll-rail-line { background: var(--foreground); }
+.scroll-rail-minor:is(:hover, :focus-visible) .scroll-rail-label { visibility: visible; opacity: 1; }
+.scroll-rail[data-labels-dismissed="true"] button .scroll-rail-label { visibility: hidden; opacity: 0; }
+@media (min-width: 1280px) { .scroll-rail-minor { width: 44px; } }
+@media (pointer: coarse) {
+  .scroll-rail a { height: 44px; }
+  .scroll-rail-minor { height: 24px; }
+}

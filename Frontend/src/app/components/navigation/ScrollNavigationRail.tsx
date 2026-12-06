@@ -7,7 +7,7 @@ export default function ScrollNavigationRail({
 }: {
   enabled: boolean;
 }) {
-  const { sections, activeId, fits } = useActiveSection(enabled);
+  const { sections, activeId, fits, markers, activeMarker } = useActiveSection(enabled);
   const [labelsDismissed, setLabelsDismissed] = useState(false);
   useEffect(() => {
     if (!enabled) return;
@@ -22,8 +22,21 @@ export default function ScrollNavigationRail({
     <nav
       className="scroll-rail"
       aria-label="Page sections"
+      aria-describedby="scroll-rail-instructions"
       data-labels-dismissed={labelsDismissed}
+      onKeyDown={(event) => {
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+        const items = [...event.currentTarget.querySelectorAll<HTMLElement>("a, button")];
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        event.preventDefault();
+        items[next]?.focus();
+      }}
     >
+      <p id="scroll-rail-instructions" className="sr-only">
+        Use Up and Down arrow keys to explore section progress, Home or End to
+        reach the first or last marker, and Enter to navigate.
+      </p>
       <ol>
         {sections.map(({ id, label, element }) => (
           <li key={id}>
@@ -50,6 +63,17 @@ export default function ScrollNavigationRail({
               </span>
               <span className="scroll-rail-line" aria-hidden="true" />
             </Link>
+            {markers.filter((marker) => marker.sectionId === id && marker.progress > 0).map((marker) => (
+              <button key={marker.id} type="button" tabIndex={-1}
+                className="scroll-rail-minor" data-progress={marker.progress}
+                data-active={activeMarker === marker.id}
+                aria-label={`${label} — ${marker.progress * 100}% progress`}
+                onPointerEnter={() => setLabelsDismissed(false)} onFocus={() => setLabelsDismissed(false)}
+                onClick={() => window.scrollTo({ top: marker.top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>
+                <span className="scroll-rail-label" aria-hidden="true">{label} / {marker.progress * 100}%</span>
+                <span className="scroll-rail-line" aria-hidden="true" />
+              </button>
+            ))}
           </li>
         ))}
       </ol>

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { CONTACT_EMAIL } from "../config/site";
 export function SectionHeading({
   number,
   label,
@@ -68,7 +69,7 @@ export function Contact() {
           <br className="desktop-break" /> challenge in mind? Let’s connect.
         </p>
       </div>
-      <a className="contact-title" href="mailto:hello@fanshi.dev">
+      <a className="contact-title" href={`mailto:${CONTACT_EMAIL}`}>
         <h2 id="contact-title">
           LET’S BUILD
           <br />
@@ -77,7 +78,7 @@ export function Contact() {
         <span aria-hidden="true">↗</span>
       </a>
       <div className="contact-links">
-        <a href="mailto:hello@fanshi.dev">hello@fanshi.dev ↗</a>
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
         <a href="https://github.com/fnzh-i" target="_blank" rel="noreferrer">
           GitHub ↗
         </a>

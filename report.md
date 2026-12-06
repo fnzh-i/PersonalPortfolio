@@ -1,56 +1,94 @@
-# Use the anonymous public contribution calendar as the heatmap source
+# Refine viewport layouts, live presence, scroll navigation and contact details
 
-Replace the fragile authenticated/public count equality check with independently validated anonymous calendar data in public-profile mode. Retain the fixed username, server-only credentials, runtime `.js` import, existing heatmap, public repository filters, and privacy-conscious default mode.
+The homepage now presents Introduction and Live Presence as one registered section, fits the complete desktop introduction and Editorial Project Deck into suitable viewports, adds measured quarter-progress navigation, and uses fanshi.dev@gmail.com for contact actions and generated personal metadata.
 
-## Diagnosis and safe evidence
-
-The deployed endpoint was checked on December 6, 2026: HTTP 200 JSON, `contributionVisibility: public-profile`, `calendar: null`, 19 public repositories, and the verification fallback. Main and development contain the same affected service. The work branch is `fix/github-public-calendar-source`, based on freshly fetched development `6ead64f` (main `2e465b5`). The initial working tree was clean.
-
-Confirmed cause: the old implementation withheld the entire calendar unless each authenticated count matched an anonymous HTML count, and swallowed all verification errors. The exact Vercel failure subtype cannot be determined from that response because old code emitted no diagnostic and authenticated provider logs are unavailable. Do not interpret the local successful HTML fetch as proof that Vercel can fetch it. Fresh anonymous HTML from both years was retrieved and the new parser validated a complete 365-day window with 1,113 contributions at the time of capture. These public snapshots can change as GitHub updates activity.
+Work branch: `feat/viewport-layout-refinement`, created from freshly fetched `origin/development` at `039ed5a`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed.
 
 ## Before and after
 
-Before: authenticated GraphQL calendar → anonymous HTML comparison → all-or-nothing equality gate → combined 30-minute response cache.
+Before: Introduction contained the presence component visually, but presence was independently registered as a major section. At 1280 × 720, Introduction measured 1,012px and Selected Work measured 1,378px. The rail exposed eight major markers.
 
-After: anonymous HTML → structured parsing and complete date validation → heatmap. In parallel, GraphQL requests only public repository data. These sources have separate cache entries and failure handling. A mismatch with authenticated counts is irrelevant, and authenticated private counts never supply this heatmap.
+After: Introduction, including portrait, actions and presence → Selected Work → Capabilities → GitHub activity → Experience & education → About me → Contact. Seven major markers correspond to these real sections. Existing `#live-presence` and `#presence` links both reach the embedded strip. Existing project order and the default Notako selection are unchanged.
 
-## Parsing, validation and privacy
+## Introduction and live presence
 
-The small `parse5` dependency and its `entities` dependency provide standards-based parsing rather than regular expressions over HTML tags. Text extraction supports nesting, whitespace, entities, singular/plural labels, zero days, and thousands separators. The captured public HTML fixture locks in real markup behavior. Cells map to tooltips by id/for. Levels map directly from GitHub's 0–4 values to existing level names. Dates, nonnegative integer counts, levels, uniqueness, consecutive coverage, weekday grouping, year/leap transitions and totals are validated. Missing dates are never invented as zero. Malformed or incomplete sources are withheld.
+The editorial two-column introduction has a compact three-panel presence strip below it. Desktop spacing uses viewport height as a budget, with `min-height: calc(100svh - 81px)` accounting once for the existing 80px sticky navigation and its border. All content remains in normal flow and can increase the section height. Tablet and mobile retain natural scrolling; mobile stacks the portrait, actions and presence panels.
 
-No authentication/cookies are sent to anonymous GitHub requests; redirects fail closed. HTML is never rendered. API data is whitelisted and repository nodes remain explicitly public. Public-profile GraphQL no longer requests contribution information. Default public mode retains conservative legacy visibility handling. No private repository metadata, token, raw bodies, or diagnostic detail reaches the browser.
+The name uses `clamp(48px, min(6.6vw, 9.2svh), 120px)` from 768px upward, with .94 line-height and -.055em tracking. At 1280 × 720 this yields approximately 66px; at 1440 × 900, 83px. Mobile uses `clamp(38px, 12vw, 72px)` and the existing three-line identity.
 
-## Diagnostics and caching
+The original square portrait and all directional/hover poses remain intact. Its tablet/desktop width is `min(100%, max(240px, calc(100svh - 420px)), 440px)`; square aspect ratio and `object-fit: contain` preserve the subject. Mobile caps the portrait at 360px.
 
-Sanitized server logs identify policy/configuration validity, source status/duration/range, parser day count, missing dates, cache state, and classified errors (timeout, rate limit, unexpected status/content type, empty calendar, duplicate/malformed dates and other validation failures). No full raw response or private count mismatch values are logged.
+Discord status, avatar, devices, custom status, application artwork/details, timers, Spotify artwork/progress/timestamps/links, connection labels and provider attribution remain available. Compact artwork reserves 36 × 36px. Desktop live-data regions reserve space; long public details remain readable in keyboard-focusable scroll regions instead of expanding the entire hero. Tests exercise long names, details, custom status, songs, offline transitions, reconnect/fallback states, missing configuration and artwork failure. Existing public-data normalization and privacy limits are unchanged. No fixture data enters production code.
 
-Public-profile source requests run concurrently with eight-second timeouts. Each source caches success for 30 minutes and failure for 30 seconds, deduplicates requests, and resets on policy changes. No stale profile calendar is served; negative-cache expiry permits a bounded later retry rather than immediate retry storms. API/browser no-store remains. Repository-only and calendar-only success each return 200 and localized UI fallbacks; both failing returns sanitized 503. Update timestamps reflect cached successful source fetch times.
+## Selected Work
 
-## Modified files
+Desktop covers retain the fan/carousel, with artwork and copy arranged in two columns inside each card. This reduces card height while preserving every existing title, summary, tagline, technology, status, project/source/site action and the stationary App Store badge. The archive and case-study content are unchanged.
 
-- `Frontend/server/github.ts`: anonymous source, HTML parsing, validation, independent repository query/caching and diagnostics.
-- `Frontend/package.json`, `Frontend/package-lock.json`: parse5 runtime dependency.
-- `Frontend/src/app/services/github.ts`: optional repository availability flag for backward-compatible clients/fixtures.
-- `Frontend/src/app/components/github/GitHubActivity.tsx`: source description and localized repository fallback; existing heatmap/design retained.
-- `Frontend/tests/github.test.ts`, `Frontend/tests/github-runtime.test.ts`, `Frontend/tests/browser/portfolio.spec.ts`: source/parser/cache/visibility/runtime and label coverage. The isolated compiled test links runtime npm dependencies while still excluding application TypeScript source.
-- `Frontend/tests/fixtures/github-public-calendar.html`: small anonymous markup snapshot.
-- `Frontend/docs/github-integration.md`: current architecture, limits, diagnostics and Preview checks.
-- `previews/github-public-profile-light.png`, `previews/github-public-profile-dark.png`: refreshed local renders of authentic anonymous public counts, not hosted deployment evidence.
-- `report.md`; previous report preserved as `report-github-contribution-visibility.md`.
+The foreground card is at most 68% of the content width, capped at 940px. Artwork uses `clamp(260px, 34svh, 420px)` as a minimum height and grows with text. Background cards use six-degree rotations, 23% horizontal offsets and eight-pixel vertical offsets. Stage padding explicitly reserves 32px above and 40px below the transformed cards. Browser assertions verify all three transformed bounds remain inside the stage. No page-level clipping, forced snapping, scroll hijacking or whole-deck responsive scaling was added.
 
-The API's `.js` import and no-store headers remain unchanged. Unrelated UI, branding, routes, Lanyard, project deck, navigation, and separate repositories are unchanged.
+Tablet/mobile retain the existing vertical covers, swipe behavior and natural section height. Arrow navigation, both exposed background covers, numbered indicators, circular selection, keyboard focus handoff, touch panning, reduced motion and archive links are covered by regression tests.
 
-## Validation and remaining deployment work
+## Quarter-progress navigation
 
-Final command results are recorded below after completion. Local snapshots/screenshots establish public-data parsing and rendering, not hosted success. Vercel CLI remains logged out; no authorized linked Preview could be deployed and no hosted fix has been claimed. No token/configuration regeneration is needed. Review the local code, deploy an authorized Preview of this branch with the already configured variables, inspect sanitized logs and compare representative days against anonymous GitHub. Then the user controls review/merge and production promotion. Recheck `https://fnsh.dev/api/github` after release for non-null validated calendar and safe public statistics.
+The existing observer architecture still discovers `[data-scroll-label][id]` sections. It caches document positions and header height, and now derives 25%, 50% and 75% targets between measured section starts. Targets are clamped to the document's scrollable bounds. Sections with less than 160px of reachable range omit intermediate markers. The final section gets only reachable positions.
 
-Known limitation: GitHub HTML is undocumented and may change or be blocked/rate-limited from Vercel. Such failure now has observable sanitized classifications and a short negative cache. No evasion or invented calendar is used. No push, merge, credential change, or production deployment was performed.
+Major markers are 18px, quarter markers 6px, and half markers 10px; cobalt active markers expand to 28–32px. The major section remains highlighted while the current quarter is indicated separately. Minor tooltips show section and percentage. Major links retain hashes/history; minor buttons scroll natively to measured positions without adding history entries.
 
-## Actual check results
+Tab visits real section links only. Up/Down and Home/End explore all markers; Enter activates them. Accessible instructions explain these keys. Minor buttons use `tabindex=-1`, avoiding dozens of additional tab stops. Desktop rows are compact; coarse-pointer major targets retain 44px height and intermediate targets use 24px. The rail is withheld when measured target rows cannot fit, and remains hidden on narrow screens and during modal/mobile-menu interactions.
 
-- Typecheck, ESLint and production frontend build passed.
-- 33 Node tests passed, including captured HTML, entities/zero/thousands/singular counts, missing/duplicate dates, leap boundaries, rate limits, timeouts, invalid content types, independent partial success, cache expiry and emitted-runtime compatibility.
-- Browser suite: 39 passed; one unrelated project-deck screenshot navigation aborted. That check passed on rerun. The new independent-source UI check also passed: 41 distinct browser scenarios verified overall. Installed Chromium was selected through the existing executable-path override.
-- Live corrected anonymous-source invocation without any token returned status 200 and a complete 365-day calendar. Both anonymous year responses were 200, approximately 0.6 seconds, with 365 parsed days per year before range selection.
-- Actual `@vercel/node` build output includes the API, shared JavaScript service, parse5 and entities. Packaged request checks pass under Node 24. Existing nonfatal Node-type discovery diagnostics persist in the isolated builder; normal project typecheck is clean. The existing open-ended engine range selects nodejs26.x metadata in the fresh builder; provider runtime selection is unchanged.
-- Authenticated repository success is covered by sanitized fixtures and the existing deployed public statistics. The new anonymous source was exercised live; hosted execution of this patch is still unverified. Vercel CLI is logged out and no deployment was attempted. Existing configured environment values require no change.
+Scroll updates use a passive listener and requestAnimationFrame, with ResizeObserver, IntersectionObserver, mutation and font notifications invalidating cached geometry. React state changes on section/quarter transitions or measured layout changes. Observers/listeners are cleaned up. Reduced motion disables smooth scrolling and marker transitions.
+
+## Contact references
+
+- `Frontend/src/app/config/site.ts`: centralized `CONTACT_EMAIL`.
+- `Frontend/src/app/components/Editorial.tsx`: large contact action, visible email and email link share the new value.
+- `Frontend/index.html`: no-JavaScript contact text and Person structured-data email.
+- Existing metadata generation copies the updated HTML into all nine route documents. Tests check the generated About page as well as the source template.
+
+Search readback found no old address in active source, HTML templates, scripts or generated pages. No résumé asset was edited. There is no separate contact email in the current footer, navbar, About component or command palette.
+
+## Responsive measurements
+
+Chromium browser measurements with deterministic synthetic presence, in both light and dark modes. Heights are CSS pixels, rounded to the nearest pixel. Mobile and tablet deliberately grow naturally. Header and anchor offsets are included in the browser fit assertions.
+
+| Viewport | Introduction height | Selected Work height | Result |
+|---|---:|---:|---|
+| 320 × 568 | 1539 | 1102 | Natural scroll; no horizontal overflow |
+| 375 × 812 | 1540 | 1098 | Natural scroll; no horizontal overflow |
+| 390 × 844 | 1560 | 1101 | Natural scroll; no horizontal overflow |
+| 768 × 1024 | 879 | 1175 | Natural tablet layout |
+| 1024 × 768 | 687 | 611 | Both complete compositions fit |
+| 1280 × 720 | 639 | 606 | Both complete compositions fit |
+| 1280 × 800 | 719 | 625 | Both complete compositions fit |
+| 1366 × 768 | 687 | 611 | Both complete compositions fit |
+| 1440 × 900 | 819 | 668 | Both complete compositions fit |
+| 1920 × 1080 | 999 | 745 | Both complete compositions fit |
+| 2560 × 1440 | 1359 | 820 | Both complete compositions fit |
+
+Additional coverage checks a 1280 × 480 short window, enlarged text, and a 640 × 360 layout viewport equivalent to 200% zoom on a 1280 × 720 display. Actions remain reachable with natural scrolling. This is automated zoom-layout simulation; browser toolbar zoom was not manually tested.
+
+## Validation
+
+- `npm run typecheck`: passed.
+- `npm run lint`: passed.
+- `npm run test`: 34 passed.
+- `npm run build`: passed; generated metadata for nine routes.
+- `npm run test:e2e`: 46 passed in 4.0 minutes, including the final viewport matrix, long-data stability, touch targets and zoom-layout simulation.
+- Final screenshot and explicit zoom-layout rerun: all five viewport tests passed.
+- `git diff --check`: passed.
+
+The browser suite covers the full route/theme matrix, portrait interactions, carousel touch/keyboard behavior, presence states and privacy controls, contribution calendar fallbacks, navigation history/cleanup, accessibility scans and first-render layout shift. Early regression runs identified a nested scroll-region focus issue and touch-marker target sizing; those were corrected before final validation.
+
+## Files
+
+Modified: `Frontend/index.html`, `Frontend/src/main.tsx`, `Frontend/src/app/components/Editorial.tsx`, `Portfolio.tsx`, `navigation/ScrollNavigationRail.tsx`, `presence/LivePresence.tsx`, `Frontend/src/app/hooks/useActiveSection.ts`, `Frontend/src/styles/scroll-navigation.css`, `Frontend/tests/metadata.test.ts`, `Frontend/tests/section-navigation.test.ts`, `Frontend/tests/browser/scroll-navigation.spec.ts`, and `report.md`.
+
+Created: `Frontend/src/app/config/site.ts`, `Frontend/src/styles/viewport-sections.css`, `Frontend/tests/browser/viewport-refinement.spec.ts`, `report-github-public-calendar-source.md`, `previews/viewport-before.png`, and the screenshot/index files under `previews/viewport-refinement/`.
+
+Unchanged: GitHub services/API/caching/privacy/runtime packaging, Lanyard hooks/client/data services/privacy configuration, project data/assets/archive/details, portrait assets and interaction logic, theme detection/storage, routes, professional experience, dependencies and Vercel configuration. The separate Redrum repository was not accessed or modified. Previous feature reports and screenshots are preserved.
+
+## Visual evidence and limits
+
+See [screenshot index](previews/viewport-refinement/README.md) for desktop, laptop and mobile light/dark images. Captures use clearly named synthetic presence fixtures to reproduce dynamic states; project imagery and portraits are the actual site assets. These images demonstrate local rendered layout, not production deployment or the owner's current live activity.
+
+Validation uses the installed Chromium headless browser. Safari, Firefox, actual mail-client launch, external project-service availability, and a deployed Vercel preview were not tested. Mailto destinations and project URLs were checked as rendered links. No résumé PDF was changed. Long live details use local scroll regions; unusually short windows or enlarged content may exceed one viewport by design.

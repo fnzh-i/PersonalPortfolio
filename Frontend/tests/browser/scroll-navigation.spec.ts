@@ -4,7 +4,6 @@ import { rawPresence } from "../fixtures/lanyard";
 
 const sections = [
   ["introduction", "Introduction"],
-  ["live-presence", "Live presence"],
   ["selected-work", "Selected work"],
   ["capabilities", "Capabilities"],
   ["github-activity", "GitHub activity"],
@@ -148,7 +147,7 @@ test("hover and keyboard previews don't select sections, Escape dismisses labels
   await intro.focus();
   await page.keyboard.press("Tab");
   const presence = rail(page).getByRole("link", {
-    name: "Live presence",
+    name: "Selected work",
     exact: true,
   });
   await expect(presence).toBeFocused();
@@ -157,8 +156,8 @@ test("hover and keyboard previews don't select sections, Escape dismisses labels
     await presence.evaluate((el) => getComputedStyle(el).outlineStyle),
   ).toBe("solid");
   await page.keyboard.press("Enter");
-  await expect(page.locator("#live-presence")).toBeFocused();
-  await expect(current(page)).toHaveAttribute("href", "/#live-presence");
+  await expect(page.locator("#selected-work")).toBeFocused();
+  await expect(current(page)).toHaveAttribute("href", "/#selected-work");
 });
 
 test("direct anchors, route changes, lazy pages, and back/forward clean up the old outline", async ({
@@ -199,14 +198,14 @@ test("dynamic registration excludes missing/hidden sections and handles short, t
   page,
 }) => {
   await ready(page);
-  await page.locator("#live-presence").evaluate((el) => {
+  await page.locator("#capabilities").evaluate((el) => {
     el.hidden = true;
   });
-  await expect(rail(page).getByRole("link")).toHaveCount(7);
-  await page.locator("#live-presence").evaluate((el) => {
+  await expect(rail(page).getByRole("link")).toHaveCount(6);
+  await page.locator("#capabilities").evaluate((el) => {
     el.hidden = false;
   });
-  await expect(rail(page).getByRole("link")).toHaveCount(8);
+  await expect(rail(page).getByRole("link")).toHaveCount(7);
   await page.evaluate(() => {
     for (const [id, height] of [
       ["test-short", "80px"],
@@ -220,7 +219,7 @@ test("dynamic registration excludes missing/hidden sections and handles short, t
       document.querySelector("#main-content")!.append(section);
     }
   });
-  await expect(rail(page).getByRole("link")).toHaveCount(10);
+  await expect(rail(page).getByRole("link")).toHaveCount(9);
   for (const id of ["test-short", "test-tall"]) {
     await rail(page)
       .getByRole("link", { name: `Synthetic ${id}`, exact: true })
@@ -237,7 +236,7 @@ test("dynamic registration excludes missing/hidden sections and handles short, t
   await expect(current(page)).toHaveAttribute("href", "/#introduction");
   await page.locator("#test-short").evaluate((el) => el.remove());
   await page.locator("#test-tall").evaluate((el) => el.remove());
-  await expect(rail(page).getByRole("link")).toHaveCount(8);
+  await expect(rail(page).getByRole("link")).toHaveCount(7);
 });
 
 test("async GitHub and Lanyard layout changes refresh tracking without stale section positions", async ({
@@ -481,7 +480,7 @@ test("touch devices retain native panning and get large targets only when the gu
       void socket.close();
     });
     await page.goto("/");
-    await expect(page.locator(".scroll-rail")).toHaveCount(1);
+    // A dense outline is not mounted when its measured touch targets cannot fit.
     await expect(page.locator(".scroll-rail")).toBeHidden();
     const input = await context.newCDPSession(page);
     await input.send("Input.dispatchTouchEvent", {

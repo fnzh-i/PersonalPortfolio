@@ -15,7 +15,7 @@ export default function Portfolio() {
         tabIndex={-1}
       >
         <div className="hero-topline eyebrow">
-          <span>INDEPENDENT THINKING. CONNECTED SYSTEMS.</span>
+          <span>00 / INTRODUCTION — INDEPENDENT THINKING. CONNECTED SYSTEMS.</span>
           <span>MANILA, PH / 14.60° N, 120.98° E</span>
         </div>
         <div className="hero-grid">
