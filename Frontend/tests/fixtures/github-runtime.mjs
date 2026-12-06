@@ -69,5 +69,5 @@ assert.equal(success.body.publicRepositories, 1);
 assert.equal(success.body.repositoriesAnalyzed, 1);
 assert.deepEqual(success.body.languages, [{ name: "TypeScript", repositories: 1 }]);
 assert.equal(JSON.stringify(success.body).includes("PRIVATE-SECRET"), false);
-assert.match(success.headers["cache-control"], /s-maxage=1800/);
+assert.equal(success.headers["cache-control"], "no-store");
 assert.equal(JSON.stringify(success.body).includes("fixture-token"), false);

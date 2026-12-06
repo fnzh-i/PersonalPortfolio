@@ -45,7 +45,7 @@ The module-resolution fix has been checked using the actual `@vercel/node` build
 
 The contribution window is a rolling 365-day period ending at the request time, with days interpreted in UTC. Week/day alignment and month labels use the returned dates and weekdays.
 
-GitHub calendars can include restricted contribution totals. The service checks `restrictedContributionsCount` and `hasAnyRestrictedContributions`; if either indicates restricted activity, or visibility cannot be established, it withholds the entire calendar rather than publishing private counts. Public repository statistics can still render. A successful credential alone therefore does not guarantee a visible calendar.
+GitHub calendars can include restricted contribution totals. The service checks `restrictedContributionsCount` and `hasAnyRestrictedContributions`; in the default public mode, restricted or unknown visibility withholds the calendar. The opt-in public-profile mode described below permits anonymized counts only after an independent anonymous-public comparison. Public repository statistics can still render. A successful credential alone therefore does not guarantee a visible calendar.
 
 Repository queries explicitly select public, owned, non-fork repositories. The response also filters `isPrivate` defensively and whitelists exposed fields. It never returns private names, commits, credential values, or raw GitHub responses.
 
@@ -54,14 +54,14 @@ Language counts use the primary language of at most 100 most recently pushed rep
 ## Reliability
 
 - GitHub request timeout: 8 seconds.
-- Client timeout: 10 seconds.
+- Client timeout: 18 seconds (includes public-scope verification).
 - Server memory cache: 30 minutes, with in-flight request deduplication.
-- Stale memory fallback: up to 24 hours, visibly marked as cached.
-- Vercel/CDN: `s-maxage=1800`, with `stale-while-revalidate=3600` on successful responses.
-- Browser cache header: 60 seconds; the mounted app also reuses recent activity across route visits.
+- Stale memory fallback: up to 24 hours in public mode only, visibly marked as cached.
+- Vercel/CDN and browser: `no-store` to prevent responses surviving a policy change.
+- The app revalidates on mount rather than reusing activity across route visits.
 - Rate limits, GraphQL errors, network failures, and missing credentials produce a non-blocking fallback.
 
-Memory caching is per warm server instance. Cold starts lose that cache; CDN caching provides the shared layer. There is no durable historical store.
+Memory caching is per warm server instance. Cold starts lose that cache; responses are not cached by the CDN. There is no durable historical store.
 
 ## Tests and remaining setup
 
@@ -86,3 +86,9 @@ Do not use `--prod` during this check. Never commit `.vercel`, pulled environmen
 No real credential was used in this implementation session. Authenticated live GitHub success and deployed Vercel routing remain unverified. The real unavailable state is included in the screenshots.
 
 API references: [GitHub GraphQL users](https://docs.github.com/en/graphql/reference/users) and [Vercel Node functions](https://vercel.com/docs/functions/runtimes/node-js).
+
+## Contribution visibility modes
+
+Server-only `GITHUB_CONTRIBUTION_VISIBILITY` defaults to `public` (including invalid values). Set `public-profile` in Vercel Preview and redeploy to authorize anonymized private counts shared on the public profile. The service independently fetches GitHub's anonymous public contribution calendar without the token and compares every displayed day's count before releasing restricted aggregates. Missing markup, mismatch, or public-fetch failure retains the calendar fallback and public repository statistics. This HTML format is not a stable API; parser changes fail closed. Never bypass this comparison or request broader repository permissions.
+
+The response identifies `contributionVisibility`. Private repository details remain excluded in both modes. The function now returns `Cache-Control: no-store`, replacing the CDN policy described earlier; compatible server memory caching remains. Scope changes invalidate memory/in-flight entries, public-profile responses have no stale fallback, and the browser revalidates on mount. Redeploy after changing the setting, reload open pages, and invalidate old CDN responses when initially replacing the previous cache policy. The Vite middleware loads the same server-only setting for local development.
