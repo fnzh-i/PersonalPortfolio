@@ -1,0 +1,25 @@
+/* Background above the body paint; header/rail keep their established layers. */
+#top { isolation: isolate; }
+.reactive-dot-grid {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--foreground);
+  /* Quiet center: texture lives in the outer edges, including on mobile. */
+  mask-image: linear-gradient(to right,
+    #000 0%, rgb(0 0 0 / .7) 8%, transparent 30%,
+    transparent 70%, rgb(0 0 0 / .7) 92%, #000 100%);
+}
+#main-content, #top > .contact-section, #top > .site-footer {
+  position: relative;
+  z-index: 1;
+}
+/* Page sections and gutters remain open; preserve solid panels and controls. */
+.live-presence, .activity-panel, .hero-portrait-media, .button {
+  background-color: var(--background);
+}
+.button.primary { background-color: var(--action); }
+.button:hover { background-color: var(--foreground); }

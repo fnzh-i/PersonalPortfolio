@@ -3,6 +3,7 @@
 @import "./fonts.css";
 @import "./scroll-navigation.css";
 @import "./project-deck.css";
+@import "./reactive-dot-grid.css";
 @theme {
   --color-brand-blue: var(--accent);
   --color-on-background: var(--foreground);
