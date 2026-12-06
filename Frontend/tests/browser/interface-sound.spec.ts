@@ -157,3 +157,32 @@ test('content arriving under a stationary pointer is silent; routes and tabs sha
   await expect(page.getByRole('button', { name: 'Enable interface sounds' })).toHaveAttribute('aria-pressed', 'false');
   await other.close();
 });
+
+test('project covers tick once on entry; nested actions and dragging stay silent', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#selected-work img').evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  await page.locator('.deck-stage').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await page.mouse.move(5, 120);
+  await page.waitForTimeout(100);
+  const before = await ticks(page);
+  const card = page.locator('.deck-card[data-position="active"]');
+  const heading = await card.locator('h3').boundingBox();
+  await page.mouse.move(heading!.x + 20, heading!.y + 10);
+  await expect.poll(() => ticks(page)).toBe(before + 1);
+  await page.waitForTimeout(100);
+  const link = await card.getByRole('link', { name: 'View Notako project' }).boundingBox();
+  await page.mouse.move(link!.x + 20, link!.y + 10);
+  expect(await ticks(page)).toBe(before + 1);
+  const box = await card.locator('.project-visual').boundingBox();
+  await page.mouse.move(box!.x + 100, box!.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box!.x - 40, box!.y + 80, { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(500);
+  expect(await ticks(page)).toBe(before + 1);
+});

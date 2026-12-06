@@ -34,8 +34,12 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
     // Layout, scrolling and newly mounted content can change the hit target
     // under a stationary cursor. Only a deliberate pointer entry gets a tick.
     if (pointer && pointer.x === event.clientX && pointer.y === event.clientY) return;
-    const target = interactiveTarget(event.target);
-    if (target && interactiveTarget(event.relatedTarget) !== target) audio.play();
+    const eligible = interactiveTarget(event.target);
+    // A project cover is one hover sound surface, including its nested links.
+    const target = eligible?.closest("[data-sound-surface]") ?? eligible;
+    const related = interactiveTarget(event.relatedTarget);
+    const previous = related?.closest("[data-sound-surface]") ?? related;
+    if (target && previous !== target) audio.play();
   };
   const pointerdown = (event: PointerEvent) => {
     keyboardIntent = false;

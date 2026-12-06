@@ -13,6 +13,9 @@ test("Notako defaults, controls wrap, indicators select, keyboard preserves focu
   await page.goto("/");
   await expect(page.locator('.deck-card')).toHaveCount(3);
   await expect(active(page)).toHaveAttribute("data-project", "notako");
+  await expect(active(page).getByRole("list", { name: "Notako recognition" })).toContainText("#5 Productivity App");
+  await expect(active(page).getByRole("list", { name: "Notako recognition" })).toContainText("Made in the Philippines");
+  await expect(active(page).locator(".deck-wheat")).toHaveCount(2);
   await expect(deck(page).getByRole("link", { name: "Download Notako on the App Store" })).toHaveAttribute("href", "https://apps.apple.com/ph/app/notako/id6806778468");
   await deck(page).getByRole("button", { name: "Previous project", exact: true }).click();
   await expect(active(page)).toHaveAttribute("data-project", "gltch");
@@ -202,4 +205,87 @@ test("normal-motion fan stays inside the section, keeps its layout stable, and h
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels safely", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("#selected-work img").evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+  await deck(page).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  const stage = page.locator('.deck-stage');
+  const point = async () => {
+    const box = await active(page).locator('.project-visual').boundingBox();
+    return { x: box!.x + box!.width / 2, y: box!.y + 80 };
+  };
+  let p = await point();
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await page.mouse.move(p.x - 35, p.y + 1, { steps: 5 });
+  await expect(stage).toHaveAttribute('data-dragging', 'true');
+  expect(await stage.evaluate(el => parseFloat((el as HTMLElement).style.getPropertyValue('--drag-x')))).toBeLessThan(-25);
+  await page.waitForTimeout(180); // A short, slow gesture must snap back.
+  await page.mouse.up();
+  await expect(active(page)).toHaveAttribute('data-project', 'notako');
+  await expect(stage).not.toHaveAttribute('data-dragging');
+  await page.waitForTimeout(450);
+  for (const dx of [-160, 160]) {
+    p = await point();
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x + dx, p.y, { steps: 10 });
+    await page.mouse.up();
+    await expect(active(page)).toHaveAttribute('data-project', dx < 0 ? 'mdt_mobile_integration' : 'notako');
+    await expect(page).toHaveURL(/\/$/);
+    await page.waitForTimeout(450);
+  }
+  for (const cancel of ['pointercancel', 'resize', 'blur', 'theme', 'lostpointercapture']) {
+    p = await point();
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.mouse.move(p.x - 60, p.y);
+    await expect(stage).toHaveAttribute('data-dragging', 'true');
+    if (cancel === 'theme') await page.evaluate(() => document.documentElement.dataset.theme = 'dark');
+    else if (cancel === 'resize' || cancel === 'blur') await page.evaluate(type => window.dispatchEvent(new Event(type)), cancel);
+    else await stage.dispatchEvent(cancel, { pointerId: 1 });
+    await expect(stage).not.toHaveAttribute('data-dragging');
+    await page.mouse.up();
+    await expect(active(page)).toHaveAttribute('data-project', 'notako');
+    await page.waitForTimeout(450);
+  }
+  // A drag's compatibility click cannot select a background card or follow a link.
+  p = await point();
+  await page.mouse.move(p.x, p.y);
+  await page.mouse.down();
+  await page.mouse.move(p.x - 130, p.y);
+  await page.mouse.up();
+  await expect(active(page)).toHaveAttribute('data-project', 'mdt_mobile_integration');
+  await expect(page).toHaveURL(/\/$/);
+  await page.waitForTimeout(450);
+  await active(page).getByRole('link', { name: /View .* project/ }).click();
+  await expect(page).toHaveURL(/\/projects\/mdt_mobile_integration$/);
+});
+
+test("rounded neutral surfaces hover without changing the section layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/');
+  await deck(page).scrollIntoViewIfNeeded();
+  const surface = active(page).locator('.deck-card-surface');
+  const before = await page.locator('.deck-stage').boundingBox();
+  await surface.hover();
+  await page.waitForTimeout(250);
+  expect(await surface.evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
+  expect((await page.locator('.deck-stage').boundingBox())!.height).toBe(before!.height);
+  for (const card of await page.locator('.deck-card-surface').all()) {
+    const style = await card.evaluate(el => {
+      const s = getComputedStyle(el); return { radius: parseFloat(s.borderTopLeftRadius), top: s.borderTopColor, bottom: s.borderBottomColor, width: s.borderTopWidth, overflow: s.overflow };
+    });
+    expect(style.radius).toBeGreaterThanOrEqual(20);
+    expect(style.top).toBe(style.bottom);
+    expect(style.width).toBe('1px');
+    expect(style.overflow).toBe('hidden');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => surface.evaluate(el => getComputedStyle(el).transform)).toBe('none');
 });
