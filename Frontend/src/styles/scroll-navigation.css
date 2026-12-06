@@ -1,0 +1,118 @@
+[data-scroll-label],
+#main-content {
+  scroll-margin-top: var(--section-scroll-offset, 100px);
+}
+.scroll-rail {
+  position: fixed;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+}
+.scroll-rail ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.scroll-rail a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  outline-offset: -2px;
+}
+.scroll-rail-line {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 2px;
+  background: var(--muted);
+  transition:
+    width 180ms ease,
+    height 180ms ease,
+    background-color 180ms ease;
+}
+.scroll-rail a[aria-current="location"] .scroll-rail-line {
+  width: 28px;
+  height: 3px;
+  background: var(--accent);
+}
+.scroll-rail a:focus-visible .scroll-rail-line {
+  width: 28px;
+  background: var(--foreground);
+}
+.scroll-rail-label {
+  position: absolute;
+  inset-inline-end: 100%;
+  width: max-content;
+  max-width: min(220px, calc(100vw - 80px));
+  padding: 5px 10px;
+  color: var(--foreground);
+  background: var(--background);
+  font: 10px/1.6 var(--font-mono);
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  text-align: end;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    visibility 180ms;
+}
+.scroll-rail a:focus-visible .scroll-rail-label {
+  visibility: visible;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .scroll-rail a:hover .scroll-rail-line {
+    width: 28px;
+    background: var(--foreground);
+  }
+  .scroll-rail a:hover .scroll-rail-label {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.scroll-rail[data-labels-dismissed="true"] a .scroll-rail-label {
+  visibility: hidden;
+  opacity: 0;
+}
+@media (min-width: 1280px) {
+  .scroll-rail a {
+    width: 44px;
+  }
+  .scroll-rail a[aria-current="location"] .scroll-rail-line {
+    width: 32px;
+  }
+}
+@media (min-width: 1440px) {
+  .scroll-rail {
+    inset-inline-end: 24px;
+  }
+}
+@media (max-width: 1023px),
+  (max-height: 559px),
+  (pointer: coarse) and (max-width: 1279px) {
+  .scroll-rail {
+    display: none;
+  }
+}
+body:has(dialog[open], [role="dialog"][aria-modal="true"]) .scroll-rail,
+#top:has(.menu-toggle[aria-expanded="true"]) .scroll-rail {
+  visibility: hidden;
+}
+@media (max-width: 1023px) {
+  [data-scroll-label],
+  #main-content {
+    scroll-margin-top: var(--section-scroll-offset, 92px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail-line,
+  .scroll-rail-label {
+    transition: none;
+  }
+}

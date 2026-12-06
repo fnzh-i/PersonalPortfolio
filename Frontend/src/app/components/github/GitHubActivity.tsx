@@ -49,7 +49,13 @@ export default function GitHubActivity() {
     data?.to ?? new Date().toISOString().slice(0, 10),
   );
   return (
-    <section className="section" aria-labelledby="activity-title">
+    <section
+      className="section"
+      id="github-activity"
+      data-scroll-label="GitHub activity"
+      tabIndex={-1}
+      aria-labelledby="activity-title"
+    >
       <SectionHeading
         number="03"
         label="GitHub / Contribution history"

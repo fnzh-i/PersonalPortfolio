@@ -56,6 +56,8 @@ export function Contact() {
   return (
     <section
       id="contact"
+      data-scroll-label="Contact"
+      tabIndex={-1}
       className="contact-section container"
       aria-labelledby="contact-title"
     >
@@ -92,7 +94,13 @@ export function Contact() {
 }
 export function Experience() {
   return (
-    <section className="experience section" aria-labelledby="experience-title">
+    <section
+      className="experience section"
+      id="experience"
+      data-scroll-label="Experience & education"
+      tabIndex={-1}
+      aria-labelledby="experience-title"
+    >
       <div className="section-heading">
         <div>
           <p className="eyebrow">04 / Experience & education</p>
