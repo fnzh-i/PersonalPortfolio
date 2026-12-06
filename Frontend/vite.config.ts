@@ -3,7 +3,7 @@ import { getGitHubActivity } from "./server/github";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-function githubApi(token: string | undefined): Plugin {
+function githubApi(token: string | undefined, visibility: string | undefined): Plugin {
   return {
     name: "portfolio-github-api",
     configureServer(server) {
@@ -15,7 +15,7 @@ function githubApi(token: string | undefined): Plugin {
           response.end(JSON.stringify({ error: "Method not allowed" }));
           return;
         }
-        const result = await getGitHubActivity(token);
+        const result = await getGitHubActivity(token, visibility);
         response.statusCode = result.status;
         response.setHeader("Cache-Control", "no-store");
         response.end(JSON.stringify(result.body));
@@ -24,8 +24,8 @@ function githubApi(token: string | undefined): Plugin {
   };
 }
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), "GITHUB_TOKEN");
+  const env = loadEnv(mode, process.cwd(), "GITHUB_");
   return {
-    plugins: [react(), tailwindcss(), githubApi(env.GITHUB_TOKEN)],
+    plugins: [react(), tailwindcss(), githubApi(env.GITHUB_TOKEN, env.GITHUB_CONTRIBUTION_VISIBILITY)],
   };
 });

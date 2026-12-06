@@ -12,13 +12,11 @@ export default async function handler(
     response.end(JSON.stringify({ error: "Method not allowed" }));
     return;
   }
-  const result = await getGitHubActivity(process.env.GITHUB_TOKEN);
+  const result = await getGitHubActivity(process.env.GITHUB_TOKEN, process.env.GITHUB_CONTRIBUTION_VISIBILITY);
   response.statusCode = result.status;
   response.setHeader(
     "Cache-Control",
-    result.status === 200
-      ? "public, max-age=60, s-maxage=1800, stale-while-revalidate=3600"
-      : "no-store",
+    "no-store",
   );
   response.end(JSON.stringify(result.body));
 }

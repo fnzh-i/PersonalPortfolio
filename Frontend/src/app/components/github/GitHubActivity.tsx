@@ -2,17 +2,14 @@ import { useEffect, useState } from "react";
 import { contributionStreaks, type ActivityData } from "../../services/github";
 import ContributionHeatmap from "./ContributionHeatmap";
 import { SectionHeading } from "../Editorial";
-let cache: ActivityData | undefined;
 export default function GitHubActivity() {
-  const [data, setData] = useState<ActivityData | undefined>(cache);
+  const [data, setData] = useState<ActivityData | undefined>();
   const [error, setError] = useState(false);
   useEffect(() => {
-    if (cache && Date.now() - Date.parse(cache.fetchedAt) < 30 * 60 * 1000)
-      return;
     let mounted = true;
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 10000);
-    fetch("/api/github", { signal: controller.signal })
+    const timer = window.setTimeout(() => controller.abort(), 18000);
+    fetch("/api/github", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (
           !response.ok ||
@@ -26,7 +23,6 @@ export default function GitHubActivity() {
           !result.fetchedAt
         )
           throw new Error("Invalid response");
-        cache = result;
         if (mounted) {
           setData(result);
           setError(false);
@@ -104,10 +100,10 @@ export default function GitHubActivity() {
               <>
                 <p className="scope-note">
                   {data.from} — {data.to} ·{" "}
-                  {data.calendar.totalContributions.toLocaleString()} public
-                  contributions
+                  {data.calendar.totalContributions.toLocaleString()} contributions
                 </p>
                 <ContributionHeatmap weeks={data.calendar.weeks} />
+                {data.contributionVisibility === "public-profile" && <p className="scope-note">Contribution counts may include anonymized private activity shared on my public GitHub profile. Private repository details are excluded.</p>}
               </>
             ) : (
               <p className="scope-note">{data.calendarNotice}</p>
@@ -188,8 +184,7 @@ export default function GitHubActivity() {
             <p className="scope-note">
               {data.stale ? "Showing cached data. " : ""}Updated{" "}
               {new Date(data.fetchedAt).toLocaleString()} · Contribution days
-              use UTC. Streaks are limited to the displayed period. Private
-              activity is excluded.
+              use UTC. Streaks are limited to the displayed period. Private repository details are excluded.
             </p>
           </>
         )}
