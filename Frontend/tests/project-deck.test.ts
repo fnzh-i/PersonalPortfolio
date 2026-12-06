@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
-import { projectPosition, swipeDirection, wrapProjectIndex } from "../src/app/components/data/projectDeck.ts";
+import { projectPosition, resistDrag, swipeDirection, swipeThreshold, wrapProjectIndex } from "../src/app/components/data/projectDeck.ts";
 
 test("featured project order, archive membership, and public actions match the portfolio", async () => {
   assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "mdt_mobile_integration", "gltch"]);
@@ -32,4 +32,19 @@ test("only intentional horizontal gestures navigate; short and vertical movement
   assert.equal(swipeDirection(20, 0), 0);
   assert.equal(swipeDirection(70, 80), 0);
   assert.equal(swipeDirection(0, 180), 0);
+});
+
+test("swipes adapt to width, deliberate flicks, and progressive resistance", () => {
+  assert.equal(swipeThreshold(200), 48);
+  assert.equal(swipeThreshold(400), 72);
+  assert.equal(swipeThreshold(900), 100);
+  assert.equal(swipeDirection(-60, 0, 900), 0);
+  assert.equal(swipeDirection(-100, 0, 900), 1);
+  assert.equal(swipeDirection(30, 0, 900, .6), -1);
+  assert.equal(swipeDirection(8, 0, 900, 2), 0);
+  assert.equal(swipeDirection(30, 0, 900, -.6), 0);
+  assert.equal(swipeDirection(30, 40, 900, .6), 0);
+  assert.equal(resistDrag(30, 400), 30);
+  assert.ok(resistDrag(1000, 400) < 144);
+  assert.equal(resistDrag(-1000, 400), -resistDrag(1000, 400));
 });

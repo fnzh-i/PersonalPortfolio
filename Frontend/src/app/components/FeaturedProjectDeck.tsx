@@ -13,7 +13,7 @@ export default function FeaturedProjectDeck({ projects }: { projects: Project[] 
   const active = projects[activeIndex];
   if (!active) return null;
   return (
-    <div className="project-deck" ref={deckRef} role="region" aria-roledescription="carousel"
+    <div data-interactive className="project-deck" ref={deckRef} role="region" aria-roledescription="carousel"
       aria-label="Editorial Project Deck" aria-describedby={instructionsId} tabIndex={0} onKeyDown={onKeyDown}>
       <div className="deck-topline eyebrow"><span>Editorial Project Deck</span><span>Three builds. Different worlds.</span></div>
       <p id={instructionsId} className="sr-only">Use the left and right arrow keys, select a background card, or swipe horizontally to browse projects.</p>

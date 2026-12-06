@@ -1,101 +1,100 @@
-# Add a compact reactive edge dot grid and update the personal location to Makati
+# Refine project cards, pointer gestures, and Notako recognition
 
-The portfolio now has a shared Reactive Dot Grid Background: 1px square dots at 18px intervals, with restrained accent illumination near the pointer. The texture moves naturally with page scrolling and fades to a completely clear center, following the final requested refinements. Personal location labels now read Makati and display its city coordinates.
+The featured project deck now has responsive rounded surfaces, neutral outlines, restrained hover elevation, and live horizontal mouse/touch dragging. Notako also displays the requested “#5 Productivity App” recognition with mirrored SVG wheat sprigs and a separate “Made in the Philippines” pill. The ranking text is supplied by the owner; it is static copy, not a live App Store ranking integration.
 
-Branch: `feat/reactive-dot-grid-background`, based on freshly fetched `origin/development` at `688cd9e`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed. The earlier report is preserved in [report-viewport-layout-refinement.md](report-viewport-layout-refinement.md).
+Branch: `feat/project-deck-interaction-refinement`, created without an upstream from freshly fetched `origin/development` after explicit approval of that base. The initial working tree was clean. No commit, push, pull request, merge, or deployment was performed. The previous report is preserved in [report-global-mechanical-interface-sound.md](report-global-mechanical-interface-sound.md).
 
-## Rendering architecture and integration
+## Geometry and visual treatment
 
-`ReactiveDotGrid.tsx` mounts once inside the shared `Root`, outside the route outlet. One fixed Canvas 2D element covers only the viewport, without adding document dimensions. A small cached tile produces the resting grid; a detached canvas caches the viewport bitmap. Pointer animation restores only the old and current affected patches and redraws nearby squares. No additional dependencies, DOM particles, React animation state, blur, shadows or autonomous motion were introduced.
+- A new `.deck-card-surface` separates rounded clipping and hover motion from the outer card's carousel/drag transform. It clips the header, artwork, information, and background selection overlay together.
+- Radius: `clamp(20px, 2.1vw, 32px)`. Native `corner-shape: squircle` progressively enhances supporting browsers; other browsers retain standard rounded corners. No geometry dependency was added.
+- Every surface uses the same 1px semantic `--border` outline, with theme-aware background and text tokens.
+- Removed Notako's orange outer top border and GLTCH's green decorative lower artwork edge inside the deck. MDT had no additional colored outer/header rule to remove. Authentic image frames, artwork, icons, and meaningful status dots retain their colors. The archive/detail GLTCH treatment remains scoped to those existing views.
+- Existing split desktop composition, fan positions, section padding, and viewport sizing rules are retained. The recognition badges wrap naturally on small screens.
+- Hover on fine pointers: active lift −8px and scale 1.02; inactive lift −5px and scale 1.015. Duration 220ms, easing `cubic-bezier(.22,.68,.18,1)`. Stacking order and the background cards' existing rotations remain unchanged. There is no hover selection.
+- Carousel and snap-back transform duration: 400ms with the same easing. Dragging disables decorative hover transforms and tracks the pointer directly.
 
-The pattern's vertical offset follows `scrollY % spacing`, keeping dots anchored to the document while pointer coordinates remain relative to the viewport. Passive scroll events schedule at most one update per animation frame. During scrolling, one tiled fill refreshes the cached resting bitmap; this avoids looping through every resting dot. This document anchoring supersedes the original viewport-anchoring requirement at the user's request.
+## Mouse and touch gestures
 
-A CSS horizontal mask keeps the outside edges fully visible, tapers through 70% opacity at 8%/92% of the viewport, and becomes transparent at 30%/70%. The center 40% stays clear. The same mask affects resting and illuminated dots.
+Both use native Pointer Events on the existing deck stage and the existing single active index. Left navigates forward, right backward, one project per release, including circular wraparound.
 
-The top-level isolated stacking context uses a nonnegative background layer at z-index 0 and content at 1. Header, skip link and scroll rail retain their established layers. Existing section backgrounds were already transparent. Presence, GitHub activity, portrait media and buttons have explicit opaque surfaces; project covers/screenshots and other existing solid surfaces retain their backgrounds. No section dimensions, layout breakpoints, routes or scroll-navigation logic changed.
+| Setting | Final value |
+| --- | --- |
+| Intent threshold | 10px horizontally |
+| Direction dominance | Horizontal distance greater than 1.5 × vertical distance |
+| Distance to commit | 18% of actual card width, clamped to 48–100px |
+| Fast swipe alternative | At least 24px plus 0.5px/ms recent velocity in the same direction |
+| Velocity window | Most recent 100ms |
+| Additional rotation | Proportional to drag, clamped to ±4° |
+| Resistance | Direct displacement until the threshold; progressively limited excess thereafter |
 
-## Cursor tracking and interpolation
+The card's width is measured once at pointer-down. Position samples and temporary state stay in refs. Pointer-move writes only deck CSS variables; React active state changes only when navigation commits. Adjacent cards progressively become more visible. A slow insufficient gesture restores the current card without changing the index.
 
-Native window-level `pointermove` events store `clientX/clientY` in mutable closure values. Touch input does not create a cursor. `(any-hover: hover) and (any-pointer: fine)` supports a connected fine pointer on hybrid devices. Pointer events remain disabled on the decorative canvas itself.
+Pointer capture begins only after horizontal intent is established. Links, buttons, form controls, and editable content cannot initiate a drag. Background buttons retain ordinary selection. Confirmed dragging suppresses its compatibility click; keyboard clicks remain functional and the next genuine pointer-down restores ordinary clicking. Native image dragging is prevented within the stage and selection is suppressed only during an active drag.
 
-A bounded set of rows/columns intersects the 180px interaction radius; dots outside the circle are skipped. Proximity is `p = clamp(1 - distance / radius, 0, 1)`, then smoothstep `p*p*(3-2*p)`. Size, RGB channels and alpha interpolate using the same intensity. Each square expands around its original center; dots never move. Resting squares are replaced before active squares are drawn to avoid duplicate brightness.
+`touch-action: pan-y pinch-zoom` preserves browser vertical scrolling and permits pinch zoom. The implementation does not call `preventDefault` on pointer movement. Capture transfer from touch artwork is distinguished from actual lost stage capture. Pointer cancellation, additional touches, lost capture, resize, theme mutation, tab visibility, blur, navigation controls, and unmount reset temporary state.
 
-Position and entry intensity use frame-rate-independent interpolation. Once the cursor and intensity settle, no further frames are scheduled. Pointer exit, cancellation or window blur fades the interaction over 280ms using smoothstep. The document visibility listener cancels pending work and clears interaction on hiding; returning preserves the static texture until pointer input resumes.
+## Sound, accessibility, and performance
 
-## Final configuration
+Project cards declare one hover sound surface. The existing global delegate normalizes only pointer hover targets within that opt-in surface, preventing duplicate nested-link ticks. Keyboard focus sounds retain their existing behavior. The sound preset, activation requirements, preference, engine, and cooldown are unchanged. No pointer-move or swipe confirmation sound was added.
 
-| Parameter | Value |
-|---|---|
-| Enabled | true |
-| Spacing | 18 CSS px |
-| Base square size | 1 CSS px |
-| Maximum scale / square size | 1.65× / 1.65 CSS px |
-| Interaction radius | 180 CSS px |
-| Base / maximum opacity before edge mask | 0.18 / 0.85 |
-| Neutral / accent color | Existing `--foreground` / `--accent` tokens |
-| Position / intensity smoothing at 60Hz | 0.16 / 0.12 |
-| Fade-out duration | 280ms |
-| Maximum device pixel ratio | 2 |
-| Touch-only fallback | Resting grid, no pointer animation |
-| Reduced motion | Resting grid, no pointer animation |
+Arrow controls, numbered indicators, background selection, keyboard arrows, live announcements, focus handoff, and inert inactive content remain available. Decorative SVG wheat is hidden from assistive technology. Reduced motion removes hover transforms, drag rotation, and animated transitions while retaining translation and functional project navigation. Focus indicators are inset to remain visible within clipped surfaces.
 
-Configuration lives in `Frontend/src/app/config/backgroundEffects.ts`; the edge mask is in `Frontend/src/styles/reactive-dot-grid.css`. Existing light background/accent are #f2f1eb/#2345e8; existing dark background/accent are #101010/#91a6ff. The theme provider, system selection and persistence remain unchanged. A theme observer refreshes color pixels without replacing the visible canvas. Resize and density listeners reset transforms and refresh cached pixels, with density changes re-arming their media query. All listeners, observers and pending frames are cleaned up, including under React Strict Mode.
+No new runtime dependency, animation loop, or gesture library was added. All drag animation uses transforms and opacity; event listeners and the theme observer clean up on unmount. Automated accessibility checks cover each active project in both themes. Manual screen-reader review is not claimed.
 
-## Makati location check
+## Files changed
 
-Changed the personal location in the homepage topline, hero portrait caption, About portrait caption and footer from Manila to Makati. The homepage now displays `MAKATI, PH / 14.56° N, 121.02° E`.
+- `Frontend/src/app/components/EditorialProjectCard.tsx`: rounded surface wrapper, audio boundary, Notako badges, and SVG wheat.
+- `Frontend/src/app/components/data/projectDeck.ts`: responsive thresholds, velocity decision, and resistance helpers.
+- `Frontend/src/app/hooks/useProjectDeck.ts`: live mouse/touch gestures, capture, cancellation, and click protection.
+- `Frontend/src/app/services/interfaceInteractions.ts`: opt-in hover sound boundary for nested card elements.
+- `Frontend/src/styles/project-deck.css`: neutral rounded surfaces, hover/drag coordination, reduced-motion behavior, recognition pills, and accent removal.
+- `Frontend/tests/project-deck.test.ts`: distance, direction, flick, and resistance regressions.
+- `Frontend/tests/browser/project-deck.spec.ts`: card geometry, badges, mouse feedback, snap-back, cancellation, click handling, and existing deck coverage.
+- `Frontend/tests/browser/interface-sound.spec.ts`: one entry tick, no nested duplicates, and silent dragging.
+- `Frontend/scripts/capture-deck-refinement.mjs`: repeatable responsive screenshots and desktop/touch video capture.
+- `previews/editorial-deck/`: refreshed existing deck screenshots.
+- `previews/deck-refinement/`: baseline images, final theme/viewport images, drag frames, and interaction videos.
+- `report.md` and the preserved previous report.
 
-The coordinates round the city's published latitude 14.556586 and longitude 121.023415. Source: [City of Makati, Enhanced Local Climate Change Action Plan 2024–2054, geographical location](https://www.makati.gov.ph/assets/uploads/downloads/2/841/842/pdf/Makati%20eLCCAP%202024-2054.pdf#page=33). These represent the city, not a precise personal address.
-
-Readback finds only the legitimate `Philippine Christian University–Manila` campus name in active app source. That institution name was preserved. No browser geolocation permission or device-location tracking was added.
+Project data, artwork assets, viewport stylesheet, archive components, routes, navbar, presence, dot grid, contribution panel, contact details, and the separate Redrum repository were not edited. Unrelated screenshots regenerated by the full suite are restored before handoff.
 
 ## Validation
 
 - `npm run typecheck`: passed.
 - `npm run lint`: passed.
-- `npm run test`: 36 passed, including two new mathematical behavior tests.
-- `npm run build`: passed; metadata generated for nine routes.
-- `npm run test:e2e`: 52 passed in 3.7 minutes, including all six new grid browser tests, the full route/theme matrix, automated WCAG A/AA scans, existing interaction regressions and layout-shift checks.
-- `git diff --check`: passed.
+- `npm run test`: 39 passed.
+- `npm run build`: passed; 75 modules transformed and metadata generated for 9 routes. Main JavaScript: 259.70kB / 81.91kB gzip; CSS: 51.39kB / 11.40kB gzip.
+- Full Chromium `npm run test:e2e`: 59 passed; the newly added sound regression initially failed because locator hover scrolled out of and back into the card. Corrected it to move the actual pointer within the visible card; its isolated rerun passed. Final combined Chromium deck/audio/viewport rerun: **22 passed**, including the corrected sound regression and the final wheat badges.
+- WebKit: initial run passed seven checks; mouse regression passed after stabilizing artwork/fonts before dragging. Final WebKit deck run: **8 passed**, covering routes, background selection, focus, both-theme responsive sizing, accessibility, rapid navigation, mouse dragging/cancellation, and hover geometry.
+- Firefox: installed test browser could not launch, reporting “Could not find profile folder.” Retrying with `/private/tmp` also failed before any page loaded. Firefox compatibility remains unverified.
+- Safari application, physical iPhone/iPad, physical trackpad, and real-device pinch zoom were not tested. Playwright WebKit is a separate engine build, not a claim of Safari application testing. Chromium touch uses actual browser-dispatched touch events, including native vertical scrolling.
 
-The new browser coverage checks actual canvas pixels for radial color/opacity falloff, local illumination, restoration after moving, timed exit fade, initial idle, stationary active idle, faded idle, scroll alignment, resizing, persistent route canvas identity, system/manual theme changes, reduced motion, visibility suspension/recovery, DPR capping and static touch behavior. A simulated fine-pointer capability plus native pointer events verifies a touch-capable tablet can activate the effect. An isolated Strict Mode mount/unmount verifies no detached canvas paints after unmount, resize, theme change and further pointer input.
+The installed Playwright package expected a different Chromium build than the existing cache. Chromium checks used the explicitly configured locally installed Chrome for Testing executable. No package or lockfile changes were needed.
 
-The responsive matrix checks 320×568, 390×844, 768×1024, 1280×720, 1366×768, 1440×900, 1920×1080 and 2560×1440 in light and dark modes, including overflow and existing desktop introduction fit. Mobile touch checks run with physical DPR3, confirming the canvas buffer is capped at DPR2. Existing browser suites additionally exercise the website's portrait, project deck, presence, theme, route, scroll navigation and accessibility behavior.
+## Previews and recordings
 
-## Performance assessment
+Baseline images are the existing repository screenshots from the fetched base implementation; they are not newly captured renders:
 
-Measured on this machine using installed headless Chromium 1248 through Playwright, against the local Vite development server. At 2560×1440 and DPR1, 136 grid animation callbacks during entry and repeated rapid pointer moves measured approximately 0.3ms median, 0.6ms p95 and 0.9ms maximum synchronous JavaScript duration. Test instrumentation wraps only the grid's animation callback; these measurements include grid calculations and canvas command submission, not asynchronous rasterization/compositing or total page-frame cost. They are not a production benchmark or a claim of improved site performance.
+- [Before, light](previews/deck-refinement/before-light.png)
+- [Before, dark](previews/deck-refinement/before-dark.png)
 
-Browser instrumentation found zero new canvas draws during separate 250–300ms initial-idle, stationary-active and faded-idle observation windows. Pointer movement is stored outside React state. Per-frame nearby-dot work is bounded by radius and spacing rather than viewport area. The renderer retains only the visible buffer, one resting bitmap and a small tile; no per-frame collections of particles are accumulated. Long-session heap growth, battery consumption, GPU utilization and a physical high-refresh display were not profiled.
+Final captures:
 
-## Accessibility assessment
+- [Desktop light](previews/deck-refinement/desktop-light.png) · [Desktop dark](previews/deck-refinement/desktop-dark.png)
+- [Laptop light](previews/deck-refinement/laptop-light.png) · [Laptop dark](previews/deck-refinement/laptop-dark.png)
+- [Tablet light](previews/deck-refinement/tablet-light.png) · [Tablet dark](previews/deck-refinement/tablet-dark.png)
+- [Mobile light](previews/deck-refinement/mobile-light.png) · [Mobile dark](previews/deck-refinement/mobile-dark.png)
+- [Desktop dragging frame](previews/deck-refinement/desktop-dragging.png) · [Mobile dragging frame](previews/deck-refinement/mobile-dragging.png)
+- [Desktop interaction video](previews/deck-refinement/desktop-interaction.webm)
+- [Mobile touch interaction video](previews/deck-refinement/mobile-interaction.webm)
 
-The background has `aria-hidden`, no tab stop and `pointer-events: none`; all information and actions remain independent of pointer movement. Native cursors and focus behavior are unchanged. Reduced motion disables pointer animation immediately, retaining only the scrolling page texture. The center fade keeps text-heavy central areas clear and solid panels protect their contents. Existing accessibility scans are included in the full browser regression suite.
+Videos demonstrate both navigation directions and a slow short gesture that snaps back. Responsive captures use 1440×1000 desktop, 1280×800 laptop, 768×1024 tablet, and 390×844 mobile. The existing regression matrix additionally covers 320px through 1920px widths, including both themes and reduced motion.
 
-## Files
+Reproduce captures from `Frontend` with the preview server running:
 
-Created:
+```sh
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:5174 node scripts/capture-deck-refinement.mjs
+```
 
-- `Frontend/src/app/components/effects/ReactiveDotGrid.tsx`
-- `Frontend/src/app/config/backgroundEffects.ts`
-- `Frontend/src/styles/reactive-dot-grid.css`
-- `Frontend/tests/dot-grid.test.ts`
-- `Frontend/tests/browser/dot-grid.spec.ts`
-- `previews/reactive-dot-grid/` screenshots and index
-- `report-viewport-layout-refinement.md` (preserved previous report)
-
-Modified:
-
-- `Frontend/src/app/components/Root.tsx`: shared background mount.
-- `Frontend/src/styles/index.css`: background stylesheet import.
-- `Frontend/src/app/components/Portfolio.tsx`: Makati label and coordinates.
-- `Frontend/src/app/components/HeroPortrait.tsx`, `About.tsx`, `Footer.tsx`: personal location labels.
-- `report.md`: current feature report.
-
-Unchanged: dependencies, theme provider/storage, router/SEO templates, responsive section layouts, scroll-navigation implementation, project data and images, portrait assets and interaction logic, GitHub services/serverless functions, Lanyard/Discord/Spotify services and privacy controls, contact email and Vercel configuration. Redrum was not accessed or modified. Earlier preview artifacts are preserved.
-
-## Previews and limitations
-
-[Preview index](previews/reactive-dot-grid/README.md) links desktop light/dark interaction, resting/active/faded states, Selected Work, Contact and mobile static views. The new screenshots show local real rendering with external presence/GitHub requests stubbed as unavailable, rather than claiming current live activity.
-
-The effect is verified through pixel/interaction assertions, not screenshots alone. Canvas frame measurements and automated tests use Chromium only. Safari, Firefox, physical hybrid input, physical multi-monitor density changes, real mobile battery behavior and a deployed Vercel preview were not tested. Visibility testing dispatches a synthetic visibility change. The tablet fine-pointer test simulates device capability. No production deployment is included.
+Set `PLAYWRIGHT_CHROMIUM_PATH` when using an existing system/test-browser executable.
