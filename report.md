@@ -1,111 +1,100 @@
-# Add global muted mechanical interaction sounds
+# Refine project cards, pointer gestures, and Notako recognition
 
-FN.SH now offers an optional, centralized Muted Mechanical Tick for deliberate mouse/trackpad hover entries and intentional keyboard focus navigation. Sound is muted on a first visit. A speaker control beside Appearance enables it with one quiet confirmation tick; muting immediately stops active voices without a tick.
+The featured project deck now has responsive rounded surfaces, neutral outlines, restrained hover elevation, and live horizontal mouse/touch dragging. Notako also displays the requested “#5 Productivity App” recognition with mirrored SVG wheat sprigs and a separate “Made in the Philippines” pill. The ranking text is supplied by the owner; it is static copy, not a live App Store ranking integration.
 
-Branch: `feat/global-mechanical-interface-sound`, created without an upstream from freshly fetched `origin/development` at `c12f21e`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed. The previous report is preserved in [report-reactive-dot-grid-background.md](report-reactive-dot-grid-background.md).
+Branch: `feat/project-deck-interaction-refinement`, created without an upstream from freshly fetched `origin/development` after explicit approval of that base. The initial working tree was clean. No commit, push, pull request, merge, or deployment was performed. The previous report is preserved in [report-global-mechanical-interface-sound.md](report-global-mechanical-interface-sound.md).
 
-## Final synthesis configuration
+## Geometry and visual treatment
 
-The implementation preserves the requested 03 profile, with deterministic seeded noise for consistency. No pitch, duration or filter adjustments were made. After the requested volume increase, master gain is 0.20 (about 4.4dB above the initial 0.12). Pitch, timing and filter characteristics remain unchanged; subjective volume approval remains pending.
+- A new `.deck-card-surface` separates rounded clipping and hover motion from the outer card's carousel/drag transform. It clips the header, artwork, information, and background selection overlay together.
+- Radius: `clamp(20px, 2.1vw, 32px)`. Native `corner-shape: squircle` progressively enhances supporting browsers; other browsers retain standard rounded corners. No geometry dependency was added.
+- Every surface uses the same 1px semantic `--border` outline, with theme-aware background and text tokens.
+- Removed Notako's orange outer top border and GLTCH's green decorative lower artwork edge inside the deck. MDT had no additional colored outer/header rule to remove. Authentic image frames, artwork, icons, and meaningful status dots retain their colors. The archive/detail GLTCH treatment remains scoped to those existing views.
+- Existing split desktop composition, fan positions, section padding, and viewport sizing rules are retained. The recognition badges wrap naturally on small screens.
+- Hover on fine pointers: active lift −8px and scale 1.02; inactive lift −5px and scale 1.015. Duration 220ms, easing `cubic-bezier(.22,.68,.18,1)`. Stacking order and the background cards' existing rotations remain unchanged. There is no hover selection.
+- Carousel and snap-back transform duration: 400ms with the same easing. Dragging disables decorative hover transforms and tracks the pointer directly.
 
-```typescript
-const mechanicalTickPreset = {
-  duration: 0.039,
-  frequency: 1080,
-  noise: 0.8,
-  decay: 0.006,
-  cutoff: 2800,
-  filterQ: 0.55,
-  attack: 0.0007,
-  tonalDecay: 0.0035,
-  noiseSmoothing: 0.65,
-  primaryToneAmplitude: 0.36,
-  secondaryToneAmplitude: 0.12,
-  secondaryFrequencyRatio: 0.63,
-};
-// Central playback: 65ms cooldown, master gain 0.20, muted by default.
-```
+## Mouse and touch gestures
 
-One generated mono AudioBuffer feeds a shared low-pass filter and master GainNode. Each eligible interaction creates only a short-lived source node, which disconnects when finished. Sources stop and disconnect on mute, document hiding and provider cleanup. There is no reverb, echo, music, network audio asset, queued feedback or continuous ticking.
+Both use native Pointer Events on the existing deck stage and the existing single active index. Left navigates forward, right backward, one project per release, including circular wraparound.
 
-## Detection, deduplication and intentional input
+| Setting | Final value |
+| --- | --- |
+| Intent threshold | 10px horizontally |
+| Direction dominance | Horizontal distance greater than 1.5 × vertical distance |
+| Distance to commit | 18% of actual card width, clamped to 48–100px |
+| Fast swipe alternative | At least 24px plus 0.5px/ms recent velocity in the same direction |
+| Velocity window | Most recent 100ms |
+| Additional rotation | Proportional to drag, clamped to ±4° |
+| Resistance | Direct displacement until the threshold; progressively limited excess thereafter |
 
-Document-level capture listeners resolve the closest semantic interactive ancestor. Coverage includes valid links, buttons, non-hidden inputs, select, textarea, summary, common interactive ARIA roles, `[data-interactive]` and `[data-sound="hover"]`. Future elements, new routes and same-document portals inherit this behavior without individual sound handlers. Custom components still need their own accessible semantics and keyboard behavior; registration does not invent those behaviors.
+The card's width is measured once at pointer-down. Position samples and temporary state stay in refs. Pointer-move writes only deck CSS variables; React active state changes only when navigation commits. Adjacent cards progressively become more visible. A slow insufficient gesture restores the current card without changing the index.
 
-The pointerover handler compares the eligible target with the eligible ancestor of relatedTarget. Moving between a button's label, SVG or other children stays silent. An icon's `aria-hidden` does not suppress its accessible parent button. Actual pointer coordinates are tracked without playback or React updates: layout, scrolling and newly arriving content underneath a stationary pointer remain silent. Pressed-button drags and touch-generated pointer events do not play.
+Pointer capture begins only after horizontal intent is established. Links, buttons, form controls, and editable content cannot initiate a drag. Background buttons retain ordinary selection. Confirmed dragging suppresses its compatibility click; keyboard clicks remain functional and the next genuine pointer-down restores ordinary clicking. Native image dragging is prevented within the stage and selection is suppressed only during an active drag.
 
-One engine enforces the global 65ms cooldown. Suppressed entries are dropped immediately, never queued. Leaving and deliberately re-entering a target can play again after the cooldown. Clicks do not add a second sound.
+`touch-action: pan-y pinch-zoom` preserves browser vertical scrolling and permits pinch zoom. The implementation does not call `preventDefault` on pointer movement. Capture transfer from touch artwork is distinguished from actual lost stage capture. Pointer cancellation, additional touches, lost capture, resize, theme mutation, tab visibility, blur, navigation controls, and unmount reset temporary state.
 
-Keyboard feedback is limited to focus movement in the current trusted Tab/arrow/Home/End key event task. The intent is consumed once and expires immediately after the task. Ordinary programmatic focus, route restoration, click focus and Enter/Space dialog activation do not trigger focus ticks. Audio remains supplementary and existing semantics, focus styles and reduced-motion behavior are preserved.
+## Sound, accessibility, and performance
 
-## Activation, preference and toggle
+Project cards declare one hover sound surface. The existing global delegate normalizes only pointer hover targets within that opt-in surface, preventing duplicate nested-link ticks. Keyboard focus sounds retain their existing behavior. The sound preset, activation requirements, preference, engine, and cooldown are unchanged. No pointer-move or swipe confirmation sound was added.
 
-The SoundProvider surrounds all routes and owns one shared engine. It restores `fnsh-sound-enabled` from localStorage, handles blocked storage with a session-only setting and synchronizes other controls through context and other tabs through storage events. The preference stays local and is not transmitted.
+Arrow controls, numbered indicators, background selection, keyboard arrows, live announcements, focus handoff, and inert inactive content remain available. Decorative SVG wheat is hidden from assistive technology. Reduced motion removes hover transforms, drag rotation, and animated transitions while retaining translation and functional project navigation. Focus indicators are inset to remain visible within clipped surfaces.
 
-No AudioContext is created on load or hover. A trusted pointer activation on an eligible control, keyboard gesture or explicit sound toggle can initialize/resume audio. A restored enabled preference remains silent until browser activation permits audio. Hover requests while suspended are discarded. Hiding the document stops voices and suspends the context; the next eligible gesture can resume it. Unsupported or rejected audio leaves the interface usable and silent. Strict Mode cleanup removes listeners, disconnects nodes and closes the old context before a new lifecycle can initialize.
+No new runtime dependency, animation loop, or gesture library was added. All drag animation uses transforms and opacity; event listeners and the theme observer clean up on unmount. Automated accessibility checks cover each active project in both themes. Manual screen-reader review is not claimed.
 
-The speaker control has a 44px target, theme token colors, a visible focus outline, an accessible action label and aria-pressed. Inline speaker SVGs avoid adding an icon dependency. It uses `data-sound="off"` so the mute action itself remains silent; enabling explicitly requests its confirmation tick.
+## Files changed
 
-## Supported and excluded components
+- `Frontend/src/app/components/EditorialProjectCard.tsx`: rounded surface wrapper, audio boundary, Notako badges, and SVG wheat.
+- `Frontend/src/app/components/data/projectDeck.ts`: responsive thresholds, velocity decision, and resistance helpers.
+- `Frontend/src/app/hooks/useProjectDeck.ts`: live mouse/touch gestures, capture, cancellation, and click protection.
+- `Frontend/src/app/services/interfaceInteractions.ts`: opt-in hover sound boundary for nested card elements.
+- `Frontend/src/styles/project-deck.css`: neutral rounded surfaces, hover/drag coordination, reduced-motion behavior, recognition pills, and accent removal.
+- `Frontend/tests/project-deck.test.ts`: distance, direction, flick, and resistance regressions.
+- `Frontend/tests/browser/project-deck.spec.ts`: card geometry, badges, mouse feedback, snap-back, cancellation, click handling, and existing deck coverage.
+- `Frontend/tests/browser/interface-sound.spec.ts`: one entry tick, no nested duplicates, and silent dragging.
+- `Frontend/scripts/capture-deck-refinement.mjs`: repeatable responsive screenshots and desktop/touch video capture.
+- `previews/editorial-deck/`: refreshed existing deck screenshots.
+- `previews/deck-refinement/`: baseline images, final theme/viewport images, drag frames, and interaction videos.
+- `report.md` and the preserved previous report.
 
-Existing navigation, project actions, deck controls, project indicators, App Store, GitHub, social, email and résumé links, theme selection, contribution calendar buttons and major/quarter scroll rail controls inherit sound through their semantics. The existing keyboard-operable carousel region additionally registers with `data-interactive`.
+Project data, artwork assets, viewport stylesheet, archive components, routes, navbar, presence, dot grid, contribution panel, contact details, and the separate Redrum repository were not edited. Unrelated screenshots regenerated by the full suite are restored before handoff.
 
-The cursor-directed portrait has no deliberate selection control and remains silent. Reactive grid dots, proximity animation, automatic section/progress updates, data loading and passive presence details remain silent. Spotify/action links inherit sound; nonactionable presence regions do not. No GitHub authentication, caches, serverless handlers, Lanyard code, portrait implementation, dot-grid implementation, routing or project data was changed. The separate Redrum repository was not touched.
-
-`data-sound="off"` on a target or containing region overrides registration. Disabled controls (including disabled-fieldset descendants), aria-disabled, hidden, aria-hidden and inert interactive regions are excluded. Blank or javascript anchor destinations are excluded. Same-document portals are supported; separate documents/third-party iframe content do not receive these listeners.
-
-## Performance and accessibility assessment
-
-No dependencies were added. A 48kHz session stores 1,872 mono samples (7,488 bytes of waveform data), one context, one buffer and a shared filter/gain graph. The 39ms source duration and 65ms cooldown keep normal source playback from overlapping. Delegated listeners handle dynamic content; hover does not change React state. There is no audio animation loop or hover network request. Tests exercise context/buffer reuse, voice stop/disconnection, cleanup, cooldown boundaries and lifecycle recreation; extended heap profiling was not performed.
-
-The final production entry chunk is 256.02kB / 80.88kB gzip and CSS is 49.47kB / 11.01kB gzip. These are total application bundle sizes, not the incremental cost of audio.
-
-## Preview and reproduction
-
-- [Production-gain audio preview](previews/muted-mechanical-tick.wav): three identical ticks at 48kHz, 16-bit mono, rendered with the browser's OfflineAudioContext through the same preset, low-pass and master gain.
-- [Mobile UI preview](previews/interface-sound-mobile.png)
-- [Desktop UI preview](previews/interface-sound-desktop.png)
-
-With Vite running, execute `node scripts/preview-interface-sound.mjs` from Frontend. Set `PLAYWRIGHT_CHROMIUM_PATH` if the default Playwright browser is not installed. The preview is a rendered audio sample, not a recording of physical speaker output. Headphone/laptop-speaker listening, subjective comfort and an exact perceptual match to the previously approved preview require human review; they are not claimed as validated.
-
-## Created and modified files
-
-Created:
-- `Frontend/src/app/config/soundConfig.ts`: exact preset and deterministic waveform.
-- `Frontend/src/app/services/interfaceAudio.ts`: shared audio graph, lifecycle and cooldown.
-- `Frontend/src/app/services/interfaceInteractions.ts`: global delegation and input intent.
-- `Frontend/src/app/context/sound.ts`: shared control context and hook.
-- `Frontend/src/app/context/SoundProvider.tsx`: preference, activation and global lifecycle.
-- `Frontend/src/app/components/audio/SoundToggle.tsx`: accessible speaker control.
-- `Frontend/tests/interface-audio.test.ts`: waveform and engine lifecycle/cooldown tests.
-- `Frontend/tests/browser/interface-sound.spec.ts`: actual Web Audio browser behavior.
-- `Frontend/scripts/preview-interface-sound.mjs`: reproducible filtered WAV export.
-- `previews/muted-mechanical-tick.wav`, `previews/interface-sound-mobile.png`, `previews/interface-sound-desktop.png`.
-- `report-reactive-dot-grid-background.md`: preserved previous report.
-
-Modified:
-- `Frontend/src/app/App.tsx`: mount SoundProvider around the router.
-- `Frontend/src/app/components/Navbar.tsx`: place sound beside theme.
-- `Frontend/src/app/components/FeaturedProjectDeck.tsx`: register its keyboard-operable region.
-- `Frontend/src/styles/index.css`: sound control and compact mobile navigation spacing.
-- `report.md`: this implementation report.
-
-## Validation results
+## Validation
 
 - `npm run typecheck`: passed.
 - `npm run lint`: passed.
-- `npm test`: 38 passed, including the two new audio tests. A focused rerun also verified exact 64ms suppression / 65ms eligibility.
-- `npm run build`: passed; TypeScript, Vite production bundling and metadata generation for nine routes completed.
-- Final sound browser suite: five passed using real Chromium AudioContext playback instrumentation. Covers default mute, enabling confirmation, nested aria-hidden children, dynamic custom targets, disabled/explicit opt-outs, keyboard focus, programmatic-focus silence, immediate mute, context reuse, reload/autoplay restrictions, blocked storage, real touch input, contribution tiles, rail markers, passive scrolling, arriving content beneath a stationary pointer, route restoration and cross-tab sync.
-- Existing Chromium regression suite: 51 behavioral/layout/accessibility tests passed, including the ten-viewport/both-theme route matrix and WCAG A/AA checks. The first broad run exposed a rail icon exclusion bug; it was fixed and all five final sound tests passed afterward.
-- Remaining portfolio capture test: passed. All 52 existing browser tests and all five final sound tests passed across the verification runs.
-- Used installed Chromium headless shell with `PLAYWRIGHT_CHROMIUM_PATH`; the default expected browser revision was absent. Firefox and Playwright WebKit runtimes were unavailable. Native Safari behavior was not validated.
-- `git diff --check`: passed. Source files and WAV header were read back after writing. Unrelated generated regression screenshots are restored before handoff; only the dedicated sound previews are retained.
+- `npm run test`: 39 passed.
+- `npm run build`: passed; 75 modules transformed and metadata generated for 9 routes. Main JavaScript: 259.70kB / 81.91kB gzip; CSS: 51.39kB / 11.40kB gzip.
+- Full Chromium `npm run test:e2e`: 59 passed; the newly added sound regression initially failed because locator hover scrolled out of and back into the card. Corrected it to move the actual pointer within the visible card; its isolated rerun passed. Final combined Chromium deck/audio/viewport rerun: **22 passed**, including the corrected sound regression and the final wheat badges.
+- WebKit: initial run passed seven checks; mouse regression passed after stabilizing artwork/fonts before dragging. Final WebKit deck run: **8 passed**, covering routes, background selection, focus, both-theme responsive sizing, accessibility, rapid navigation, mouse dragging/cancellation, and hover geometry.
+- Firefox: installed test browser could not launch, reporting “Could not find profile folder.” Retrying with `/private/tmp` also failed before any page loaded. Firefox compatibility remains unverified.
+- Safari application, physical iPhone/iPad, physical trackpad, and real-device pinch zoom were not tested. Playwright WebKit is a separate engine build, not a claim of Safari application testing. Chromium touch uses actual browser-dispatched touch events, including native vertical scrolling.
 
-## Remaining limitations
+The installed Playwright package expected a different Chromium build than the existing cache. Chromium checks used the explicitly configured locally installed Chrome for Testing executable. No package or lockfile changes were needed.
 
-Human listening on headphones and laptop speakers and Safari/Firefox validation remain outstanding. Documented autoplay behavior intentionally means a returning visitor's first hover can be silent until a permitted activation. Audio support inside third-party iframes and touch activation feedback are outside this feature. No push or deployment is authorized or performed.
+## Previews and recordings
 
-## Requested volume increase
+Baseline images are the existing repository screenshots from the fetched base implementation; they are not newly captured renders:
 
-Master gain was raised from 0.12 to 0.20 at the user’s request. The shared production setting, waveform test expectation and rendered audio preview were updated together. No synthesis or filter parameters changed. Lint, all 38 unit tests and the production build passed after the increase. The WAV was read back and its level increase was checked without clipping.
+- [Before, light](previews/deck-refinement/before-light.png)
+- [Before, dark](previews/deck-refinement/before-dark.png)
+
+Final captures:
+
+- [Desktop light](previews/deck-refinement/desktop-light.png) · [Desktop dark](previews/deck-refinement/desktop-dark.png)
+- [Laptop light](previews/deck-refinement/laptop-light.png) · [Laptop dark](previews/deck-refinement/laptop-dark.png)
+- [Tablet light](previews/deck-refinement/tablet-light.png) · [Tablet dark](previews/deck-refinement/tablet-dark.png)
+- [Mobile light](previews/deck-refinement/mobile-light.png) · [Mobile dark](previews/deck-refinement/mobile-dark.png)
+- [Desktop dragging frame](previews/deck-refinement/desktop-dragging.png) · [Mobile dragging frame](previews/deck-refinement/mobile-dragging.png)
+- [Desktop interaction video](previews/deck-refinement/desktop-interaction.webm)
+- [Mobile touch interaction video](previews/deck-refinement/mobile-interaction.webm)
+
+Videos demonstrate both navigation directions and a slow short gesture that snaps back. Responsive captures use 1440×1000 desktop, 1280×800 laptop, 768×1024 tablet, and 390×844 mobile. The existing regression matrix additionally covers 320px through 1920px widths, including both themes and reduced motion.
+
+Reproduce captures from `Frontend` with the preview server running:
+
+```sh
+PLAYWRIGHT_BASE_URL=http://127.0.0.1:5174 node scripts/capture-deck-refinement.mjs
+```
+
+Set `PLAYWRIGHT_CHROMIUM_PATH` when using an existing system/test-browser executable.
