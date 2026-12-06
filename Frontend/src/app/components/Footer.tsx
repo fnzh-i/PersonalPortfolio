@@ -22,7 +22,7 @@ export default function Footer() {
       </nav>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} FN.SH</span>
-        <span>MANILA, PHILIPPINES</span>
+        <span>MAKATI, PHILIPPINES</span>
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>

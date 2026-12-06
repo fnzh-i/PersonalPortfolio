@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
+import ReactiveDotGrid from "./effects/ReactiveDotGrid";
 import { Contact } from "./Editorial";
 import ScrollNavigationRail from "./navigation/ScrollNavigationRail";
 const descriptions: Record<string, string> = {
@@ -100,6 +101,7 @@ export default function Root() {
   }, [pathname]);
   return (
     <div id="top">
+      <ReactiveDotGrid />
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
