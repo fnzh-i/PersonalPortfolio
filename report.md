@@ -1,101 +1,111 @@
-# Add a compact reactive edge dot grid and update the personal location to Makati
+# Add global muted mechanical interaction sounds
 
-The portfolio now has a shared Reactive Dot Grid Background: 1px square dots at 18px intervals, with restrained accent illumination near the pointer. The texture moves naturally with page scrolling and fades to a completely clear center, following the final requested refinements. Personal location labels now read Makati and display its city coordinates.
+FN.SH now offers an optional, centralized Muted Mechanical Tick for deliberate mouse/trackpad hover entries and intentional keyboard focus navigation. Sound is muted on a first visit. A speaker control beside Appearance enables it with one quiet confirmation tick; muting immediately stops active voices without a tick.
 
-Branch: `feat/reactive-dot-grid-background`, based on freshly fetched `origin/development` at `688cd9e`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed. The earlier report is preserved in [report-viewport-layout-refinement.md](report-viewport-layout-refinement.md).
+Branch: `feat/global-mechanical-interface-sound`, created without an upstream from freshly fetched `origin/development` at `c12f21e`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed. The previous report is preserved in [report-reactive-dot-grid-background.md](report-reactive-dot-grid-background.md).
 
-## Rendering architecture and integration
+## Final synthesis configuration
 
-`ReactiveDotGrid.tsx` mounts once inside the shared `Root`, outside the route outlet. One fixed Canvas 2D element covers only the viewport, without adding document dimensions. A small cached tile produces the resting grid; a detached canvas caches the viewport bitmap. Pointer animation restores only the old and current affected patches and redraws nearby squares. No additional dependencies, DOM particles, React animation state, blur, shadows or autonomous motion were introduced.
+The implementation preserves the requested 03 profile, with deterministic seeded noise for consistency. No pitch, duration or filter adjustments were made. After the requested volume increase, master gain is 0.20 (about 4.4dB above the initial 0.12). Pitch, timing and filter characteristics remain unchanged; subjective volume approval remains pending.
 
-The pattern's vertical offset follows `scrollY % spacing`, keeping dots anchored to the document while pointer coordinates remain relative to the viewport. Passive scroll events schedule at most one update per animation frame. During scrolling, one tiled fill refreshes the cached resting bitmap; this avoids looping through every resting dot. This document anchoring supersedes the original viewport-anchoring requirement at the user's request.
+```typescript
+const mechanicalTickPreset = {
+  duration: 0.039,
+  frequency: 1080,
+  noise: 0.8,
+  decay: 0.006,
+  cutoff: 2800,
+  filterQ: 0.55,
+  attack: 0.0007,
+  tonalDecay: 0.0035,
+  noiseSmoothing: 0.65,
+  primaryToneAmplitude: 0.36,
+  secondaryToneAmplitude: 0.12,
+  secondaryFrequencyRatio: 0.63,
+};
+// Central playback: 65ms cooldown, master gain 0.20, muted by default.
+```
 
-A CSS horizontal mask keeps the outside edges fully visible, tapers through 70% opacity at 8%/92% of the viewport, and becomes transparent at 30%/70%. The center 40% stays clear. The same mask affects resting and illuminated dots.
+One generated mono AudioBuffer feeds a shared low-pass filter and master GainNode. Each eligible interaction creates only a short-lived source node, which disconnects when finished. Sources stop and disconnect on mute, document hiding and provider cleanup. There is no reverb, echo, music, network audio asset, queued feedback or continuous ticking.
 
-The top-level isolated stacking context uses a nonnegative background layer at z-index 0 and content at 1. Header, skip link and scroll rail retain their established layers. Existing section backgrounds were already transparent. Presence, GitHub activity, portrait media and buttons have explicit opaque surfaces; project covers/screenshots and other existing solid surfaces retain their backgrounds. No section dimensions, layout breakpoints, routes or scroll-navigation logic changed.
+## Detection, deduplication and intentional input
 
-## Cursor tracking and interpolation
+Document-level capture listeners resolve the closest semantic interactive ancestor. Coverage includes valid links, buttons, non-hidden inputs, select, textarea, summary, common interactive ARIA roles, `[data-interactive]` and `[data-sound="hover"]`. Future elements, new routes and same-document portals inherit this behavior without individual sound handlers. Custom components still need their own accessible semantics and keyboard behavior; registration does not invent those behaviors.
 
-Native window-level `pointermove` events store `clientX/clientY` in mutable closure values. Touch input does not create a cursor. `(any-hover: hover) and (any-pointer: fine)` supports a connected fine pointer on hybrid devices. Pointer events remain disabled on the decorative canvas itself.
+The pointerover handler compares the eligible target with the eligible ancestor of relatedTarget. Moving between a button's label, SVG or other children stays silent. An icon's `aria-hidden` does not suppress its accessible parent button. Actual pointer coordinates are tracked without playback or React updates: layout, scrolling and newly arriving content underneath a stationary pointer remain silent. Pressed-button drags and touch-generated pointer events do not play.
 
-A bounded set of rows/columns intersects the 180px interaction radius; dots outside the circle are skipped. Proximity is `p = clamp(1 - distance / radius, 0, 1)`, then smoothstep `p*p*(3-2*p)`. Size, RGB channels and alpha interpolate using the same intensity. Each square expands around its original center; dots never move. Resting squares are replaced before active squares are drawn to avoid duplicate brightness.
+One engine enforces the global 65ms cooldown. Suppressed entries are dropped immediately, never queued. Leaving and deliberately re-entering a target can play again after the cooldown. Clicks do not add a second sound.
 
-Position and entry intensity use frame-rate-independent interpolation. Once the cursor and intensity settle, no further frames are scheduled. Pointer exit, cancellation or window blur fades the interaction over 280ms using smoothstep. The document visibility listener cancels pending work and clears interaction on hiding; returning preserves the static texture until pointer input resumes.
+Keyboard feedback is limited to focus movement in the current trusted Tab/arrow/Home/End key event task. The intent is consumed once and expires immediately after the task. Ordinary programmatic focus, route restoration, click focus and Enter/Space dialog activation do not trigger focus ticks. Audio remains supplementary and existing semantics, focus styles and reduced-motion behavior are preserved.
 
-## Final configuration
+## Activation, preference and toggle
 
-| Parameter | Value |
-|---|---|
-| Enabled | true |
-| Spacing | 18 CSS px |
-| Base square size | 1 CSS px |
-| Maximum scale / square size | 1.65× / 1.65 CSS px |
-| Interaction radius | 180 CSS px |
-| Base / maximum opacity before edge mask | 0.18 / 0.85 |
-| Neutral / accent color | Existing `--foreground` / `--accent` tokens |
-| Position / intensity smoothing at 60Hz | 0.16 / 0.12 |
-| Fade-out duration | 280ms |
-| Maximum device pixel ratio | 2 |
-| Touch-only fallback | Resting grid, no pointer animation |
-| Reduced motion | Resting grid, no pointer animation |
+The SoundProvider surrounds all routes and owns one shared engine. It restores `fnsh-sound-enabled` from localStorage, handles blocked storage with a session-only setting and synchronizes other controls through context and other tabs through storage events. The preference stays local and is not transmitted.
 
-Configuration lives in `Frontend/src/app/config/backgroundEffects.ts`; the edge mask is in `Frontend/src/styles/reactive-dot-grid.css`. Existing light background/accent are #f2f1eb/#2345e8; existing dark background/accent are #101010/#91a6ff. The theme provider, system selection and persistence remain unchanged. A theme observer refreshes color pixels without replacing the visible canvas. Resize and density listeners reset transforms and refresh cached pixels, with density changes re-arming their media query. All listeners, observers and pending frames are cleaned up, including under React Strict Mode.
+No AudioContext is created on load or hover. A trusted pointer activation on an eligible control, keyboard gesture or explicit sound toggle can initialize/resume audio. A restored enabled preference remains silent until browser activation permits audio. Hover requests while suspended are discarded. Hiding the document stops voices and suspends the context; the next eligible gesture can resume it. Unsupported or rejected audio leaves the interface usable and silent. Strict Mode cleanup removes listeners, disconnects nodes and closes the old context before a new lifecycle can initialize.
 
-## Makati location check
+The speaker control has a 44px target, theme token colors, a visible focus outline, an accessible action label and aria-pressed. Inline speaker SVGs avoid adding an icon dependency. It uses `data-sound="off"` so the mute action itself remains silent; enabling explicitly requests its confirmation tick.
 
-Changed the personal location in the homepage topline, hero portrait caption, About portrait caption and footer from Manila to Makati. The homepage now displays `MAKATI, PH / 14.56° N, 121.02° E`.
+## Supported and excluded components
 
-The coordinates round the city's published latitude 14.556586 and longitude 121.023415. Source: [City of Makati, Enhanced Local Climate Change Action Plan 2024–2054, geographical location](https://www.makati.gov.ph/assets/uploads/downloads/2/841/842/pdf/Makati%20eLCCAP%202024-2054.pdf#page=33). These represent the city, not a precise personal address.
+Existing navigation, project actions, deck controls, project indicators, App Store, GitHub, social, email and résumé links, theme selection, contribution calendar buttons and major/quarter scroll rail controls inherit sound through their semantics. The existing keyboard-operable carousel region additionally registers with `data-interactive`.
 
-Readback finds only the legitimate `Philippine Christian University–Manila` campus name in active app source. That institution name was preserved. No browser geolocation permission or device-location tracking was added.
+The cursor-directed portrait has no deliberate selection control and remains silent. Reactive grid dots, proximity animation, automatic section/progress updates, data loading and passive presence details remain silent. Spotify/action links inherit sound; nonactionable presence regions do not. No GitHub authentication, caches, serverless handlers, Lanyard code, portrait implementation, dot-grid implementation, routing or project data was changed. The separate Redrum repository was not touched.
 
-## Validation
+`data-sound="off"` on a target or containing region overrides registration. Disabled controls (including disabled-fieldset descendants), aria-disabled, hidden, aria-hidden and inert interactive regions are excluded. Blank or javascript anchor destinations are excluded. Same-document portals are supported; separate documents/third-party iframe content do not receive these listeners.
+
+## Performance and accessibility assessment
+
+No dependencies were added. A 48kHz session stores 1,872 mono samples (7,488 bytes of waveform data), one context, one buffer and a shared filter/gain graph. The 39ms source duration and 65ms cooldown keep normal source playback from overlapping. Delegated listeners handle dynamic content; hover does not change React state. There is no audio animation loop or hover network request. Tests exercise context/buffer reuse, voice stop/disconnection, cleanup, cooldown boundaries and lifecycle recreation; extended heap profiling was not performed.
+
+The final production entry chunk is 256.02kB / 80.88kB gzip and CSS is 49.47kB / 11.01kB gzip. These are total application bundle sizes, not the incremental cost of audio.
+
+## Preview and reproduction
+
+- [Production-gain audio preview](previews/muted-mechanical-tick.wav): three identical ticks at 48kHz, 16-bit mono, rendered with the browser's OfflineAudioContext through the same preset, low-pass and master gain.
+- [Mobile UI preview](previews/interface-sound-mobile.png)
+- [Desktop UI preview](previews/interface-sound-desktop.png)
+
+With Vite running, execute `node scripts/preview-interface-sound.mjs` from Frontend. Set `PLAYWRIGHT_CHROMIUM_PATH` if the default Playwright browser is not installed. The preview is a rendered audio sample, not a recording of physical speaker output. Headphone/laptop-speaker listening, subjective comfort and an exact perceptual match to the previously approved preview require human review; they are not claimed as validated.
+
+## Created and modified files
+
+Created:
+- `Frontend/src/app/config/soundConfig.ts`: exact preset and deterministic waveform.
+- `Frontend/src/app/services/interfaceAudio.ts`: shared audio graph, lifecycle and cooldown.
+- `Frontend/src/app/services/interfaceInteractions.ts`: global delegation and input intent.
+- `Frontend/src/app/context/sound.ts`: shared control context and hook.
+- `Frontend/src/app/context/SoundProvider.tsx`: preference, activation and global lifecycle.
+- `Frontend/src/app/components/audio/SoundToggle.tsx`: accessible speaker control.
+- `Frontend/tests/interface-audio.test.ts`: waveform and engine lifecycle/cooldown tests.
+- `Frontend/tests/browser/interface-sound.spec.ts`: actual Web Audio browser behavior.
+- `Frontend/scripts/preview-interface-sound.mjs`: reproducible filtered WAV export.
+- `previews/muted-mechanical-tick.wav`, `previews/interface-sound-mobile.png`, `previews/interface-sound-desktop.png`.
+- `report-reactive-dot-grid-background.md`: preserved previous report.
+
+Modified:
+- `Frontend/src/app/App.tsx`: mount SoundProvider around the router.
+- `Frontend/src/app/components/Navbar.tsx`: place sound beside theme.
+- `Frontend/src/app/components/FeaturedProjectDeck.tsx`: register its keyboard-operable region.
+- `Frontend/src/styles/index.css`: sound control and compact mobile navigation spacing.
+- `report.md`: this implementation report.
+
+## Validation results
 
 - `npm run typecheck`: passed.
 - `npm run lint`: passed.
-- `npm run test`: 36 passed, including two new mathematical behavior tests.
-- `npm run build`: passed; metadata generated for nine routes.
-- `npm run test:e2e`: 52 passed in 3.7 minutes, including all six new grid browser tests, the full route/theme matrix, automated WCAG A/AA scans, existing interaction regressions and layout-shift checks.
-- `git diff --check`: passed.
+- `npm test`: 38 passed, including the two new audio tests. A focused rerun also verified exact 64ms suppression / 65ms eligibility.
+- `npm run build`: passed; TypeScript, Vite production bundling and metadata generation for nine routes completed.
+- Final sound browser suite: five passed using real Chromium AudioContext playback instrumentation. Covers default mute, enabling confirmation, nested aria-hidden children, dynamic custom targets, disabled/explicit opt-outs, keyboard focus, programmatic-focus silence, immediate mute, context reuse, reload/autoplay restrictions, blocked storage, real touch input, contribution tiles, rail markers, passive scrolling, arriving content beneath a stationary pointer, route restoration and cross-tab sync.
+- Existing Chromium regression suite: 51 behavioral/layout/accessibility tests passed, including the ten-viewport/both-theme route matrix and WCAG A/AA checks. The first broad run exposed a rail icon exclusion bug; it was fixed and all five final sound tests passed afterward.
+- Remaining portfolio capture test: passed. All 52 existing browser tests and all five final sound tests passed across the verification runs.
+- Used installed Chromium headless shell with `PLAYWRIGHT_CHROMIUM_PATH`; the default expected browser revision was absent. Firefox and Playwright WebKit runtimes were unavailable. Native Safari behavior was not validated.
+- `git diff --check`: passed. Source files and WAV header were read back after writing. Unrelated generated regression screenshots are restored before handoff; only the dedicated sound previews are retained.
 
-The new browser coverage checks actual canvas pixels for radial color/opacity falloff, local illumination, restoration after moving, timed exit fade, initial idle, stationary active idle, faded idle, scroll alignment, resizing, persistent route canvas identity, system/manual theme changes, reduced motion, visibility suspension/recovery, DPR capping and static touch behavior. A simulated fine-pointer capability plus native pointer events verifies a touch-capable tablet can activate the effect. An isolated Strict Mode mount/unmount verifies no detached canvas paints after unmount, resize, theme change and further pointer input.
+## Remaining limitations
 
-The responsive matrix checks 320×568, 390×844, 768×1024, 1280×720, 1366×768, 1440×900, 1920×1080 and 2560×1440 in light and dark modes, including overflow and existing desktop introduction fit. Mobile touch checks run with physical DPR3, confirming the canvas buffer is capped at DPR2. Existing browser suites additionally exercise the website's portrait, project deck, presence, theme, route, scroll navigation and accessibility behavior.
+Human listening on headphones and laptop speakers and Safari/Firefox validation remain outstanding. Documented autoplay behavior intentionally means a returning visitor's first hover can be silent until a permitted activation. Audio support inside third-party iframes and touch activation feedback are outside this feature. No push or deployment is authorized or performed.
 
-## Performance assessment
+## Requested volume increase
 
-Measured on this machine using installed headless Chromium 1248 through Playwright, against the local Vite development server. At 2560×1440 and DPR1, 136 grid animation callbacks during entry and repeated rapid pointer moves measured approximately 0.3ms median, 0.6ms p95 and 0.9ms maximum synchronous JavaScript duration. Test instrumentation wraps only the grid's animation callback; these measurements include grid calculations and canvas command submission, not asynchronous rasterization/compositing or total page-frame cost. They are not a production benchmark or a claim of improved site performance.
-
-Browser instrumentation found zero new canvas draws during separate 250–300ms initial-idle, stationary-active and faded-idle observation windows. Pointer movement is stored outside React state. Per-frame nearby-dot work is bounded by radius and spacing rather than viewport area. The renderer retains only the visible buffer, one resting bitmap and a small tile; no per-frame collections of particles are accumulated. Long-session heap growth, battery consumption, GPU utilization and a physical high-refresh display were not profiled.
-
-## Accessibility assessment
-
-The background has `aria-hidden`, no tab stop and `pointer-events: none`; all information and actions remain independent of pointer movement. Native cursors and focus behavior are unchanged. Reduced motion disables pointer animation immediately, retaining only the scrolling page texture. The center fade keeps text-heavy central areas clear and solid panels protect their contents. Existing accessibility scans are included in the full browser regression suite.
-
-## Files
-
-Created:
-
-- `Frontend/src/app/components/effects/ReactiveDotGrid.tsx`
-- `Frontend/src/app/config/backgroundEffects.ts`
-- `Frontend/src/styles/reactive-dot-grid.css`
-- `Frontend/tests/dot-grid.test.ts`
-- `Frontend/tests/browser/dot-grid.spec.ts`
-- `previews/reactive-dot-grid/` screenshots and index
-- `report-viewport-layout-refinement.md` (preserved previous report)
-
-Modified:
-
-- `Frontend/src/app/components/Root.tsx`: shared background mount.
-- `Frontend/src/styles/index.css`: background stylesheet import.
-- `Frontend/src/app/components/Portfolio.tsx`: Makati label and coordinates.
-- `Frontend/src/app/components/HeroPortrait.tsx`, `About.tsx`, `Footer.tsx`: personal location labels.
-- `report.md`: current feature report.
-
-Unchanged: dependencies, theme provider/storage, router/SEO templates, responsive section layouts, scroll-navigation implementation, project data and images, portrait assets and interaction logic, GitHub services/serverless functions, Lanyard/Discord/Spotify services and privacy controls, contact email and Vercel configuration. Redrum was not accessed or modified. Earlier preview artifacts are preserved.
-
-## Previews and limitations
-
-[Preview index](previews/reactive-dot-grid/README.md) links desktop light/dark interaction, resting/active/faded states, Selected Work, Contact and mobile static views. The new screenshots show local real rendering with external presence/GitHub requests stubbed as unavailable, rather than claiming current live activity.
-
-The effect is verified through pixel/interaction assertions, not screenshots alone. Canvas frame measurements and automated tests use Chromium only. Safari, Firefox, physical hybrid input, physical multi-monitor density changes, real mobile battery behavior and a deployed Vercel preview were not tested. Visibility testing dispatches a synthetic visibility change. The tablet fine-pointer test simulates device capability. No production deployment is included.
+Master gain was raised from 0.12 to 0.20 at the user’s request. The shared production setting, waveform test expectation and rendered audio preview were updated together. No synthesis or filter parameters changed. Lint, all 38 unit tests and the production build passed after the increase. The WAV was read back and its level increase was checked without clipping.

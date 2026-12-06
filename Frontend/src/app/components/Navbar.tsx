@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
+import SoundToggle from "./audio/SoundToggle";
 import ThemeToggle from "./ThemeToggle";
 import { navigation } from "./data/navigation";
 export default function Navbar() {
@@ -46,6 +47,7 @@ export default function Navbar() {
         </nav>
         <div className="nav-actions">
           <ThemeToggle />
+          <SoundToggle />
           <Link className="nav-contact" to="#contact" onClick={close}>
             Let’s talk <span aria-hidden="true">↗</span>
           </Link>

@@ -1609,3 +1609,19 @@ p {
 .animate-float-slow-4 {
   animation: floatUnpredictable4 10s ease-in-out infinite;
 }
+
+.sound-control {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sound-control:hover, .sound-control[aria-pressed="true"] { color: var(--foreground); }
+.sound-control:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 480px) { .nav-actions { gap: 6px; } }

@@ -1,3 +1,4 @@
+import SoundProvider from "./context/SoundProvider";
 import ThemeProvider from "./context/ThemeProvider";
 import { RouterProvider } from "react-router";
 import { router } from "./Route";
@@ -11,7 +12,9 @@ function App() {
   return (
     <>
       <ThemeProvider>
-        <RouterProvider router={router} />
+        <SoundProvider>
+          <RouterProvider router={router} />
+        </SoundProvider>
       </ThemeProvider>
       {telemetryEnabled && <Analytics />}
       {telemetryEnabled && <SpeedInsights />}
