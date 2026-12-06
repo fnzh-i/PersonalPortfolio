@@ -69,4 +69,4 @@ Inactive marks are 14×2px; active marks are 3px thick. The rail stays below the
 
 `tests/section-navigation.test.ts` covers selection mathematics and boundary behavior. `tests/browser/scroll-navigation.spec.ts` covers registration, native scrolling, every marker, hover/focus/Escape, direct anchors, history, route cleanup, asynchronous content, responsive gutters, themes, reduced motion, touch panning and targets, Strict Mode, and smooth-scroll interruption. Previews use explicitly labeled synthetic presence data confined to tests.
 
-See the [implementation report](../../report.md) for actual command results and [preview index](../../previews/README.md) for images. Chromium automation does not replace physical-device, screen-reader, Safari, Firefox, or Edge review. No deployment or production browser validation is included.
+Chromium automation does not replace physical-device, screen-reader, Safari, Firefox, or Edge review. No deployment or production browser validation is included.
