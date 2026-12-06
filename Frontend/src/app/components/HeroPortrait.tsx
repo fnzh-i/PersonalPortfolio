@@ -152,7 +152,7 @@ export default function HeroPortrait() {
       </div>
       <figcaption>
         <span>EVERT MATTHEW MATIAS</span>
-        <span className="accent">MANILA, PH ↗</span>
+        <span className="accent">MAKATI, PH ↗</span>
       </figcaption>
     </figure>
   );

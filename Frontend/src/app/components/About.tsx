@@ -19,7 +19,7 @@ export default function About() {
             height="460"
           />
           <figcaption className="eyebrow">
-            EVERT MATTHEW MATIAS / MANILA, PH
+            EVERT MATTHEW MATIAS / MAKATI, PH
           </figcaption>
         </figure>
         <div className="profile-copy">

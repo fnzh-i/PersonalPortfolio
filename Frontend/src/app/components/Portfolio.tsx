@@ -16,7 +16,7 @@ export default function Portfolio() {
       >
         <div className="hero-topline eyebrow">
           <span>00 / INTRODUCTION — INDEPENDENT THINKING. CONNECTED SYSTEMS.</span>
-          <span>MANILA, PH / 14.60° N, 120.98° E</span>
+          <span>MAKATI, PH / 14.56° N, 121.02° E</span>
         </div>
         <div className="hero-grid">
           <div className="hero-copy">

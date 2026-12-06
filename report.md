@@ -1,94 +1,101 @@
-# Refine viewport layouts, live presence, scroll navigation and contact details
+# Add a compact reactive edge dot grid and update the personal location to Makati
 
-The homepage now presents Introduction and Live Presence as one registered section, fits the complete desktop introduction and Editorial Project Deck into suitable viewports, adds measured quarter-progress navigation, and uses fanshi.dev@gmail.com for contact actions and generated personal metadata.
+The portfolio now has a shared Reactive Dot Grid Background: 1px square dots at 18px intervals, with restrained accent illumination near the pointer. The texture moves naturally with page scrolling and fades to a completely clear center, following the final requested refinements. Personal location labels now read Makati and display its city coordinates.
 
-Work branch: `feat/viewport-layout-refinement`, created from freshly fetched `origin/development` at `039ed5a`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed.
+Branch: `feat/reactive-dot-grid-background`, based on freshly fetched `origin/development` at `688cd9e`. The initial working tree was clean. No commit, push, pull request, merge or deployment was performed. The earlier report is preserved in [report-viewport-layout-refinement.md](report-viewport-layout-refinement.md).
 
-## Before and after
+## Rendering architecture and integration
 
-Before: Introduction contained the presence component visually, but presence was independently registered as a major section. At 1280 × 720, Introduction measured 1,012px and Selected Work measured 1,378px. The rail exposed eight major markers.
+`ReactiveDotGrid.tsx` mounts once inside the shared `Root`, outside the route outlet. One fixed Canvas 2D element covers only the viewport, without adding document dimensions. A small cached tile produces the resting grid; a detached canvas caches the viewport bitmap. Pointer animation restores only the old and current affected patches and redraws nearby squares. No additional dependencies, DOM particles, React animation state, blur, shadows or autonomous motion were introduced.
 
-After: Introduction, including portrait, actions and presence → Selected Work → Capabilities → GitHub activity → Experience & education → About me → Contact. Seven major markers correspond to these real sections. Existing `#live-presence` and `#presence` links both reach the embedded strip. Existing project order and the default Notako selection are unchanged.
+The pattern's vertical offset follows `scrollY % spacing`, keeping dots anchored to the document while pointer coordinates remain relative to the viewport. Passive scroll events schedule at most one update per animation frame. During scrolling, one tiled fill refreshes the cached resting bitmap; this avoids looping through every resting dot. This document anchoring supersedes the original viewport-anchoring requirement at the user's request.
 
-## Introduction and live presence
+A CSS horizontal mask keeps the outside edges fully visible, tapers through 70% opacity at 8%/92% of the viewport, and becomes transparent at 30%/70%. The center 40% stays clear. The same mask affects resting and illuminated dots.
 
-The editorial two-column introduction has a compact three-panel presence strip below it. Desktop spacing uses viewport height as a budget, with `min-height: calc(100svh - 81px)` accounting once for the existing 80px sticky navigation and its border. All content remains in normal flow and can increase the section height. Tablet and mobile retain natural scrolling; mobile stacks the portrait, actions and presence panels.
+The top-level isolated stacking context uses a nonnegative background layer at z-index 0 and content at 1. Header, skip link and scroll rail retain their established layers. Existing section backgrounds were already transparent. Presence, GitHub activity, portrait media and buttons have explicit opaque surfaces; project covers/screenshots and other existing solid surfaces retain their backgrounds. No section dimensions, layout breakpoints, routes or scroll-navigation logic changed.
 
-The name uses `clamp(48px, min(6.6vw, 9.2svh), 120px)` from 768px upward, with .94 line-height and -.055em tracking. At 1280 × 720 this yields approximately 66px; at 1440 × 900, 83px. Mobile uses `clamp(38px, 12vw, 72px)` and the existing three-line identity.
+## Cursor tracking and interpolation
 
-The original square portrait and all directional/hover poses remain intact. Its tablet/desktop width is `min(100%, max(240px, calc(100svh - 420px)), 440px)`; square aspect ratio and `object-fit: contain` preserve the subject. Mobile caps the portrait at 360px.
+Native window-level `pointermove` events store `clientX/clientY` in mutable closure values. Touch input does not create a cursor. `(any-hover: hover) and (any-pointer: fine)` supports a connected fine pointer on hybrid devices. Pointer events remain disabled on the decorative canvas itself.
 
-Discord status, avatar, devices, custom status, application artwork/details, timers, Spotify artwork/progress/timestamps/links, connection labels and provider attribution remain available. Compact artwork reserves 36 × 36px. Desktop live-data regions reserve space; long public details remain readable in keyboard-focusable scroll regions instead of expanding the entire hero. Tests exercise long names, details, custom status, songs, offline transitions, reconnect/fallback states, missing configuration and artwork failure. Existing public-data normalization and privacy limits are unchanged. No fixture data enters production code.
+A bounded set of rows/columns intersects the 180px interaction radius; dots outside the circle are skipped. Proximity is `p = clamp(1 - distance / radius, 0, 1)`, then smoothstep `p*p*(3-2*p)`. Size, RGB channels and alpha interpolate using the same intensity. Each square expands around its original center; dots never move. Resting squares are replaced before active squares are drawn to avoid duplicate brightness.
 
-## Selected Work
+Position and entry intensity use frame-rate-independent interpolation. Once the cursor and intensity settle, no further frames are scheduled. Pointer exit, cancellation or window blur fades the interaction over 280ms using smoothstep. The document visibility listener cancels pending work and clears interaction on hiding; returning preserves the static texture until pointer input resumes.
 
-Desktop covers retain the fan/carousel, with artwork and copy arranged in two columns inside each card. This reduces card height while preserving every existing title, summary, tagline, technology, status, project/source/site action and the stationary App Store badge. The archive and case-study content are unchanged.
+## Final configuration
 
-The foreground card is at most 68% of the content width, capped at 940px. Artwork uses `clamp(260px, 34svh, 420px)` as a minimum height and grows with text. Background cards use six-degree rotations, 23% horizontal offsets and eight-pixel vertical offsets. Stage padding explicitly reserves 32px above and 40px below the transformed cards. Browser assertions verify all three transformed bounds remain inside the stage. No page-level clipping, forced snapping, scroll hijacking or whole-deck responsive scaling was added.
+| Parameter | Value |
+|---|---|
+| Enabled | true |
+| Spacing | 18 CSS px |
+| Base square size | 1 CSS px |
+| Maximum scale / square size | 1.65× / 1.65 CSS px |
+| Interaction radius | 180 CSS px |
+| Base / maximum opacity before edge mask | 0.18 / 0.85 |
+| Neutral / accent color | Existing `--foreground` / `--accent` tokens |
+| Position / intensity smoothing at 60Hz | 0.16 / 0.12 |
+| Fade-out duration | 280ms |
+| Maximum device pixel ratio | 2 |
+| Touch-only fallback | Resting grid, no pointer animation |
+| Reduced motion | Resting grid, no pointer animation |
 
-Tablet/mobile retain the existing vertical covers, swipe behavior and natural section height. Arrow navigation, both exposed background covers, numbered indicators, circular selection, keyboard focus handoff, touch panning, reduced motion and archive links are covered by regression tests.
+Configuration lives in `Frontend/src/app/config/backgroundEffects.ts`; the edge mask is in `Frontend/src/styles/reactive-dot-grid.css`. Existing light background/accent are #f2f1eb/#2345e8; existing dark background/accent are #101010/#91a6ff. The theme provider, system selection and persistence remain unchanged. A theme observer refreshes color pixels without replacing the visible canvas. Resize and density listeners reset transforms and refresh cached pixels, with density changes re-arming their media query. All listeners, observers and pending frames are cleaned up, including under React Strict Mode.
 
-## Quarter-progress navigation
+## Makati location check
 
-The existing observer architecture still discovers `[data-scroll-label][id]` sections. It caches document positions and header height, and now derives 25%, 50% and 75% targets between measured section starts. Targets are clamped to the document's scrollable bounds. Sections with less than 160px of reachable range omit intermediate markers. The final section gets only reachable positions.
+Changed the personal location in the homepage topline, hero portrait caption, About portrait caption and footer from Manila to Makati. The homepage now displays `MAKATI, PH / 14.56° N, 121.02° E`.
 
-Major markers are 18px, quarter markers 6px, and half markers 10px; cobalt active markers expand to 28–32px. The major section remains highlighted while the current quarter is indicated separately. Minor tooltips show section and percentage. Major links retain hashes/history; minor buttons scroll natively to measured positions without adding history entries.
+The coordinates round the city's published latitude 14.556586 and longitude 121.023415. Source: [City of Makati, Enhanced Local Climate Change Action Plan 2024–2054, geographical location](https://www.makati.gov.ph/assets/uploads/downloads/2/841/842/pdf/Makati%20eLCCAP%202024-2054.pdf#page=33). These represent the city, not a precise personal address.
 
-Tab visits real section links only. Up/Down and Home/End explore all markers; Enter activates them. Accessible instructions explain these keys. Minor buttons use `tabindex=-1`, avoiding dozens of additional tab stops. Desktop rows are compact; coarse-pointer major targets retain 44px height and intermediate targets use 24px. The rail is withheld when measured target rows cannot fit, and remains hidden on narrow screens and during modal/mobile-menu interactions.
-
-Scroll updates use a passive listener and requestAnimationFrame, with ResizeObserver, IntersectionObserver, mutation and font notifications invalidating cached geometry. React state changes on section/quarter transitions or measured layout changes. Observers/listeners are cleaned up. Reduced motion disables smooth scrolling and marker transitions.
-
-## Contact references
-
-- `Frontend/src/app/config/site.ts`: centralized `CONTACT_EMAIL`.
-- `Frontend/src/app/components/Editorial.tsx`: large contact action, visible email and email link share the new value.
-- `Frontend/index.html`: no-JavaScript contact text and Person structured-data email.
-- Existing metadata generation copies the updated HTML into all nine route documents. Tests check the generated About page as well as the source template.
-
-Search readback found no old address in active source, HTML templates, scripts or generated pages. No résumé asset was edited. There is no separate contact email in the current footer, navbar, About component or command palette.
-
-## Responsive measurements
-
-Chromium browser measurements with deterministic synthetic presence, in both light and dark modes. Heights are CSS pixels, rounded to the nearest pixel. Mobile and tablet deliberately grow naturally. Header and anchor offsets are included in the browser fit assertions.
-
-| Viewport | Introduction height | Selected Work height | Result |
-|---|---:|---:|---|
-| 320 × 568 | 1539 | 1102 | Natural scroll; no horizontal overflow |
-| 375 × 812 | 1540 | 1098 | Natural scroll; no horizontal overflow |
-| 390 × 844 | 1560 | 1101 | Natural scroll; no horizontal overflow |
-| 768 × 1024 | 879 | 1175 | Natural tablet layout |
-| 1024 × 768 | 687 | 611 | Both complete compositions fit |
-| 1280 × 720 | 639 | 606 | Both complete compositions fit |
-| 1280 × 800 | 719 | 625 | Both complete compositions fit |
-| 1366 × 768 | 687 | 611 | Both complete compositions fit |
-| 1440 × 900 | 819 | 668 | Both complete compositions fit |
-| 1920 × 1080 | 999 | 745 | Both complete compositions fit |
-| 2560 × 1440 | 1359 | 820 | Both complete compositions fit |
-
-Additional coverage checks a 1280 × 480 short window, enlarged text, and a 640 × 360 layout viewport equivalent to 200% zoom on a 1280 × 720 display. Actions remain reachable with natural scrolling. This is automated zoom-layout simulation; browser toolbar zoom was not manually tested.
+Readback finds only the legitimate `Philippine Christian University–Manila` campus name in active app source. That institution name was preserved. No browser geolocation permission or device-location tracking was added.
 
 ## Validation
 
 - `npm run typecheck`: passed.
 - `npm run lint`: passed.
-- `npm run test`: 34 passed.
-- `npm run build`: passed; generated metadata for nine routes.
-- `npm run test:e2e`: 46 passed in 4.0 minutes, including the final viewport matrix, long-data stability, touch targets and zoom-layout simulation.
-- Final screenshot and explicit zoom-layout rerun: all five viewport tests passed.
+- `npm run test`: 36 passed, including two new mathematical behavior tests.
+- `npm run build`: passed; metadata generated for nine routes.
+- `npm run test:e2e`: 52 passed in 3.7 minutes, including all six new grid browser tests, the full route/theme matrix, automated WCAG A/AA scans, existing interaction regressions and layout-shift checks.
 - `git diff --check`: passed.
 
-The browser suite covers the full route/theme matrix, portrait interactions, carousel touch/keyboard behavior, presence states and privacy controls, contribution calendar fallbacks, navigation history/cleanup, accessibility scans and first-render layout shift. Early regression runs identified a nested scroll-region focus issue and touch-marker target sizing; those were corrected before final validation.
+The new browser coverage checks actual canvas pixels for radial color/opacity falloff, local illumination, restoration after moving, timed exit fade, initial idle, stationary active idle, faded idle, scroll alignment, resizing, persistent route canvas identity, system/manual theme changes, reduced motion, visibility suspension/recovery, DPR capping and static touch behavior. A simulated fine-pointer capability plus native pointer events verifies a touch-capable tablet can activate the effect. An isolated Strict Mode mount/unmount verifies no detached canvas paints after unmount, resize, theme change and further pointer input.
+
+The responsive matrix checks 320×568, 390×844, 768×1024, 1280×720, 1366×768, 1440×900, 1920×1080 and 2560×1440 in light and dark modes, including overflow and existing desktop introduction fit. Mobile touch checks run with physical DPR3, confirming the canvas buffer is capped at DPR2. Existing browser suites additionally exercise the website's portrait, project deck, presence, theme, route, scroll navigation and accessibility behavior.
+
+## Performance assessment
+
+Measured on this machine using installed headless Chromium 1248 through Playwright, against the local Vite development server. At 2560×1440 and DPR1, 136 grid animation callbacks during entry and repeated rapid pointer moves measured approximately 0.3ms median, 0.6ms p95 and 0.9ms maximum synchronous JavaScript duration. Test instrumentation wraps only the grid's animation callback; these measurements include grid calculations and canvas command submission, not asynchronous rasterization/compositing or total page-frame cost. They are not a production benchmark or a claim of improved site performance.
+
+Browser instrumentation found zero new canvas draws during separate 250–300ms initial-idle, stationary-active and faded-idle observation windows. Pointer movement is stored outside React state. Per-frame nearby-dot work is bounded by radius and spacing rather than viewport area. The renderer retains only the visible buffer, one resting bitmap and a small tile; no per-frame collections of particles are accumulated. Long-session heap growth, battery consumption, GPU utilization and a physical high-refresh display were not profiled.
+
+## Accessibility assessment
+
+The background has `aria-hidden`, no tab stop and `pointer-events: none`; all information and actions remain independent of pointer movement. Native cursors and focus behavior are unchanged. Reduced motion disables pointer animation immediately, retaining only the scrolling page texture. The center fade keeps text-heavy central areas clear and solid panels protect their contents. Existing accessibility scans are included in the full browser regression suite.
 
 ## Files
 
-Modified: `Frontend/index.html`, `Frontend/src/main.tsx`, `Frontend/src/app/components/Editorial.tsx`, `Portfolio.tsx`, `navigation/ScrollNavigationRail.tsx`, `presence/LivePresence.tsx`, `Frontend/src/app/hooks/useActiveSection.ts`, `Frontend/src/styles/scroll-navigation.css`, `Frontend/tests/metadata.test.ts`, `Frontend/tests/section-navigation.test.ts`, `Frontend/tests/browser/scroll-navigation.spec.ts`, and `report.md`.
+Created:
 
-Created: `Frontend/src/app/config/site.ts`, `Frontend/src/styles/viewport-sections.css`, `Frontend/tests/browser/viewport-refinement.spec.ts`, `report-github-public-calendar-source.md`, `previews/viewport-before.png`, and the screenshot/index files under `previews/viewport-refinement/`.
+- `Frontend/src/app/components/effects/ReactiveDotGrid.tsx`
+- `Frontend/src/app/config/backgroundEffects.ts`
+- `Frontend/src/styles/reactive-dot-grid.css`
+- `Frontend/tests/dot-grid.test.ts`
+- `Frontend/tests/browser/dot-grid.spec.ts`
+- `previews/reactive-dot-grid/` screenshots and index
+- `report-viewport-layout-refinement.md` (preserved previous report)
 
-Unchanged: GitHub services/API/caching/privacy/runtime packaging, Lanyard hooks/client/data services/privacy configuration, project data/assets/archive/details, portrait assets and interaction logic, theme detection/storage, routes, professional experience, dependencies and Vercel configuration. The separate Redrum repository was not accessed or modified. Previous feature reports and screenshots are preserved.
+Modified:
 
-## Visual evidence and limits
+- `Frontend/src/app/components/Root.tsx`: shared background mount.
+- `Frontend/src/styles/index.css`: background stylesheet import.
+- `Frontend/src/app/components/Portfolio.tsx`: Makati label and coordinates.
+- `Frontend/src/app/components/HeroPortrait.tsx`, `About.tsx`, `Footer.tsx`: personal location labels.
+- `report.md`: current feature report.
 
-See [screenshot index](previews/viewport-refinement/README.md) for desktop, laptop and mobile light/dark images. Captures use clearly named synthetic presence fixtures to reproduce dynamic states; project imagery and portraits are the actual site assets. These images demonstrate local rendered layout, not production deployment or the owner's current live activity.
+Unchanged: dependencies, theme provider/storage, router/SEO templates, responsive section layouts, scroll-navigation implementation, project data and images, portrait assets and interaction logic, GitHub services/serverless functions, Lanyard/Discord/Spotify services and privacy controls, contact email and Vercel configuration. Redrum was not accessed or modified. Earlier preview artifacts are preserved.
 
-Validation uses the installed Chromium headless browser. Safari, Firefox, actual mail-client launch, external project-service availability, and a deployed Vercel preview were not tested. Mailto destinations and project URLs were checked as rendered links. No résumé PDF was changed. Long live details use local scroll regions; unusually short windows or enlarged content may exceed one viewport by design.
+## Previews and limitations
+
+[Preview index](previews/reactive-dot-grid/README.md) links desktop light/dark interaction, resting/active/faded states, Selected Work, Contact and mobile static views. The new screenshots show local real rendering with external presence/GitHub requests stubbed as unavailable, rather than claiming current live activity.
+
+The effect is verified through pixel/interaction assertions, not screenshots alone. Canvas frame measurements and automated tests use Chromium only. Safari, Firefox, physical hybrid input, physical multi-monitor density changes, real mobile battery behavior and a deployed Vercel preview were not tested. Visibility testing dispatches a synthetic visibility change. The tablet fine-pointer test simulates device capability. No production deployment is included.
