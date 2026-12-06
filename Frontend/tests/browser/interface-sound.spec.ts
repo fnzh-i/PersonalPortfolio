@@ -1,0 +1,159 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/github', route => route.fulfill({ status: 503, json: {} }));
+  await page.route('https://api.lanyard.rest/**', route => route.fulfill({ status: 503, json: {} }));
+  await page.routeWebSocket('wss://api.lanyard.rest/socket', socket => { void socket.close(); });
+  await page.addInitScript(() => {
+    const state = window as typeof window & { ticks: number; contexts: number };
+    state.ticks = 0; state.contexts = 0;
+    const Native = window.AudioContext;
+    window.AudioContext = class extends Native {
+      constructor(...args: ConstructorParameters<typeof AudioContext>) { super(...args); state.contexts++; }
+      createBufferSource() {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (...args: Parameters<typeof source.start>) => { state.ticks++; start(...args); };
+        return source;
+      }
+    };
+  });
+});
+
+async function ticks(page: import('@playwright/test').Page) {
+  return page.evaluate(() => (window as typeof window & { ticks: number }).ticks);
+}
+
+test('real audio, dynamic delegation, nested children, exclusions, cooldown and mute', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.getByRole('button', { name: 'Enable interface sounds' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('link', { name: 'FN.SH home', exact: true }).hover();
+  expect(await ticks(page)).toBe(0);
+  await toggle.click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  await page.evaluate(() => {
+    const root = document.createElement('div');
+    root.id = 'sound-fixture';
+    root.style.cssText = 'position:fixed;top:140px;left:20px;z-index:99999;background:white;display:flex;gap:10px';
+    root.innerHTML = `<button id="one"><span aria-hidden="true">First</span><b>Child</b></button><button id="two">Second</button><button disabled>Disabled</button><div data-sound="off"><button>Excluded</button></div><div data-interactive tabindex="0" role="button">Custom</div><span>Decorative</span>`;
+    document.body.append(root);
+  });
+  await page.waitForTimeout(70);
+  await page.locator('#one span').hover();
+  expect(await ticks(page)).toBe(2);
+  await page.locator('#one b').hover();
+  expect(await ticks(page)).toBe(2);
+  await page.waitForTimeout(70);
+  await page.locator('#two').hover();
+  expect(await ticks(page)).toBe(3);
+  await page.locator('#sound-fixture button:disabled').hover();
+  await page.locator('#sound-fixture [data-sound="off"] button').hover();
+  await page.locator('#sound-fixture > span').hover();
+  expect(await ticks(page)).toBe(3);
+  await page.waitForTimeout(70);
+  await page.locator('#sound-fixture [data-interactive]').hover();
+  await expect.poll(() => ticks(page)).toBe(4);
+  await page.evaluate(() => document.querySelector<HTMLButtonElement>('#one')!.focus());
+  expect(await ticks(page)).toBe(4);
+  await page.waitForTimeout(70);
+  await page.keyboard.press('Tab');
+  expect(await ticks(page)).toBe(5);
+  await page.getByRole('button', { name: 'Mute interface sounds' }).click();
+  const mutedCount = await ticks(page);
+  await page.locator('#one').hover();
+  expect(await ticks(page)).toBe(mutedCount);
+  expect(await page.evaluate(() => (window as typeof window & {contexts: number}).contexts)).toBe(1);
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('restored preference waits for activation; storage failure remains usable', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Mute interface sounds' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'FN.SH home', exact: true }).hover();
+  expect(await ticks(page)).toBe(0);
+  expect(await page.evaluate(() => (window as typeof window & {contexts: number}).contexts)).toBe(0);
+  await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw Error('Unavailable'); } }); });
+  await page.reload();
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+});
+
+test('touch interaction stays silent after the explicit enable confirmation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  const home = await page.getByRole('link', { name: 'FN.SH home', exact: true }).boundingBox();
+  await page.waitForTimeout(70);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: home!.x + 5, y: home!.y + 5 }] });
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(100);
+  expect(await ticks(page)).toBe(1);
+  await session.detach();
+});
+
+test('semantic heatmap and scroll rail targets play; state updates and decorations stay silent', async ({ page }) => {
+  await page.unroute('**/api/github');
+  await page.route('**/api/github', route => route.fulfill({ json: {
+    username: 'fnzh-i', fetchedAt: new Date().toISOString(), from: '2026-01-01', to: '2026-12-06', stale: false,
+    publicRepositories: 0, repositoriesAnalyzed: 0, languages: [], recentRepositories: [],
+    calendar: { totalContributions: 2, weeks: [{ contributionDays: [
+      { date: '2026-12-06', weekday: 0, contributionCount: 2, contributionLevel: 'FIRST_QUARTILE' },
+    ] }] },
+  } }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  const tile = page.locator('.contribution-cell');
+  await tile.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
+  const before = await ticks(page);
+  await tile.hover();
+  expect(await ticks(page)).toBe(before + 1);
+  await page.mouse.move(600, 200);
+  await page.waitForTimeout(80);
+  const rail = page.locator('.scroll-rail a, .scroll-rail button').first();
+  // The rail uses semantic controls, without component-specific sound handlers.
+  await expect(rail).toBeVisible();
+  const railCount = await ticks(page);
+  await rail.hover();
+  expect(await ticks(page)).toBe(railCount + 1);
+  await page.mouse.move(600, 200);
+  const count = await ticks(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  expect(await ticks(page)).toBe(count);
+});
+
+test('content arriving under a stationary pointer is silent; routes and tabs share the preference', async ({ page, context }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  await page.mouse.move(500, 300);
+  await page.waitForTimeout(80);
+  const count = await ticks(page);
+  await page.evaluate(() => {
+    const button = document.createElement('button');
+    button.textContent = 'Arriving content';
+    button.style.cssText = 'position:fixed;left:480px;top:280px;width:100px;height:70px;z-index:999999';
+    document.body.append(button);
+  });
+  await page.waitForTimeout(150);
+  expect(await ticks(page)).toBe(count);
+  await page.mouse.move(700, 300);
+  await page.mouse.move(500, 300);
+  expect(await ticks(page)).toBe(count + 1);
+  const other = await context.newPage();
+  await other.route('**/api/github', route => route.fulfill({ status: 503, json: {} }));
+  await other.goto('/about');
+  await expect(other.getByRole('button', { name: 'Mute interface sounds' })).toHaveAttribute('aria-pressed', 'true');
+  await other.getByRole('button', { name: 'Mute interface sounds' }).click();
+  await expect(page.getByRole('button', { name: 'Enable interface sounds' })).toHaveAttribute('aria-pressed', 'false');
+  await other.close();
+});
