@@ -1,64 +1,110 @@
 export type Project = {
   id: string;
   title: string;
+  coverTitle: string;
+  subtitle: string;
+  category: string;
+  status: string;
+  technologies: string[];
   summary: string;
   fullSummary: string;
   highlights: string[];
-  repoUrl: string;
+  repoUrl?: string;
   liveUrl?: string;
-  imageUrl?: string;
+  appStoreUrl?: string;
+  imageUrl: string;
+  imageAlt: string;
+  tagline?: string;
+  iconUrl?: string;
+  backgroundUrl?: string;
   featured: boolean;
 };
 
+// Order also defines the featured deck. Homepage, archive, detail pages, and
+// generated metadata share this source; only verified public actions are listed.
 export const PROJECTS_DATA: Project[] = [
   {
-    id: 'redrum',
-    title: 'Redrum',
-    summary: 'Redrum is a publicly hosted personal website that serves as a dynamic digital identity.',
-    fullSummary: 'By integrating the Lanyard REST API, It showcases real-time Discord presence data, providing visitors with an interactive and engaging experience.',
-    highlights: ['Vanilla JS DOM Manipulation', 'Lanyard REST API', 'No-Backend Architecture'],
-    repoUrl: 'https://github.com/fnzh-i',
-    liveUrl: 'https://www.redrum.top',
-    imageUrl: '/projects/redrum.png', 
+    id: "notako",
+    title: "Notako",
+    coverTitle: "Notako",
+    subtitle: "Smart Action Tracker",
+    category: "Independent iOS app",
+    status: "Available on the App Store",
+    technologies: ["Swift", "SwiftUI", "SwiftData"],
+    summary: "An independently developed iOS productivity app. Turn tasks, notes, and focus into small, rewarding wins.",
+    fullSummary: "Notako brings tasks, notes, calendar, reminders, and voice memos together on your iPhone. Streaks, XP, and daily rewards make consistency feel rewarding, while on-device storage keeps personal work private. Independently designed and developed by Evert Matthew Matias; available on the App Store for iPhone and iPad.",
+    highlights: ["Native SwiftUI interface and SwiftData models", "Tasks, notes, calendar, reminders, and voice memos", "On-device transcription and Home Screen widgets", "Streaks, XP, and daily rewards"],
+    liveUrl: "https://notako-web.vercel.app",
+    appStoreUrl: "https://apps.apple.com/ph/app/notako/id6806778468",
+    imageUrl: "/projects/notako.png",
+    imageAlt: "Notako’s iOS Tasks screen with daily progress and grouped tasks",
+    tagline: "Make the grind feel like a game.",
+    iconUrl: "/projects/notako/icon.webp",
+    backgroundUrl: "/projects/notako/background.webp",
     featured: true,
   },
   {
     id: "mdt_mobile_integration",
     title: "MDT Mobile Integration",
-    summary: "This platform optimizes civilian data management by bridging a powerful Laravel API with a flexible mobile framework.",
-    fullSummary: "The result is a high-speed interface that empowers field officers to access vital information instantly, ensuring efficient performance of their duties.",
-    highlights: [
-      "Laravel 11 (PHP 8.2+)",
-      " Docker & Docker Compose (MariaDB, PHP-FPM, Vite)",
-      "RESTful API with Laravel Sanctum Authentication",
-      "Retrofit (Android/Kotlin)",
-    ],
+    coverTitle: "MDT",
+    subtitle: "Mobile Integration",
+    category: "Mobile / Backend systems",
+    status: "In development",
+    technologies: ["Kotlin", "Laravel 11", "REST APIs", "Retrofit"],
+    summary: "Connecting field officers to civilian records through an Android client and an authenticated Laravel API.",
+    fullSummary: "This platform optimizes civilian data management by bridging a Laravel API with an Android mobile client. The interface helps field officers access civilian, vehicle, and incident information. API integration and the mobile interface remain in development.",
+    highlights: ["Laravel 11 (PHP 8.2+)", "Docker & Docker Compose (MariaDB, PHP-FPM, Vite)", "RESTful API with Laravel Sanctum Authentication", "Retrofit (Android/Kotlin)"],
     repoUrl: "https://github.com/fnzh-i/MDT-Mobile-Integration",
     imageUrl: "/projects/mdt_mobile_integration.png",
+    imageAlt: "MDT’s Laravel administration dashboard with civilian and vehicle record tools",
     featured: true,
   },
   {
     id: "gltch",
-    title: "Gltch",
-    summary: "A dynamic, multi-step e-commerce and festival campaign platform.",
-    fullSummary: "It replaces traditional, cluttered festival layouts with an intuitive user experience featuring a track-filterable event schedule and a foolproof, 3-step checkout wizard designed to maximize conversions.",
-    highlights: [
-      "React / Next.js (App Router)",
-      "Framer Motion (CSS & Glitch effects)",
-      "Tailwind CSS (Brutalist Dark-Mode UI)",
-    ],
+    title: "GLTCH",
+    coverTitle: "GLTCH",
+    subtitle: "Festival meets interface",
+    category: "Interactive web / E-commerce",
+    status: "Frontend prototype",
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Motion"],
+    summary: "A festival campaign with a filterable event schedule, interactive motion, and a three-step ticket checkout.",
+    fullSummary: "A dynamic, multi-step e-commerce and festival campaign frontend. It replaces cluttered festival layouts with a track-filterable event schedule and a three-step checkout wizard. Built with React and Vite, Tailwind CSS, and Motion; the checkout is a frontend prototype.",
+    highlights: ["React + TypeScript / Vite", "Motion animations and CSS glitch effects", "Tailwind CSS / brutalist dark interface", "Track-filterable schedule and three-step ticket checkout"],
     repoUrl: "https://github.com/fnzh-i/GLTCH",
     imageUrl: "/projects/gltch.png",
+    imageAlt: "GLTCH’s dark festival website with venue details and a green ticket call to action",
     featured: true,
   },
   {
-    id: "website-scraper",
-    title: "Website Scraper",
-    summary: "A fast utility that extracts structured data from target websites with configurable selectors.",
-    fullSummary: "This project focuses on reliable data extraction from static pages. It supports configurable selectors, basic request throttling, and clean output formatting so results are easy to store or analyze. Built to be lightweight and practical for quick audits or small research tasks.",
-    highlights: ["Dynamic selector configuration", "Normalized output formatting", "Pure Python implementation"],
-    repoUrl: "https://github.com/fnzh-i/Website-Scraper",
-    imageUrl: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80",
+    id: "redrum",
+    title: "Redrum",
+    coverTitle: "Redrum",
+    subtitle: "A live digital identity",
+    category: "Personal web",
+    status: "Public website",
+    technologies: ["JavaScript", "Lanyard REST API"],
+    summary: "Redrum is a publicly hosted personal website that serves as a dynamic digital identity.",
+    fullSummary: "By integrating the Lanyard REST API, it showcases real-time Discord presence data, providing visitors with an interactive and engaging experience.",
+    highlights: ["Vanilla JS DOM Manipulation", "Lanyard REST API", "No-Backend Architecture"],
+    repoUrl: "https://github.com/fnzh-i",
+    liveUrl: "https://www.redrum.top",
+    imageUrl: "/projects/redrum.png",
+    imageAlt: "Redrum’s personal website and live Discord presence interface",
+    featured: false,
+  },
+  {
+    id: "huling-piraso",
+    title: "Huling Piraso",
+    coverTitle: "Huling Piraso",
+    subtitle: "Who gets the last piece?",
+    category: "Interactive web / Privacy",
+    status: "Educational prototype",
+    technologies: ["React", "TypeScript", "Web Crypto", "Node.js"],
+    summary: "A two-player game that compares hunger privately to decide who gets the last piece of food.",
+    fullSummary: "Players join a private room, compare verification codes, and lock in their hunger scores. A garbled comparison circuit and oblivious transfer reveal only the winner or a tie. This educational semi-honest prototype is not audited for malicious participants or high-stakes use. Its group-round experiment is in beta. The source repository is private; no public demo is currently linked.",
+    highlights: ["React + TypeScript interface with a Node.js relay", "Web Crypto / ECDH and AES-GCM", "Garbled comparison circuit and oblivious transfer", "Private rooms and a visible protocol computation trace"],
+    imageUrl: "/projects/huling-piraso.png",
+    imageAlt: "Huling Piraso’s game homepage and private hunger comparison options",
     featured: false,
   },
 ];

@@ -1,5 +1,5 @@
 import { PROJECTS_DATA, type Project } from "./data/projectsData";
-import { ProjectCard } from "./data/ProjectCard";
+import FeaturedProjectDeck from "./FeaturedProjectDeck";
 import { SectionHeading } from "./Editorial";
 export function FeaturedProjects({
   projects = PROJECTS_DATA,
@@ -22,18 +22,7 @@ export function FeaturedProjects({
         href={allWorkLink}
         link="All projects"
       />
-      <div className="project-grid featured-grid">
-        {projects
-          .filter((p) => p.featured)
-          .map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              index={index}
-              prominent={index === 0}
-            />
-          ))}
-      </div>
+      <FeaturedProjectDeck projects={projects.filter((project) => project.featured)} />
     </section>
   );
 }

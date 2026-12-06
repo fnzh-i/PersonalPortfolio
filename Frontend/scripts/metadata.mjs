@@ -20,7 +20,7 @@ const pages = [
   [
     "projects",
     "Projects",
-    "Explore Redrum, MDT Mobile Integration, GLTCH, and Website Scraper by Evert Matthew Matias.",
+    "Explore Notako, MDT Mobile Integration, GLTCH, Redrum, and Huling Piraso by Evert Matthew Matias.",
   ],
   ...PROJECTS_DATA.map((project) => [
     `projects/${project.id}`,
@@ -64,11 +64,12 @@ for (const [path, title, description] of pages) {
   if (project) {
     const structured = JSON.stringify({
       "@context": "https://schema.org",
-      "@type": "SoftwareSourceCode",
+      "@type": project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
       name: project.title,
       description: project.summary,
       url: `https://fnsh.dev/${path}`,
-      ...(project.id === "redrum" ? {} : { codeRepository: project.repoUrl }),
+      ...(project.repoUrl && project.id !== "redrum" ? { codeRepository: project.repoUrl } : {}),
+      ...(project.appStoreUrl ? { installUrl: project.appStoreUrl, operatingSystem: "iOS", applicationCategory: "ProductivityApplication" } : {}),
       ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
     }).replaceAll("<", "\\u003c");
     html = html.replace(
