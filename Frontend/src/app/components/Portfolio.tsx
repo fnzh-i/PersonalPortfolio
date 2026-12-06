@@ -33,8 +33,8 @@ export default function Portfolio() {
               <br className="mobile-break" /> SOFTWARE ENGINEER
             </p>
             <p className="hero-description">
-              Engineering reliable systems, scalable APIs, and thoughtful
-              digital experiences.
+              I build modern web applications, native iOS apps, and reliable
+              backend systems.
             </p>
             <div className="hero-actions">
               <Link className="button primary" to="#selected-work">
