@@ -46,9 +46,9 @@ export default function Navbar() {
         </nav>
         <div className="nav-actions">
           <ThemeToggle />
-          <a className="nav-contact" href="#contact" onClick={close}>
+          <Link className="nav-contact" to="#contact" onClick={close}>
             Let’s talk <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
           <button
             ref={toggle}
             className="menu-toggle"
@@ -76,9 +76,9 @@ export default function Navbar() {
         }}
       >
         {links}
-        <a href="#contact" onClick={close}>
+        <Link to="#contact" onClick={close}>
           Let’s talk ↗
-        </a>
+        </Link>
       </nav>
     </header>
   );
