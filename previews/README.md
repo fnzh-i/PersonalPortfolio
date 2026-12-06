@@ -1,6 +1,6 @@
 # FN.SH visual previews
 
-Actual Chromium screenshots from the local portfolio. The GitHub section shows the real unavailable state because live credentials were not configured. No synthetic contribution data appears in these previews.
+Actual Chromium screenshots from the local portfolio. The original portfolio previews show GitHub's unavailable state. Presence fixtures are identified separately below; synthetic data is confined to tests and is labeled in those screenshots.
 
 | Preview | File |
 | --- | --- |
@@ -44,3 +44,14 @@ The current homepage previews show the final finer-dot transparent cutouts.
 Genuine account data at capture time: [desktop light](presence-live-desktop-light.png), [desktop dark](presence-live-desktop-dark.png), [mobile light](presence-live-mobile-light.png), [mobile dark](presence-live-mobile-dark.png).
 
 Clearly synthetic fixture states: [development activity and Spotify](presence-fixture-desktop-light.png), [dark](presence-fixture-desktop-dark.png), [mobile light](presence-fixture-mobile-light.png), [mobile dark](presence-fixture-mobile-dark.png), [Discord offline](presence-fixture-offline.png). Fixture data is confined to tests and is labeled in the screenshots.
+
+## Section navigation rail
+
+These Chromium viewport captures show the new homepage rail and its hover label. Presence data in these captures is explicitly synthetic test data. Mobile captures show that the fixed rail is hidden and the existing page remains usable.
+
+| Mode | Desktop, 1440px | Mobile, 390px |
+| --- | --- | --- |
+| Light | [Preview](scroll-rail-desktop-light.png) | [Preview](scroll-rail-mobile-light.png) |
+| Dark | [Preview](scroll-rail-desktop-dark.png) | [Preview](scroll-rail-mobile-dark.png) |
+
+The Lighthouse numbers above predate this feature; no new Lighthouse score is claimed.

@@ -55,6 +55,7 @@ The Currently panel beneath FIG. 01 uses the owner's confirmed public account an
 
 ## Documentation
 
+- [Section navigation rail](docs/scroll-navigation.md)
 - [Design system](docs/design-system.md)
 - [Lanyard integration](docs/lanyard-presence.md)
 - [GitHub integration and Vercel setup](docs/github-integration.md)

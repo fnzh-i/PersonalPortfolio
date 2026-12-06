@@ -8,7 +8,12 @@ import GitHubActivity from "./github/GitHubActivity";
 export default function Portfolio() {
   return (
     <div className="container">
-      <section className="hero">
+      <section
+        className="hero"
+        id="introduction"
+        data-scroll-label="Introduction"
+        tabIndex={-1}
+      >
         <div className="hero-topline eyebrow">
           <span>INDEPENDENT THINKING. CONNECTED SYSTEMS.</span>
           <span>MANILA, PH / 14.60° N, 120.98° E</span>
@@ -32,9 +37,9 @@ export default function Portfolio() {
               digital experiences.
             </p>
             <div className="hero-actions">
-              <a className="button primary" href="#selected-work">
+              <Link className="button primary" to="#selected-work">
                 View my work <span aria-hidden="true">↘</span>
-              </a>
+              </Link>
               <Link className="button" to="/about">
                 The person behind it <span aria-hidden="true">↗</span>
               </Link>
@@ -51,7 +56,12 @@ export default function Portfolio() {
         </div>
       </section>
       <FeaturedProjects />
-      <section className="section">
+      <section
+        className="section"
+        id="capabilities"
+        data-scroll-label="Capabilities"
+        tabIndex={-1}
+      >
         <SectionHeading
           number="02"
           label="Technical capabilities"
@@ -63,7 +73,12 @@ export default function Portfolio() {
       </section>
       <GitHubActivity />
       <Experience />
-      <section className="about-preview section">
+      <section
+        className="about-preview section"
+        id="about-me"
+        data-scroll-label="About me"
+        tabIndex={-1}
+      >
         <p className="eyebrow">05 / Beyond the code</p>
         <div>
           <h2>

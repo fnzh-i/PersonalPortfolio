@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet, useLocation, useNavigationType } from "react-router";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import { Contact } from "./Editorial";
+import ScrollNavigationRail from "./navigation/ScrollNavigationRail";
 const descriptions: Record<string, string> = {
   "/": "Personal portfolio of Evert Matthew Matias, a Full Stack Software Engineer focused on web development, reliable backend systems, and API integration.",
   "/about":
@@ -15,8 +16,52 @@ const descriptions: Record<string, string> = {
     "Explore Redrum, MDT Mobile Integration, GLTCH, and Website Scraper by Evert Matthew Matias.",
 };
 export default function Root() {
-  const { pathname } = useLocation();
+  const { pathname, hash, key } = useLocation();
+  const navigationType = useNavigationType();
   const previous = useRef(pathname);
+  useEffect(() => {
+    if (!hash) {
+      if (navigationType === "POP" || previous.current !== pathname) return;
+      const frame = requestAnimationFrame(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
+      return () => cancelAnimationFrame(frame);
+    }
+    let id: string;
+    try {
+      id = decodeURIComponent(hash.slice(1));
+    } catch {
+      return;
+    }
+    let frame = 0;
+    const scroll = () => {
+      const target = document.getElementById(id);
+      if (!target) return false;
+      frame = requestAnimationFrame(() =>
+        target.scrollIntoView({
+          block: "start",
+          behavior:
+            navigationType === "POP" ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
+        }),
+      );
+      return true;
+    };
+    const observer = new MutationObserver(() => {
+      if (scroll()) observer.disconnect();
+    });
+    if (!scroll())
+      observer.observe(document.getElementById("main-content")!, {
+        childList: true,
+        subtree: true,
+      });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname, hash, key, navigationType]);
   useEffect(() => {
     const name = pathname.split("/").filter(Boolean).at(-1);
     const prefix = name
@@ -64,6 +109,7 @@ export default function Root() {
       </main>
       <Contact />
       <Footer />
+      <ScrollNavigationRail key={pathname} enabled={pathname === "/"} />
     </div>
   );
 }

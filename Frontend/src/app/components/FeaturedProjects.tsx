@@ -9,7 +9,12 @@ export function FeaturedProjects({
   allWorkLink?: string;
 }) {
   return (
-    <section className="section" id="selected-work">
+    <section
+      className="section"
+      id="selected-work"
+      data-scroll-label="Selected work"
+      tabIndex={-1}
+    >
       <SectionHeading
         number="01"
         label="Selected work"
