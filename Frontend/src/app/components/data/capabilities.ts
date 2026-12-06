@@ -1,3 +1,7 @@
+import { PROJECTS_DATA } from "./projectsData.ts";
+
+const notako = PROJECTS_DATA.find((project) => project.id === "notako")!;
+
 export const capabilities = [
   {
     title: "Frontend engineering",
@@ -18,10 +22,10 @@ export const capabilities = [
   {
     title: "Mobile development",
     description:
-      "Connecting the field to the system. Native Android clients and practical API integration.",
-    tools: ["Kotlin", "Java", "Android", "Retrofit"],
-    reference: "MDT Mobile Integration",
-    href: "/projects/mdt_mobile_integration",
+      "Building native, privacy-focused iOS applications. From thoughtful user experiences to on-device data management and App Store distribution.",
+    tools: [...notako.technologies, "iOS"],
+    reference: notako.title,
+    href: `/projects/${notako.id}`,
   },
   {
     title: "Data & infrastructure",

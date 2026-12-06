@@ -59,9 +59,6 @@ The Currently panel beneath FIG. 01 uses the owner's confirmed public account an
 - [Design system](docs/design-system.md)
 - [Lanyard integration](docs/lanyard-presence.md)
 - [GitHub integration and Vercel setup](docs/github-integration.md)
-- [Current implementation and validation report](../report.md)
-- [Prior editorial redesign report](../report-editorial-portfolio-v2.md)
-- [Visual previews](../previews/README.md)
 
 No production deployment, push, or pull request is part of this local redesign.
 
