@@ -2,6 +2,7 @@
 @import "./themes.css";
 @import "./fonts.css";
 @import "./scroll-navigation.css";
+@import "./project-deck.css";
 @theme {
   --color-brand-blue: var(--accent);
   --color-on-background: var(--foreground);

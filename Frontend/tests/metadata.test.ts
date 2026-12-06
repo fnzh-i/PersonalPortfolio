@@ -63,13 +63,19 @@ test("build generates unique crawlable metadata for every route and structured p
     );
     assert.match(project, /"@type":"SoftwareSourceCode"/);
     assert.match(project, /https:\/\/github.com\/fnzh-i\/GLTCH/);
+    const notako = await readFile(join(directory, "dist/projects/notako/index.html"), "utf8");
+    assert.match(notako, /"@type":"SoftwareApplication"/);
+    assert.match(notako, /"installUrl":"https:\/\/apps.apple.com/);
+    const huling = await readFile(join(directory, "dist/projects/huling-piraso/index.html"), "utf8");
+    assert.ok(!huling.includes("codeRepository"));
     for (const route of [
       "skills",
       "stack",
       "projects",
       "projects/redrum",
       "projects/mdt_mobile_integration",
-      "projects/website-scraper",
+      "projects/notako",
+      "projects/huling-piraso",
     ])
       assert.ok(
         (

@@ -28,8 +28,8 @@ export const capabilities = [
     description:
       "Structured for the long run. Relational data, containerized environments, and maintainable tooling.",
     tools: ["MySQL", "MariaDB", "Docker", "Git"],
-    reference: "Website Scraper",
-    href: "/projects/website-scraper",
+    reference: "MDT Mobile Integration",
+    href: "/projects/mdt_mobile_integration",
   },
 ];
 export const stackCategories = [
