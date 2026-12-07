@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+  // These scenarios explicitly exercise opt-in from a previously saved mute.
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('sound-test-initialized')) {
+      localStorage.setItem('fnsh-sound-enabled', 'false');
+      sessionStorage.setItem('sound-test-initialized', 'true');
+    }
+  });
   await page.route('**/api/github', route => route.fulfill({ status: 503, json: {} }));
   await page.route('https://api.lanyard.rest/**', route => route.fulfill({ status: 503, json: {} }));
   await page.routeWebSocket('wss://api.lanyard.rest/socket', socket => { void socket.close(); });
@@ -79,7 +86,8 @@ test('restored preference waits for activation; storage failure remains usable',
   expect(await page.evaluate(() => (window as typeof window & {contexts: number}).contexts)).toBe(0);
   await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw Error('Unavailable'); } }); });
   await page.reload();
-  await page.getByRole('button', { name: 'Enable interface sounds' }).click();
+  await expect(page.getByRole('button', { name: 'Mute interface sounds' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'FN.SH home', exact: true }).click();
   await expect.poll(() => ticks(page)).toBe(1);
 });
 
