@@ -27,7 +27,7 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
   const click = (event: MouseEvent) => {
     // Bubble after component handlers so a completed drag can suppress its click.
     // Capture eligibility first because route navigation may remove the target.
-    if (eligibleClicks.has(event)) void audio.activate().then(ready => { if (ready) audio.play("press"); });
+    if (eligibleClicks.has(event)) void audio.activate().then(ready => { if (ready) audio.play("press", event.target instanceof Element ? event.target : null); });
   };
   let keyboardIntent = false;
   let pointer: { x: number; y: number } | undefined;
@@ -48,7 +48,7 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
     const target = eligible?.closest("[data-sound-surface]") ?? eligible;
     const related = interactiveTarget(event.relatedTarget);
     const previous = related?.closest("[data-sound-surface]") ?? related;
-    if (target && previous !== target) audio.play();
+    if (target && previous !== target) audio.play("hover", target);
   };
   const pointerdown = (event: PointerEvent) => {
     keyboardIntent = false;
@@ -69,7 +69,7 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
     if (!keyboardIntent) return;
     keyboardIntent = false;
     const target = interactiveTarget(event.target);
-    if (target && interactiveTarget(event.relatedTarget) !== target) audio.play();
+    if (target && interactiveTarget(event.relatedTarget) !== target) audio.play("hover", target);
   };
   const restore = () => { pointer = undefined; void audio.restore(); };
   const visibility = () => { keyboardIntent = false; pointer = undefined; if (document.hidden) audio.hide(); else restore(); };

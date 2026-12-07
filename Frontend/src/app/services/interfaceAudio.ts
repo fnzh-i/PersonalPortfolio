@@ -8,17 +8,35 @@ export class InterfaceAudio {
   private lastPlayed = { hover: -Infinity, press: -Infinity };
   private suspension?: Promise<void>;
   enabled = false;
+  private played = new Set<(target?: Element | null) => void>();
+  subscribePlayed(listener: (target?: Element | null) => void) {
+    this.played.add(listener);
+    return () => { this.played.delete(listener); };
+  }
+
+  // One shared context, also available to explicitly authorized visual sources.
+  getAnalysisContext(): AudioContext {
+    if (!this.context || this.context.state === "closed") {
+      const Constructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Constructor) throw new Error("Web Audio unavailable");
+      this.context = new Constructor();
+    }
+    return this.context;
+  }
+
+  connectAnalysis(node: AudioNode) {
+    const master = this.master;
+    master?.connect(node);
+    return () => { try { master?.disconnect(node); } catch { /* Already detached. */ } };
+  }
 
   // Call synchronously from a trusted activation handler, never from hover.
   async activate(): Promise<boolean> {
     if (!this.enabled || document.hidden) return false;
     try {
       if (this.context?.state === "closed") this.dispose();
-      if (!this.context) {
-        const Constructor = window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-        if (!Constructor) return false;
-        const context = new Constructor();
-        this.context = context;
+      if (!this.master) {
+        const context = this.getAnalysisContext();
         const buffer = (sound: InterfaceSound) => {
           const samples = createBubblePop(context.sampleRate, sound);
           const result = context.createBuffer(1, samples.length, context.sampleRate);
@@ -53,7 +71,7 @@ export class InterfaceAudio {
     if (!enabled) this.stop();
   }
 
-  play(sound: InterfaceSound = "hover") {
+  play(sound: InterfaceSound = "hover", target?: Element | null) {
     const context = this.context;
     if (!this.enabled || document.hidden || context?.state !== "running" || !this.buffers || !this.master) return;
     const now = performance.now();
@@ -66,6 +84,7 @@ export class InterfaceAudio {
       this.voices.add(source);
       source.start();
       this.lastPlayed[sound] = now;
+      this.played.forEach(listener => listener(target));
     } catch { /* Audio failure must never interrupt the interface. */ }
   }
 

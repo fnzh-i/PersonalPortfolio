@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBubblePop, soundConfig } from '../src/app/config/soundConfig.ts';
+import { createBubblePop, soundConfig, soundPreference } from '../src/app/config/soundConfig.ts';
 import { InterfaceAudio } from '../src/app/services/interfaceAudio.ts';
 
 test('authentic bubble pop is deterministic and resamples for device audio rates', () => {
@@ -130,4 +130,12 @@ test('returning restores suspended and interrupted audio, including a pending hi
     if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow); else Reflect.deleteProperty(globalThis, 'window');
     if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument); else Reflect.deleteProperty(globalThis, 'document');
   }
+});
+
+test('sound defaults on while preserving explicit saved mute and enable preferences', () => {
+  assert.equal(soundConfig.enabledByDefault, true);
+  assert.equal(soundPreference(null), true);
+  assert.equal(soundPreference('invalid'), true);
+  assert.equal(soundPreference('true'), true);
+  assert.equal(soundPreference('false'), false);
 });

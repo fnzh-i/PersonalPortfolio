@@ -4,7 +4,7 @@ export type InterfaceSound = "hover" | "press";
 
 export const soundConfig = {
   profile: "satisfaction-bubble-pop", durationMs: 62, cooldownMs: 65,
-  masterGain: 0.20, enabledByDefault: false,
+  masterGain: 0.20, enabledByDefault: true,
   storageKey: "fnsh-sound-enabled",
 } as const;
 
@@ -23,4 +23,9 @@ export function createBubblePop(sampleRate: number, sound: InterfaceSound = "hov
     samples[i] = (pcm.getInt16(left * 2, true) * (1 - fraction) + pcm.getInt16(right * 2, true) * fraction) / 32768;
   }
   return samples;
+}
+
+// Missing or invalid storage uses the default; an explicit mute always wins.
+export function soundPreference(value: string | null): boolean {
+  return value === "true" ? true : value === "false" ? false : soundConfig.enabledByDefault;
 }
