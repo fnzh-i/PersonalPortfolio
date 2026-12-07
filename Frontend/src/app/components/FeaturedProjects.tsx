@@ -14,7 +14,8 @@ export function FeaturedProjects({
       data-scroll-label="Selected work"
       tabIndex={-1}
     >
-      <header className="section-heading work-heading">
+      <header className="section-heading work-heading bit-work-heading">
+        <div className="bit-work-anchor" data-bit-anchor="selected-work-home" aria-hidden="true"/>
         <div>
           <p className="eyebrow">02 / SELECTED WORK</p>
           <h2>Built. Shipped. In use.</h2>

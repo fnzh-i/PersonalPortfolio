@@ -1,0 +1,42 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router";
+import { useInterfaceSound } from "../../context/sound";
+import { getLanyardClient } from "../../services/lanyardClient";
+import { PRESENCE_CONFIG } from "../../config/presence";
+import { presenceActivity, type Expression } from "./bitEngine";
+import { neutralLocomotion } from "./bitJump";
+import useBitMovement from "./useBitMovement";
+import BitMascot, { type BitHandle } from "./BitMascot";
+
+export default function BitCompanion() {
+  const {pathname}=useLocation();
+  const handleRef=useRef<BitHandle|null>(null);
+  const dock=useRef<HTMLDivElement>(null);
+  const locomotionRef=useRef(neutralLocomotion());
+  const {rail}=useInterfaceSound();
+  const [notFound,setNotFound]=useState(false);
+  const client=getLanyardClient(PRESENCE_CONFIG.enabled?PRESENCE_CONFIG.userId:"");
+  useEffect(()=>client.subscribe(()=>{}),[client]);
+  const activity=useCallback(()=>presenceActivity(client.getSnapshot(),Date.now()),[client]);
+  const pulse=useCallback((listener:()=>void)=>rail?.onWake(listener)??(()=>{}),[rail]);
+  useBitMovement(dock,pathname,pathname==="/__bit",false,locomotionRef,handleRef);
+  useEffect(()=>{
+    const check=()=>setNotFound(!!document.querySelector('[data-bit-anchor="404"]'));
+    const observer=new MutationObserver(check);observer.observe(document.getElementById("main-content")!,{childList:true,subtree:true});check();
+    return()=>observer.disconnect();
+  },[pathname]);
+  useEffect(()=>{
+    const project=(event:Event)=>{
+      const id=(event as CustomEvent<{id:string;direction:number}>).detail.id;
+      const reaction:Expression=id==="notako"?"happy":id==="notedbro"?"thinking":"curious";
+      handleRef.current?.react(reaction,800);
+      handleRef.current?.look((event as CustomEvent<{direction:number}>).detail.direction);
+    };
+    document.addEventListener("bit:project",project);
+    return ()=>document.removeEventListener("bit:project",project);
+  },[]);
+  if(pathname==="/__bit")return null;
+  return <div className="bit-motion-viewport"><aside ref={dock} className="bit-companion" aria-label="BIT digital companion">
+    <BitMascot locomotionRef={locomotionRef} handleRef={handleRef} activity={activity} pulse={pulse} settings={{expression:notFound?"confused":undefined}}/>
+  </aside></div>;
+}
