@@ -140,6 +140,31 @@ export function Experience() {
           </div>
         </article>
         <article>
+          <p className="eyebrow">
+            Apr — Jul 2026
+            <br />
+            On-the-job training
+          </p>
+          <div>
+            <h3>AlphaExplora</h3>
+            <p className="experience-role">Full-Stack Developer</p>
+            <p>
+              Trained in full-stack development in a
+              professional IT services environment, with mentorship in technical
+              and soft skills and exposure to industry workflows and the IT
+              delivery lifecycle.
+            </p>
+            <ul className="tool-list">
+              <li>APIs</li>
+              <li>Git</li>
+              <li>Activepieces</li>
+              <li>Supabase</li>
+              <li>Postman</li>
+              <li>TypeScript</li>
+            </ul>
+          </div>
+        </article>
+        <article>
           <p className="eyebrow">2022 — Present</p>
           <div>
             <h3>Full-Stack Developer</h3>
