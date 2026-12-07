@@ -45,17 +45,19 @@
   .presence-profile { max-height: 104px; overflow: auto; scrollbar-width: thin; }
   .presence-activities { max-height: 84px; }
   .presence-spotify { max-height: 84px; overflow: auto; }
-  #selected-work { padding-block: clamp(12px, 2svh, 28px); }
+  #selected-work { padding-block: clamp(8px, 1svh, 16px); }
   #selected-work .section-heading { margin-bottom: 8px; }
   #selected-work .section-heading .eyebrow { margin-bottom: 4px; }
   #selected-work h2 { font-size: clamp(32px, 4.5svh, 58px); }
-  #selected-work .deck-topline { padding-block: 6px; }
-  #selected-work .deck-stage { padding-block: 32px 40px; }
+  #selected-work .work-description { margin-top: 6px; }
+  #selected-work .deck-topline { padding-block: 0; }
+  #selected-work .deck-stage { padding-block: 16px 36px; }
   #selected-work .deck-card { width: min(68%, 940px); }
   #selected-work .deck-card[data-position="previous"] { --deck-x: -23%; --deck-rotation: -6deg; --deck-y: 8px; }
   #selected-work .deck-card[data-position="next"] { --deck-x: 23%; --deck-rotation: 6deg; --deck-y: 8px; }
   #selected-work .deck-card-content { display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: auto 1fr; }
   #selected-work .deck-card-header { grid-column: 1 / -1; min-height: 32px; padding: 4px 14px; }
+  #selected-work .deck-card-header > span:last-child { font-size: 16px; }
   #selected-work .project-visual { height: 100%; min-height: clamp(260px, 34svh, 420px); }
   #selected-work .deck-card-copy { padding: 14px 18px 6px; }
   #selected-work .deck-title-row h3 { font-size: clamp(36px, 4.8svh, 62px); letter-spacing: -.055em; }
@@ -67,9 +69,9 @@
   #selected-work .deck-status { padding-bottom: 6px; }
   #selected-work .deck-actions { gap: 4px 16px; }
   #selected-work .deck-navigation { padding-block: 4px; }
-  #selected-work .deck-footnote { padding-top: 4px; min-height: 52px; }
-  #selected-work .deck-release-action { min-height: 48px; }
-  #selected-work .app-store-badge { padding: 4px 0 4px 8px; }
+  #selected-work .deck-footnote { padding-top: 4px; min-height: 44px; }
+  #selected-work .deck-release-action { min-height: 40px; }
+  #selected-work .app-store-badge { padding: 0 0 0 8px; }
 }
 @media (max-width: 767px) {
   .hero-topline { max-width: 34ch; }

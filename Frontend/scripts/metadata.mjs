@@ -9,7 +9,7 @@ const escape = (value) =>
     .replaceAll(">", "&gt;");
 const template = await readFile("dist/index.html", "utf8");
 for (const page of SEO_PAGES) {
-  const { title, description, canonical } = getPageSeo(page.path);
+  const { title, description, canonical, image, imageAlt, imageWidth, imageHeight } = getPageSeo(page.path);
   const path = page.path.slice(1);
   let html = template
     .replace(
@@ -32,6 +32,10 @@ for (const page of SEO_PAGES) {
       /(<meta property="og:url" content=")[^"]*/g,
       `$1${canonical}`,
     );
+  html = html.replace(/(<meta\s+(?:property="og:image"|name="twitter:image")\s+content=")[^"]*/g, `$1${escape(image)}`)
+    .replace(/(<meta\s+(?:property="og:image:alt"|name="twitter:image:alt")\s+content=")[^"]*/g, `$1${escape(imageAlt)}`);
+  html = html.replace(/(<meta property="og:image:width" content=")[^"]*/g, `$1${imageWidth}`)
+    .replace(/(<meta property="og:image:height" content=")[^"]*/g, `$1${imageHeight}`);
   if (preview) {
     html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow" data-deployment="preview" /></head>');
   }

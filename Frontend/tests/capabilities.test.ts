@@ -17,10 +17,10 @@ test("Mobile development features the existing Notako project and verified iOS s
   }
 });
 
-test("Notako stays first, MDT stays featured and archived, and Android skills remain available", () => {
+test("Notako stays first, MDT stays archived, and Android skills remain available", () => {
   assert.equal(PROJECTS_DATA.filter((project) => project.featured)[0].id, "notako");
   const mdt = PROJECTS_DATA.find((project) => project.id === "mdt_mobile_integration")!;
-  assert.ok(mdt.featured);
+  assert.equal(mdt.featured, false);
   for (const technology of ["Kotlin", "Retrofit"]) assert.ok(mdt.technologies.includes(technology));
   assert.match(mdt.summary, /Android/);
   const skills = stackCategories.flatMap((category) => category.items);

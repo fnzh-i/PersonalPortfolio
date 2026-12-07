@@ -123,11 +123,13 @@ test("all built routes have exactly one consistent title, description, canonical
         assert.equal(tags.filter(t => t.tag === "title").length, 1);
         assert.ok(html.includes(`<title>${seo.title}</title>`));
         titles.add(seo.title);
-        for (const key of ["description", "og:description", "twitter:description", "og:title", "twitter:title", "og:url", "og:site_name", "og:image", "og:image:alt", "og:image:width", "og:image:height", "twitter:image:alt"]) {
+        for (const key of ["description", "og:description", "twitter:description", "og:title", "twitter:title", "og:url", "og:site_name", "og:image", "og:image:alt", "og:image:width", "og:image:height", "twitter:image", "twitter:image:alt"]) {
           const found = tags.filter(t => t.tag === "meta" && (t.attrs.name === key || t.attrs.property === key));
           assert.equal(found.length, 1, `${page.path}: ${key}`);
           if (key.endsWith("description")) assert.equal(found[0].attrs.content, seo.description);
           if (key.endsWith(":title")) assert.equal(found[0].attrs.content, seo.title);
+          if (key === "og:image" || key === "twitter:image") assert.equal(found[0].attrs.content, seo.image);
+          if (key.endsWith("image:alt")) assert.equal(found[0].attrs.content, seo.imageAlt);
         }
         assert.deepEqual(tags.filter(t => t.tag === "link" && t.attrs.rel === "canonical").map(t => t.attrs.href), [seo.canonical]);
         const robots = tags.filter(t => t.attrs.name === "robots");
