@@ -28,7 +28,7 @@ export default function SoundProvider({ children }: { children: ReactNode }) {
     audio.setEnabled(next);
     setEnabled(next);
     try { localStorage.setItem(soundConfig.storageKey, String(next)); } catch { /* Session-only preference. */ }
-    if (next) void audio.activate().then(ready => { if (ready) audio.play(); });
+    if (next) void audio.activate().then(ready => { if (ready) audio.play("press"); });
   };
   return <SoundContext.Provider value={{ enabled, toggle }}>{children}</SoundContext.Provider>;
 }
