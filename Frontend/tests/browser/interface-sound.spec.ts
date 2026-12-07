@@ -5,15 +5,15 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://api.lanyard.rest/**', route => route.fulfill({ status: 503, json: {} }));
   await page.routeWebSocket('wss://api.lanyard.rest/socket', socket => { void socket.close(); });
   await page.addInitScript(() => {
-    const state = window as typeof window & { ticks: number; contexts: number };
-    state.ticks = 0; state.contexts = 0;
+    const state = window as typeof window & { ticks: number; contexts: number; popDurations: number[]; audioContexts: AudioContext[] };
+    state.ticks = 0; state.contexts = 0; state.popDurations = []; state.audioContexts = [];
     const Native = window.AudioContext;
     window.AudioContext = class extends Native {
-      constructor(...args: ConstructorParameters<typeof AudioContext>) { super(...args); state.contexts++; }
+      constructor(...args: ConstructorParameters<typeof AudioContext>) { super(...args); state.contexts++; state.audioContexts.push(this); }
       createBufferSource() {
         const source = super.createBufferSource();
         const start = source.start.bind(source);
-        source.start = (...args: Parameters<typeof source.start>) => { state.ticks++; start(...args); };
+        source.start = (...args: Parameters<typeof source.start>) => { state.ticks++; if (source.buffer) state.popDurations.push(source.buffer.duration); start(...args); };
         return source;
       }
     };
@@ -32,6 +32,7 @@ test('real audio, dynamic delegation, nested children, exclusions, cooldown and 
   expect(await ticks(page)).toBe(0);
   await toggle.click();
   await expect.poll(() => ticks(page)).toBe(1);
+  expect(await page.evaluate(() => (window as typeof window & {popDurations: number[]}).popDurations[0])).toBeCloseTo(3616 / 48000, 4);
   await page.evaluate(() => {
     const root = document.createElement('div');
     root.id = 'sound-fixture';
@@ -82,7 +83,7 @@ test('restored preference waits for activation; storage failure remains usable',
   await expect.poll(() => ticks(page)).toBe(1);
 });
 
-test('touch interaction stays silent after the explicit enable confirmation', async ({ page }) => {
+test('touch taps use the press pop without simulated hover feedback', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enable interface sounds' }).click();
   await expect.poll(() => ticks(page)).toBe(1);
@@ -93,7 +94,8 @@ test('touch interaction stays silent after the explicit enable confirmation', as
   await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: home!.x + 5, y: home!.y + 5 }] });
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await page.waitForTimeout(100);
-  expect(await ticks(page)).toBe(1);
+  expect(await ticks(page)).toBe(2);
+  expect(await page.evaluate(() => (window as typeof window & {popDurations: number[]}).popDurations.at(-1))).toBeCloseTo(3616 / 48000, 4);
   await session.detach();
 });
 
@@ -185,4 +187,91 @@ test('project covers tick once on entry; nested actions and dragging stay silent
   await page.mouse.up();
   await page.waitForTimeout(500);
   expect(await ticks(page)).toBe(before + 1);
+});
+
+test('clicks and keyboard activations use one spacebar pop, separate from hover; exclusions and text entry stay silent', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'Enable interface sounds'}).click();
+  await page.evaluate(() => {
+    const fixture = document.createElement('div');
+    fixture.id = 'press-fixture';
+    fixture.style.cssText = 'position:fixed;top:140px;left:20px;z-index:99999;background:white;display:flex;gap:12px';
+    fixture.innerHTML = '<button id="press-button"><span>Press me</span></button><input id="text-entry" aria-label="Text entry"><button disabled>Disabled press</button><div data-sound="off"><button>Excluded press</button></div><a href="/about">Press route</a>';
+    document.body.append(fixture);
+  });
+  const presses = () => page.evaluate(() => (window as typeof window & {popDurations:number[]}).popDurations.filter(duration => duration > 0.07).length - 1);
+  const button = page.locator('#press-button');
+  await page.waitForTimeout(70);
+  await button.hover();
+  const hoverCount = await ticks(page);
+  await button.locator('span').click();
+  await expect.poll(presses).toBe(1);
+  expect(await ticks(page)).toBe(hoverCount + 1);
+  await page.waitForTimeout(70);
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect.poll(presses).toBe(2);
+  await page.waitForTimeout(70);
+  await page.keyboard.press('Space');
+  await expect.poll(presses).toBe(3);
+  await page.locator('#text-entry').focus();
+  await page.keyboard.type('some text with spaces');
+  await page.locator('button:disabled').click({force:true});
+  await page.getByRole('button',{name:'Excluded press'}).click();
+  await button.evaluate(element => (element as HTMLButtonElement).click());
+  expect(await presses()).toBe(3);
+  await page.waitForTimeout(70);
+  await page.locator("#press-fixture").evaluate(element => element.remove());
+  await page.getByRole("link",{name:/The person behind it/}).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect.poll(presses).toBe(4);
+});
+
+test('audio restores after visibility, history restore and focus without toggling or replaying sound', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button',{name:'Enable interface sounds'}).click();
+  await expect.poll(() => ticks(page)).toBe(1);
+  const audioState = () => page.evaluate(() => (window as typeof window & {audioContexts:AudioContext[]}).audioContexts[0].state);
+  await page.evaluate(() => {
+    Object.defineProperty(document,'hidden',{configurable:true,value:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(audioState).toBe('suspended');
+  await page.evaluate(() => {
+    Object.defineProperty(document,'hidden',{configurable:true,value:false});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect.poll(audioState).toBe('running');
+  expect(await ticks(page)).toBe(1);
+  for (const event of ['pageshow','focus']) {
+    await page.evaluate(async event => {
+      await (window as typeof window & {audioContexts:AudioContext[]}).audioContexts[0].suspend();
+      window.dispatchEvent(event === 'pageshow' ? new PageTransitionEvent('pageshow',{persisted:true}) : new Event('focus'));
+    },event);
+    await expect.poll(audioState).toBe('running');
+    expect(await ticks(page)).toBe(1);
+  }
+  await page.waitForTimeout(70);
+  await page.getByRole('link',{name:'FN.SH home',exact:true}).hover();
+  await expect.poll(() => ticks(page)).toBe(2);
+  await expect(page.getByRole('button',{name:'Mute interface sounds'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Mute interface sounds'}).click();
+  await page.evaluate(async () => {
+    await (window as typeof window & {audioContexts:AudioContext[]}).audioContexts[0].suspend();
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    window.dispatchEvent(new Event('focus'));
+  });
+  await expect.poll(audioState).toBe('suspended');
+});
+
+test('leaving the document and going back preserves the preference and plays on the first activation without toggling', async ({ page }) => {
+  await page.goto('/about');
+  await page.getByRole('button',{name:'Enable interface sounds'}).click();
+  await page.goto('about:blank');
+  await page.goBack();
+  await expect(page.getByRole('button',{name:'Mute interface sounds'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('link',{name:'FN.SH home',exact:true}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect.poll(() => page.evaluate(() => (window as typeof window & {popDurations:number[]}).popDurations.filter(duration => duration > 0.07).length)).toBeGreaterThan(0);
+  await expect(page.getByRole('button',{name:'Mute interface sounds'})).toHaveAttribute('aria-pressed','true');
 });

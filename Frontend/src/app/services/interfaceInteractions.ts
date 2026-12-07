@@ -20,6 +20,15 @@ export function interactiveTarget(target: EventTarget | null): Element | null {
 }
 
 export function delegateInterfaceSound(audio: InterfaceAudio) {
+  const eligibleClicks = new WeakSet<MouseEvent>();
+  const captureClick = (event: MouseEvent) => {
+    if (event.isTrusted && interactiveTarget(event.target)) eligibleClicks.add(event);
+  };
+  const click = (event: MouseEvent) => {
+    // Bubble after component handlers so a completed drag can suppress its click.
+    // Capture eligibility first because route navigation may remove the target.
+    if (eligibleClicks.has(event)) void audio.activate().then(ready => { if (ready) audio.play("press"); });
+  };
   let keyboardIntent = false;
   let pointer: { x: number; y: number } | undefined;
   const pointermove = (event: PointerEvent) => {
@@ -62,7 +71,14 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
     const target = interactiveTarget(event.target);
     if (target && interactiveTarget(event.relatedTarget) !== target) audio.play();
   };
-  const visibility = () => { keyboardIntent = false; if (document.hidden) audio.hide(); };
+  const restore = () => { pointer = undefined; void audio.restore(); };
+  const visibility = () => { keyboardIntent = false; pointer = undefined; if (document.hidden) audio.hide(); else restore(); };
+  const pagehide = () => { keyboardIntent = false; pointer = undefined; audio.hide(); };
+  document.addEventListener("click", captureClick, true);
+  document.addEventListener("click", click);
+  window.addEventListener("focus", restore);
+  window.addEventListener("pageshow", restore);
+  window.addEventListener("pagehide", pagehide);
   document.addEventListener("pointermove", pointermove, { capture: true, passive: true });
   document.addEventListener("pointerout", pointerout, true);
   document.addEventListener("pointerover", pointerover, true);
@@ -71,6 +87,11 @@ export function delegateInterfaceSound(audio: InterfaceAudio) {
   document.addEventListener("focusin", focusin, true);
   document.addEventListener("visibilitychange", visibility);
   return () => {
+    document.removeEventListener("click", captureClick, true);
+    document.removeEventListener("click", click);
+    window.removeEventListener("focus", restore);
+    window.removeEventListener("pageshow", restore);
+    window.removeEventListener("pagehide", pagehide);
     clearTimeout(timer);
     document.removeEventListener("pointermove", pointermove, true);
     document.removeEventListener("pointerout", pointerout, true);
