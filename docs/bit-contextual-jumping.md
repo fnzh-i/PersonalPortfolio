@@ -13,7 +13,7 @@ One persistent mascot moves between section-relative landing spots. The original
 | experience-education | Metadata/content gutter | Thinking |
 | contact-final | Lower-right below the arrow and beyond links | Happy |
 
-The supplied written placements govern these slots; the new brief referenced annotations that were not attached. Portrait, About, internal routes, and 404 retain supporting positions. On mobile the markers fit within the same sections without additional rows.
+The supplied written placements govern these slots; the new brief referenced annotations that were not attached. The portrait supporting position is now the marked right-side shoulder. BIT starts asleep there with gray fading sleep symbols and a contact shadow; activation produces a surprised jump then excitement. About, internal routes, and 404 retain supporting positions. On mobile the markers fit within the same sections without additional rows.
 
 ## Motion and viewport containment
 

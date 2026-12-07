@@ -37,6 +37,6 @@ export default function BitCompanion() {
   },[]);
   if(pathname==="/__bit")return null;
   return <div className="bit-motion-viewport"><aside ref={dock} className="bit-companion" aria-label="BIT digital companion">
-    <BitMascot locomotionRef={locomotionRef} handleRef={handleRef} activity={activity} pulse={pulse} settings={{expression:notFound?"confused":undefined}}/>
+    <BitMascot initialSleep locomotionRef={locomotionRef} handleRef={handleRef} activity={activity} pulse={pulse} settings={{expression:notFound?"confused":undefined}}/>
   </aside></div>;
 }
