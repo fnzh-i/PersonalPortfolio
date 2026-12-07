@@ -11,7 +11,7 @@ export const SEO_PAGES = [
   { path: "/about", title: `About — ${OWNER_NAME}`, description: "Meet Evert Matthew Matias, a Full Stack Software Engineer and Computer Science student based in the Philippines." },
   { path: "/skills", title: `Technical Capabilities — ${OWNER_NAME}`, description: "Frontend, backend, native iOS, and infrastructure capabilities of Evert Matthew Matias." },
   { path: "/stack", title: `Technology Stack — ${OWNER_NAME}`, description: "The languages, frameworks, databases, and tools behind Evert Matthew Matias’s software projects." },
-  { path: "/projects", title: `Projects — ${OWNER_NAME}`, description: "Explore Notako, MDT Mobile Integration, GLTCH, Redrum, and Huling Piraso by Evert Matthew Matias." },
+  { path: "/projects", title: `Projects — ${OWNER_NAME}`, description: `Explore ${PROJECTS_DATA.map(project => project.title).join(", ")} by ${OWNER_NAME}.` },
   ...PROJECTS_DATA.map(project => ({
     path: `/projects/${project.id}`,
     title: `${project.title}${project.id === "notako" ? " — Smart Action Tracker" : project.id === "huling-piraso" ? " — Privacy-Preserving Computing" : ""} | ${OWNER_NAME}`,
@@ -22,10 +22,15 @@ export const SEO_PAGES = [
 export function getPageSeo(pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
   const page = SEO_PAGES.find(page => page.path === path);
+  const project = PROJECTS_DATA.find(project => `/projects/${project.id}` === path);
   return {
     ...(page ?? { path, title: `Page not found — ${OWNER_NAME}`, description: "This portfolio page could not be found. Explore the projects and technical capabilities of Evert Matthew Matias." }),
     canonical: `${SITE_ORIGIN}${path}`,
     indexable: Boolean(page),
+    image: `${SITE_ORIGIN}${project?.imageUrl ?? "/images/social-preview.png"}`,
+    imageAlt: project?.imageAlt ?? "FN.SH — Evert Matthew Matias. Full Stack Software Engineer.",
+    imageWidth: project ? project.id === "notako" ? 662 : project.id === "notedbro" ? 1024 : 1440 : 1200,
+    imageHeight: project ? project.id === "notako" ? 1440 : project.id === "notedbro" ? 644 : 900 : 630,
   };
 }
 
@@ -35,10 +40,11 @@ export function getProjectStructuredData(pathname: string) {
   if (!project) return null;
   return {
     "@context": "https://schema.org",
-    "@type": project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
+    "@type": project.id === "dolphub" ? "WebApplication" : project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
     name: project.title,
     description: project.summary,
     url: `${SITE_ORIGIN}${path}`,
+    image: `${SITE_ORIGIN}${project.imageUrl}`,
     ...(project.repoUrl && project.id !== "redrum" ? { codeRepository: project.repoUrl } : {}),
     ...(project.appStoreUrl ? { installUrl: project.appStoreUrl, operatingSystem: "iOS", applicationCategory: "ProductivityApplication" } : {}),
     ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),

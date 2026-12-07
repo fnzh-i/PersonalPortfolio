@@ -43,7 +43,13 @@ export default function ProjectDetails() {
               <li key={h}>{h.trim()}</li>
             ))}
           </ul>
+          {project.sections?.map(section => <div key={section.title} className="detail-section">
+            <h3>{section.title}</h3>
+            <p>{section.body}</p>
+          </div>)}
           <div className="hero-actions">
+            {project.releaseUrl && <a className="button" href={project.releaseUrl} target="_blank" rel="noreferrer">Get release ↗</a>}
+            {project.documentationUrl && <a className="text-link" href={project.documentationUrl} target="_blank" rel="noreferrer">Read documentation ↗</a>}
             {project.repoUrl && <a
               className="button primary"
               href={project.repoUrl}

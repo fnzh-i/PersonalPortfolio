@@ -1,6 +1,5 @@
 import { PROJECTS_DATA, type Project } from "./data/projectsData";
 import FeaturedProjectDeck from "./FeaturedProjectDeck";
-import { SectionHeading } from "./Editorial";
 export function FeaturedProjects({
   projects = PROJECTS_DATA,
   allWorkLink = "/projects",
@@ -15,14 +14,14 @@ export function FeaturedProjects({
       data-scroll-label="Selected work"
       tabIndex={-1}
     >
-      <SectionHeading
-        number="01"
-        label="Selected work"
-        title="Built to do more."
-        href={allWorkLink}
-        link="All projects"
-      />
-      <FeaturedProjectDeck projects={projects.filter((project) => project.featured)} />
+      <header className="section-heading work-heading">
+        <div>
+          <p className="eyebrow">02 / SELECTED WORK</p>
+          <h2>Built. Shipped. In use.</h2>
+          <p className="work-description">Independent software products, engineered from concept to release.</p>
+        </div>
+      </header>
+      <FeaturedProjectDeck allWorkLink={allWorkLink} projects={projects.filter((project) => project.featured)} />
     </section>
   );
 }
