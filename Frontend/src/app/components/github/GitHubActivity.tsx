@@ -56,6 +56,7 @@ export default function GitHubActivity() {
         number="03"
         label="GitHub / Contribution history"
         title="A practice of building."
+        bitAnchor="github-heading-right"
       />
       <div className="activity-panel">
         <div className="activity-status eyebrow">
