@@ -56,6 +56,12 @@ export default function Root() {
   useEffect(() => {
     const seo = getPageSeo(pathname);
     document.title = seo.title;
+    for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]'])
+      document.querySelector(selector)?.setAttribute("content", seo.image);
+    for (const selector of ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]'])
+      document.querySelector(selector)?.setAttribute("content", seo.imageAlt);
+    document.querySelector('meta[property="og:image:width"]')?.setAttribute("content", String(seo.imageWidth));
+    document.querySelector('meta[property="og:image:height"]')?.setAttribute("content", String(seo.imageHeight));
     const project = getProjectStructuredData(pathname);
     let projectScript = document.querySelector<HTMLScriptElement>("#project-structured-data");
     if (project) {

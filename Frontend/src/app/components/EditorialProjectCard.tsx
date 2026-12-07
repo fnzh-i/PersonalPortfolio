@@ -57,6 +57,7 @@ export default function EditorialProjectCard({ project, index, count, position, 
             <Link className="text-link" to={`/projects/${project.id}`} aria-label={`View ${project.title} project`}>View project <span aria-hidden="true">↗</span></Link>
             {project.repoUrl && <a className="text-link" href={project.repoUrl} target="_blank" rel="noreferrer">View source <span aria-hidden="true">↗</span></a>}
             {project.liveUrl && <a className="text-link" href={project.liveUrl} target="_blank" rel="noreferrer">Visit website <span aria-hidden="true">↗</span></a>}
+            {project.releaseUrl && <a className="text-link" href={project.releaseUrl} target="_blank" rel="noreferrer">Get release <span aria-hidden="true">↗</span></a>}
           </div>
         </div>
       </div>

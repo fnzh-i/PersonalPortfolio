@@ -5,7 +5,7 @@ import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
 import { projectPosition, resistDrag, swipeDirection, swipeThreshold, wrapProjectIndex } from "../src/app/components/data/projectDeck.ts";
 
 test("featured project order, archive membership, and public actions match the portfolio", async () => {
-  assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "mdt_mobile_integration", "gltch"]);
+  assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "notedbro", "dolphub"]);
   assert.equal(new Set(PROJECTS_DATA.map((p) => p.id)).size, PROJECTS_DATA.length);
   assert.ok(PROJECTS_DATA.some((p) => p.id === "redrum" && !p.featured));
   assert.ok(PROJECTS_DATA.some((p) => p.id === "huling-piraso" && !p.featured && !p.repoUrl));
@@ -14,7 +14,7 @@ test("featured project order, archive membership, and public actions match the p
     for (const path of [project.imageUrl, project.iconUrl, project.backgroundUrl].filter(Boolean)) {
       await access(new URL(`../public${path}`, import.meta.url));
     }
-    for (const link of [project.liveUrl, project.repoUrl, project.appStoreUrl].filter(Boolean)) assert.ok(link?.startsWith("https://"));
+    for (const link of [project.liveUrl, project.repoUrl, project.appStoreUrl, project.releaseUrl, project.documentationUrl].filter(Boolean)) assert.ok(link?.startsWith("https://"));
   }
 });
 test("every project has one active cover and one cover on each side, including wraparound", () => {
@@ -47,4 +47,20 @@ test("swipes adapt to width, deliberate flicks, and progressive resistance", () 
   assert.equal(resistDrag(30, 400), 30);
   assert.ok(resistDrag(1000, 400) < 144);
   assert.equal(resistDrag(-1000, 400), -resistDrag(1000, 400));
+});
+
+test("shipped products expose verified distribution and complete case-study content", () => {
+  const notedbro = PROJECTS_DATA.find(project => project.id === 'notedbro')!;
+  const dolphub = PROJECTS_DATA.find(project => project.id === 'dolphub')!;
+  assert.equal(notedbro.status, 'Open Source Release');
+  assert.equal(notedbro.releaseUrl, 'https://github.com/fnzh-i/Notedbro/releases/tag/v1.1.0');
+  assert.deepEqual(notedbro.technologies, ['Python', 'Markdown', 'Git']);
+  assert.equal(dolphub.status, 'Live Product');
+  assert.equal(dolphub.liveUrl, 'https://dolphub.tech');
+  assert.equal(dolphub.repoUrl, 'https://github.com/dyeyyyccc/dolphub');
+  for (const project of [notedbro, dolphub]) {
+    assert.deepEqual(project.sections?.map(section => section.title), ['Problem & objective', 'My contribution', 'Engineering challenges', 'Release & availability']);
+    assert.ok(project.sections?.every(section => section.body.length > 30));
+  }
+  assert.deepEqual(PROJECTS_DATA.map(project => project.id), ['notako','notedbro','dolphub','mdt_mobile_integration','gltch','huling-piraso','redrum']);
 });

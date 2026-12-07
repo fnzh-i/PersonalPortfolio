@@ -1,7 +1,13 @@
 /* Editorial Project Deck — shared cover structure, project-owned artwork. */
 .project-deck { isolation: isolate; }
+.work-heading { margin-bottom: 18px; }
+.work-heading .eyebrow { margin-bottom: 10px; }
+.work-heading h2 { font-size: clamp(36px, 5.6vw, 80px); line-height: 1.04; letter-spacing: -.055em; }
+.work-description { color: var(--muted); font-size: clamp(13px, 1.3vw, 17px); line-height: 1.5; margin-top: 10px; }
+.detail-section { margin-top: 24px; }
 .deck-topline {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding-block: 16px;
@@ -9,6 +15,18 @@
   color: var(--muted);
 }
 .deck-topline > span:first-child { color: var(--foreground); }
+.deck-topline .text-link { font: inherit; white-space: nowrap; padding-block: 4px; }
+.visual-notedbro, .visual-dolphub { padding: 62px 18px 18px; }
+.project-visual.visual-notedbro { background: #f5f1ff; }
+.project-visual.visual-dolphub { background: #eeefed; }
+.visual-notedbro .project-cover-icon { width: 144px; height: 48px; top: 8px; left: 18px; object-fit: contain; }
+.visual-dolphub .project-cover-icon { width: 70px; height: 38px; top: 12px; left: 18px; object-fit: contain; }
+.visual-notedbro .project-cover-screen, .visual-dolphub .project-cover-screen { border: 1px solid #c7c7c7; }
+.visual-notedbro .project-cover-screen img, .visual-dolphub .project-cover-screen img { object-fit: contain; }
+.visual-notedbro .project-cover-screen { background: #202020; }
+.visual-dolphub .project-cover-screen { background: #f5f5f3; }
+.project-image .visual-notedbro .project-cover-icon, .detail-image .visual-notedbro .project-cover-icon { width: 144px; height: 48px; }
+.project-image .visual-dolphub .project-cover-icon, .detail-image .visual-dolphub .project-cover-icon { width: 70px; height: 38px; }
 .deck-stage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -197,7 +215,7 @@
 }
 @media (max-width: 639px) {
   .deck-topline { font-size: 8px; }
-  .deck-topline > span:last-child { max-width: 120px; text-align: right; }
+  .deck-topline > span:first-child { max-width: 180px; }
   .deck-stage { padding-block: 28px 36px; }
   .deck-card { width: 91%; }
   .deck-card[data-position="previous"] { --deck-x: -7%; --deck-rotation: -3deg; --deck-scale: .94; --deck-y: 8px; }
@@ -210,7 +228,7 @@
   .project-cover-icon { width: 34px; height: 34px; top: 12px; left: 12px; }
   .visual-notako .project-cover-screen { right: 7%; top: 12px; height: calc(100% - 24px); }
   .deck-card-copy { padding: 18px 18px 10px; }
-  .deck-title-row h3 { font-size: clamp(48px, 14vw, 76px); }
+  .deck-title-row h3 { font-size: clamp(38px, 11vw, 64px); }
   .deck-subtitle { font-size: 10px; }
   .deck-description { font-size: 12px; }
   .deck-technologies { gap: 6px 8px; margin-top: 16px; }

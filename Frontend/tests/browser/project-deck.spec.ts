@@ -18,25 +18,25 @@ test("Notako defaults, controls wrap, indicators select, keyboard preserves focu
   await expect(active(page).locator(".deck-wheat")).toHaveCount(2);
   await expect(deck(page).getByRole("link", { name: "Download Notako on the App Store" })).toHaveAttribute("href", "https://apps.apple.com/ph/app/notako/id6806778468");
   await deck(page).getByRole("button", { name: "Previous project", exact: true }).click();
-  await expect(active(page)).toHaveAttribute("data-project", "gltch");
+  await expect(active(page)).toHaveAttribute("data-project", "dolphub");
   await deck(page).getByRole("button", { name: "Next project", exact: true }).click();
   await expect(active(page)).toHaveAttribute("data-project", "notako");
-  await deck(page).getByRole("button", { name: "Select project 2: MDT Mobile Integration", exact: true }).click();
-  await expect(active(page)).toHaveAttribute("data-project", "mdt_mobile_integration");
-  await expect(active(page).getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://github.com/fnzh-i/MDT-Mobile-Integration");
-  const outgoing = active(page).getByRole("link", { name: "View MDT Mobile Integration project" });
+  await deck(page).getByRole("button", { name: "Select project 2: NotedBro", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
+  await expect(active(page).getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://github.com/fnzh-i/Notedbro");
+  const outgoing = active(page).getByRole("link", { name: "View NotedBro project" });
   await outgoing.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(active(page)).toHaveAttribute("data-project", "gltch");
+  await expect(active(page)).toHaveAttribute("data-project", "dolphub");
   await expect(deck(page)).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(active(page)).toHaveAttribute("data-project", "notako");
   await page.keyboard.press("ArrowLeft");
-  await expect(active(page)).toHaveAttribute("data-project", "gltch");
-  await expect(deck(page).getByRole("status")).toContainText("3 of 3: GLTCH");
-  await active(page).getByRole("link", { name: "View GLTCH project" }).click();
-  await expect(page).toHaveURL(/\/projects\/gltch$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("GLTCH");
+  await expect(active(page)).toHaveAttribute("data-project", "dolphub");
+  await expect(deck(page).getByRole("status")).toContainText("3 of 3: Dolphub");
+  await active(page).getByRole("link", { name: "View Dolphub project" }).click();
+  await expect(page).toHaveURL(/\/projects\/dolphub$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dolphub");
 });
 
 test("both exposed background cards activate without following their internal links", async ({ page }) => {
@@ -74,10 +74,10 @@ test("inactive actions are excluded from keyboard focus; background selection ha
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.deck-card-content[inert]')))).toBe(false);
   }
-  const select = deck(page).getByRole("button", { name: "Show MDT Mobile Integration", exact: true });
+  const select = deck(page).getByRole("button", { name: "Show NotedBro", exact: true });
   await select.focus();
   await page.keyboard.press("Enter");
-  await expect(active(page)).toHaveAttribute("data-project", "mdt_mobile_integration");
+  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
   await expect(deck(page)).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(deck(page)).not.toBeFocused();
@@ -103,7 +103,7 @@ test("touch swipes navigate in both directions while vertical swipes scroll the 
       await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
     await gesture(-110, 4);
-    await expect(active(page)).toHaveAttribute("data-project", "mdt_mobile_integration");
+    await expect(active(page)).toHaveAttribute("data-project", "notedbro");
     await page.waitForTimeout(460);
     await gesture(110, 4);
     await expect(active(page)).toHaveAttribute("data-project", "notako");
@@ -148,11 +148,11 @@ test("every active cover passes automated accessibility checks in both themes", 
   }
 });
 
-test("archive retains five projects, removes scraper, and exposes only available actions", async ({ page }) => {
+test("archive retains seven projects, removes scraper, and exposes only available actions", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "All projects", exact: false }).first().click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.locator('.project-card')).toHaveCount(5);
+  await expect(page.locator('.project-card')).toHaveCount(7);
   await expect(page.getByText("Website Scraper")).toHaveCount(0);
   await page.getByRole("link", { name: "Explore Huling Piraso", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Huling Piraso");
@@ -189,7 +189,7 @@ test("normal-motion fan stays inside the section, keeps its layout stable, and h
     const before = await page.locator('.deck-stage').boundingBox();
     const next = deck(page).getByRole("button", { name: "Next project", exact: true });
     for (let i = 0; i < 5; i++) await next.click();
-    await expect(active(page)).toHaveAttribute("data-project", "gltch");
+    await expect(active(page)).toHaveAttribute("data-project", "dolphub");
     await page.waitForTimeout(500);
     const after = await page.locator('.deck-stage').boundingBox();
     expect(after!.height).toBe(before!.height);
@@ -236,7 +236,7 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
     await page.mouse.down();
     await page.mouse.move(p.x + dx, p.y, { steps: 10 });
     await page.mouse.up();
-    await expect(active(page)).toHaveAttribute('data-project', dx < 0 ? 'mdt_mobile_integration' : 'notako');
+    await expect(active(page)).toHaveAttribute('data-project', dx < 0 ? 'notedbro' : 'notako');
     await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(450);
   }
@@ -260,11 +260,11 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
   await page.mouse.down();
   await page.mouse.move(p.x - 130, p.y);
   await page.mouse.up();
-  await expect(active(page)).toHaveAttribute('data-project', 'mdt_mobile_integration');
+  await expect(active(page)).toHaveAttribute('data-project', 'notedbro');
   await expect(page).toHaveURL(/\/$/);
   await page.waitForTimeout(450);
   await active(page).getByRole('link', { name: /View .* project/ }).click();
-  await expect(page).toHaveURL(/\/projects\/mdt_mobile_integration$/);
+  await expect(page).toHaveURL(/\/projects\/notedbro$/);
 });
 
 test("rounded neutral surfaces hover without changing the section layout", async ({ page }) => {

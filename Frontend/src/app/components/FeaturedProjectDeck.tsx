@@ -1,11 +1,12 @@
 import { useId } from "react";
+import { Link } from "react-router";
 import type { Project } from "./data/projectsData";
 import { projectPosition } from "./data/projectDeck";
 import { useProjectDeck } from "../hooks/useProjectDeck";
 import EditorialProjectCard from "./EditorialProjectCard";
 import ProjectDeckNavigation from "./ProjectDeckNavigation";
 
-export default function FeaturedProjectDeck({ projects }: { projects: Project[] }) {
+export default function FeaturedProjectDeck({ projects, allWorkLink = "/projects" }: { projects: Project[]; allWorkLink?: string }) {
   const instructionsId = useId();
   const { activeIndex, deckRef, select, move, onKeyDown, gestures } = useProjectDeck(
     projects.length, Math.max(0, projects.findIndex((project) => project.id === "notako")),
@@ -15,7 +16,7 @@ export default function FeaturedProjectDeck({ projects }: { projects: Project[] 
   return (
     <div data-interactive className="project-deck" ref={deckRef} role="region" aria-roledescription="carousel"
       aria-label="Editorial Project Deck" aria-describedby={instructionsId} tabIndex={0} onKeyDown={onKeyDown}>
-      <div className="deck-topline eyebrow"><span>Editorial Project Deck</span><span>Three builds. Different worlds.</span></div>
+      <div className="deck-topline eyebrow"><span>THREE PRODUCTS. DIFFERENT PURPOSES.</span><Link className="text-link" to={allWorkLink}>ALL PROJECTS <span aria-hidden="true">↗</span></Link></div>
       <p id={instructionsId} className="sr-only">Use the left and right arrow keys, select a background card, or swipe horizontally to browse projects.</p>
       <div className="deck-stage" {...gestures}>
         {projects.map((project, index) => <EditorialProjectCard key={project.id} project={project}
