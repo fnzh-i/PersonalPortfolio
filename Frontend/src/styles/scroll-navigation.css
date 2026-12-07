@@ -134,3 +134,23 @@ body:has(dialog[open], [role="dialog"][aria-modal="true"]) .scroll-rail,
   .scroll-rail a { height: 44px; }
   .scroll-rail-minor { height: 24px; }
 }
+
+/* Expansion affects only paint: original targets and vertical geometry stay fixed. */
+.scroll-rail-line {
+  --rail-base: 18;
+  transform-origin: right center;
+  transform: scaleX(calc(1 + var(--rail-expansion, 0) * var(--rail-weight, 1) / var(--rail-base)));
+}
+.scroll-rail-minor .scroll-rail-line { --rail-base: 6; --rail-weight: 0.55; }
+.scroll-rail-minor[data-progress="0.5"] .scroll-rail-line { --rail-base: 10; --rail-weight: 0.75; }
+.scroll-rail a:is(:hover, :focus-visible) .scroll-rail-line,
+.scroll-rail a[aria-current="location"] .scroll-rail-line,
+.scroll-rail-minor[data-active="true"] .scroll-rail-line { --rail-base: 28; --rail-weight: 1; }
+.scroll-rail a[aria-current="location"] .scroll-rail-line,
+.scroll-rail-minor[data-active="true"] .scroll-rail-line { background: var(--accent); }
+@media (min-width: 1280px) {
+  .scroll-rail a[aria-current="location"] .scroll-rail-line { --rail-base: 32; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-rail-line { transform: none; }
+}

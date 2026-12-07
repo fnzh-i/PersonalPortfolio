@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
+import useAudioRail from "../../hooks/useAudioRail";
 import useActiveSection from "../../hooks/useActiveSection";
 
 export default function ScrollNavigationRail({
@@ -8,6 +9,8 @@ export default function ScrollNavigationRail({
   enabled: boolean;
 }) {
   const { sections, activeId, fits, markers, activeMarker } = useActiveSection(enabled);
+  const nav = useRef<HTMLElement>(null);
+  useAudioRail(nav, enabled && fits, markers.length);
   const [labelsDismissed, setLabelsDismissed] = useState(false);
   useEffect(() => {
     if (!enabled) return;
@@ -20,6 +23,7 @@ export default function ScrollNavigationRail({
   if (!enabled || !fits) return null;
   return (
     <nav
+      ref={nav}
       className="scroll-rail"
       aria-label="Page sections"
       aria-describedby="scroll-rail-instructions"
@@ -36,6 +40,7 @@ export default function ScrollNavigationRail({
       <p id="scroll-rail-instructions" className="sr-only">
         Use Up and Down arrow keys to explore section progress, Home or End to
         reach the first or last marker, and Enter to navigate.
+        Spotify motion is an ambient playback-status cue, not synchronized audio.
       </p>
       <ol>
         {sections.map(({ id, label, element }) => (
