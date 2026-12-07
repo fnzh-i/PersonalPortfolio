@@ -47,7 +47,6 @@ export default function Portfolio() {
             </div>
           </div>
           <div className="hero-visual">
-            <div className="bit-portrait-anchor" data-bit-anchor="portrait" aria-hidden="true"/>
             <HeroPortrait />
           </div>
         </div>

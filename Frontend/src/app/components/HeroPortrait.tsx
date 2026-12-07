@@ -131,6 +131,7 @@ export default function HeroPortrait() {
         <span aria-hidden="true">↗</span>
       </div>
       <div className="hero-portrait-media" ref={media} data-pose={pose}>
+        <span className="bit-portrait-anchor" data-bit-anchor="portrait" aria-hidden="true"/>
         <img
           src={portraitSource(pose)}
           alt="Evert Matthew Matias, newspaper-style halftone portrait"
