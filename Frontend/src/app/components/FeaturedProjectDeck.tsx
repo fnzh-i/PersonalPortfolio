@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Link } from "react-router";
 import type { Project } from "./data/projectsData";
 import { projectPosition } from "./data/projectDeck";
@@ -11,6 +11,13 @@ export default function FeaturedProjectDeck({ projects, allWorkLink = "/projects
   const { activeIndex, deckRef, select, move, onKeyDown, gestures } = useProjectDeck(
     projects.length, Math.max(0, projects.findIndex((project) => project.id === "notako")),
   );
+  const previousProject = useRef(activeIndex);
+  useEffect(() => {
+    if (previousProject.current !== activeIndex) {
+      document.dispatchEvent(new CustomEvent("bit:project", { detail: { id: projects[activeIndex]?.id, direction: activeIndex > previousProject.current ? 1 : -1 } }));
+      previousProject.current = activeIndex;
+    }
+  }, [activeIndex, projects]);
   const active = projects[activeIndex];
   if (!active) return null;
   return (
@@ -19,6 +26,7 @@ export default function FeaturedProjectDeck({ projects, allWorkLink = "/projects
       <div className="deck-topline eyebrow"><span>THREE PRODUCTS. DIFFERENT PURPOSES.</span><Link className="text-link" to={allWorkLink}>ALL PROJECTS <span aria-hidden="true">↗</span></Link></div>
       <p id={instructionsId} className="sr-only">Use the left and right arrow keys, select a background card, or swipe horizontally to browse projects.</p>
       <div className="deck-stage" {...gestures}>
+        <div className="bit-card-anchor" data-bit-anchor="card" aria-hidden="true"/>
         {projects.map((project, index) => <EditorialProjectCard key={project.id} project={project}
           index={index} count={projects.length} position={projectPosition(index, activeIndex, projects.length)} onSelect={() => select(index)} />)}
       </div>

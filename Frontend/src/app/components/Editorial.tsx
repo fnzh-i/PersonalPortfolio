@@ -1,4 +1,6 @@
 import { Link } from "react-router";
+import BitAnchor from "./mascot/BitAnchor";
+import type { BitAnchorId } from "./mascot/bitAnchors";
 import { CONTACT_EMAIL } from "../config/site";
 export function SectionHeading({
   number,
@@ -6,15 +8,18 @@ export function SectionHeading({
   title,
   href,
   link,
+  bitAnchor,
 }: {
   number: string;
   label: string;
   title: string;
   href?: string;
   link?: string;
+  bitAnchor?: BitAnchorId;
 }) {
   return (
     <div className="section-heading">
+      {bitAnchor&&<BitAnchor id={bitAnchor} className={`bit-heading-anchor bit-${bitAnchor}`}/>}
       <div>
         <p className="eyebrow">
           {number} / {label}
@@ -90,6 +95,7 @@ export function Contact() {
           LinkedIn ↗
         </a>
       </div>
+      <BitAnchor id="contact-final" className="bit-contact-anchor"/>
     </section>
   );
 }
@@ -138,6 +144,7 @@ export function Experience() {
               <li>Git</li>
             </ul>
           </div>
+          <BitAnchor id="experience-crowdsource" className="bit-experience-anchor"/>
         </article>
         <article>
           <p className="eyebrow">
@@ -163,6 +170,7 @@ export function Experience() {
               <li>TypeScript</li>
             </ul>
           </div>
+          <BitAnchor id="experience-alphaexplora" className="bit-experience-anchor"/>
         </article>
         <article>
           <p className="eyebrow">2022 — Present</p>
@@ -173,6 +181,7 @@ export function Experience() {
               solutions.
             </p>
           </div>
+          <BitAnchor id="experience-fullstack" className="bit-experience-anchor"/>
         </article>
         <article>
           <p className="eyebrow">In progress</p>
@@ -184,6 +193,7 @@ export function Experience() {
               development.
             </p>
           </div>
+          <BitAnchor id="experience-education" className="bit-experience-anchor"/>
         </article>
       </div>
     </section>

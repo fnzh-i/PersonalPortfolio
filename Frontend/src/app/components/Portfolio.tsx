@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import BitAnchor from "./mascot/BitAnchor";
 import FeaturedProjects from "./FeaturedProjects";
 import HeroPortrait from "./HeroPortrait";
 import LivePresence from "./presence/LivePresence";
@@ -46,6 +47,7 @@ export default function Portfolio() {
             </div>
           </div>
           <div className="hero-visual">
+            <div className="bit-portrait-anchor" data-bit-anchor="portrait" aria-hidden="true"/>
             <HeroPortrait />
           </div>
         </div>
@@ -68,6 +70,7 @@ export default function Portfolio() {
           title="From pixels to protocols."
           href="/skills"
           link="My capabilities"
+          bitAnchor="technical-capabilities-heading"
         />
         <Capabilities />
       </section>
@@ -95,6 +98,7 @@ export default function Portfolio() {
             More about me ↗
           </Link>
         </div>
+        <BitAnchor id="about-rest" className="bit-about-anchor"/>
       </section>
     </div>
   );

@@ -1,0 +1,87 @@
+:root { --bit-body:#171717; --bit-face:#f2f1eb; --bit-dot:#2345e8; --bit-error:#dc2626; }
+:root[data-theme="dark"] { --bit-body:#f2f1eb; --bit-face:#101010; --bit-dot:#7893ff; --bit-error:#f87171; }
+.bit-vector { display:block; width:100%; height:100%; overflow:visible; }
+.bit-body { fill:var(--bit-body); transition:fill .3s; }
+.bit-face { stroke:var(--bit-face); stroke-linecap:round; fill:none; transition:stroke .3s; }
+.bit-dot { fill:var(--bit-dot); transition:fill .3s; }
+.bit-button,.bit-art { display:block; width:80px; height:80px; flex:none; }
+.bit-button { padding:0; border:0; background:transparent; cursor:pointer; border-radius:22px; touch-action:manipulation; }
+.bit-button:focus-visible { outline:2px solid var(--bit-dot); outline-offset:4px; }
+.bit-companion { position:fixed; top:0; left:0; width:80px; height:80px; z-index:3; visibility:hidden; }
+.bit-companion[data-placement="404"],.bit-companion[data-placement="404"] .bit-button { width:210px; height:210px; }
+.bit-companion[data-travel="resting"] .bit-vector { animation:bit-drift 4.2s ease-in-out infinite; }
+.bit-companion:has(svg[data-motion="reduced"]) .bit-vector,.bit-companion:has(svg[data-expression="sleeping"]) .bit-vector { animation:none; }
+.bit-companion .bit-button:hover .bit-vector,.bit-companion .bit-button:focus-visible .bit-vector { animation-play-state:paused; }
+.bit-companion[data-placement="card"][data-peek="true"] .bit-vector { clip-path:inset(0 12% 0 0 round 4px); }
+@keyframes bit-drift { 0%,100% { translate:0 0; } 50% { translate:0 -2px; } }
+.hero-visual { position:relative; }
+.bit-portrait-anchor { position:absolute; left:-112px; bottom:36px; width:96px; height:96px; pointer-events:none; }
+.bit-work-heading { display:flex; align-items:center; justify-content:flex-start; gap:24px; }
+.bit-work-anchor { width:128px; min-width:128px; height:80px; position:relative; }
+.bit-work-anchor::after { content:""; position:absolute; right:6px; top:28px; bottom:20px; border-right:1px solid var(--border); }
+.deck-stage { position:relative; }
+.bit-card-anchor { position:absolute; left:-88px; top:calc(50% - 44px); width:88px; height:88px; pointer-events:none; }
+.bit-404-anchor { height:240px; }
+.about-preview.section { padding-block:clamp(28px,4vw,56px); }
+.bit-lab { padding-top:64px; padding-bottom:80px; }
+.bit-lab h1 { font-size:clamp(48px,8vw,100px); letter-spacing:-.07em; margin:16px 0; }
+.bit-lab-grid { display:grid; grid-template-columns:1fr 1fr; border-block:1px solid var(--border); margin:32px 0; }
+.bit-stage { min-height:420px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:24px; }
+.bit-stage .bit-button { width:240px; height:240px; }
+.bit-lab-settings { display:grid; gap:16px; padding:32px; border-left:1px solid var(--border); }
+.bit-lab-settings label { display:block; font-size:12px; }
+.bit-lab-settings select { display:block; width:100%; margin-top:8px; padding:8px; color:inherit; background:var(--background); border:1px solid var(--border); }
+.bit-lab-settings input[type="range"] { display:block; width:100%; accent-color:var(--bit-dot); }
+.bit-expression-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.bit-expression-grid button,.bit-lab-actions button,.bit-gaze button { padding:12px; border:1px solid var(--border); color:inherit; background:transparent; cursor:pointer; font:inherit; font-size:12px; }
+.bit-expression-grid button[aria-pressed="true"] { background:var(--bit-body);color:var(--bit-face); }
+.bit-lab-actions { display:flex; flex-wrap:wrap; gap:8px; margin:24px 0; }
+.bit-gaze { display:grid; grid-template-columns:repeat(3,44px); width:max-content; padding:12px; border:1px solid var(--border); gap:4px; }
+.bit-boot { animation:bit-boot .4s ease-out both; }
+[data-theme="dark"] .bit-boot { content:url("/bit/original-dark.svg"); }
+@keyframes bit-boot { from { opacity:0; transform:scale(.97); } to { opacity:1; transform:scale(1); } }
+@media(max-width:767px) { .bit-portrait-anchor { left:0; bottom:28px; width:80px; height:80px; } }
+@media(max-width:600px) {
+  .bit-button,.bit-art,.bit-companion { width:64px; height:64px; }
+  .bit-companion[data-placement="404"],.bit-companion[data-placement="404"] .bit-button { width:180px;height:180px; }
+  .bit-work-heading { gap:12px; }.bit-work-anchor { width:76px;min-width:76px;height:96px; }
+  .bit-lab-grid { grid-template-columns:1fr; }.bit-lab-settings { border-left:0; border-top:1px solid var(--border); padding:20px 0; }.bit-stage { min-height:320px; }
+  .bit-expression-grid { grid-template-columns:repeat(3,1fr); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .bit-body,.bit-face,.bit-dot { transition-duration:.12s; }
+  .bit-companion .bit-vector,.bit-boot { animation:none; }
+}
+/* Anchors occupy existing whitespace; no landing strip or extra section height. */
+.section-heading:has(.bit-heading-anchor),.timeline article:has(.bit-experience-anchor),.contact-section,.about-preview { position:relative; }
+.bit-heading-anchor { position:absolute; width:112px; height:96px; top:0; pointer-events:none; }
+.bit-technical-capabilities-heading { right:160px; }
+.bit-github-heading-right { right:80px; }
+.bit-experience-anchor { position:absolute; left:calc(33.333333% - 112px); top:32px; width:112px; height:96px; pointer-events:none; }
+.bit-contact-anchor { position:absolute; right:clamp(32px,6vw,96px); bottom:8px; width:112px; height:112px; pointer-events:none; }
+.bit-about-anchor { position:absolute; left:0; top:104px; width:112px; height:96px; pointer-events:none; }
+.bit-companion { width:var(--bit-size,80px);height:var(--bit-size,80px);pointer-events:none; }
+.bit-companion .bit-button { width:100%;height:100%;pointer-events:auto; }
+.bit-companion:not([data-travel="resting"]) .bit-button { pointer-events:none; }
+@media(max-width:767px){
+  .bit-heading-anchor { left:auto !important;right:0 !important;top:-48px !important;width:72px;height:64px; }
+  .bit-experience-anchor { left:auto;right:0;top:0;width:72px;height:56px; }
+  .bit-contact-anchor { right:0;bottom:8px;width:72px;height:64px; }
+  .bit-about-anchor { left:auto;right:0;top:0;width:72px;height:64px; }
+}
+.bit-motion-viewport { position:fixed;inset:81px 0 0;overflow:hidden;pointer-events:none;z-index:3; }
+.bit-motion-viewport .bit-companion { position:absolute;top:0;left:0; }
+.bit-companion[data-contextual="true"] .bit-button { width:100%;height:100%; }
+
+.bit-jump-lab { margin-top:48px; border-top:1px solid var(--border); padding-top:24px; }
+.bit-jump-lab h2 { font-size:32px; margin-bottom:12px; }
+.bit-jump-lab-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-block:24px; }
+.bit-jump-lab-controls label { font-size:12px; }.bit-jump-lab-controls input[type="range"],.bit-jump-lab-controls select { width:100%;display:block;margin-top:8px;accent-color:var(--bit-dot); }
+.bit-jump-lab-controls select { padding:8px;color:inherit;background:var(--background);border:1px solid var(--border); }
+.bit-jump-map { position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding:32px;border:1px solid var(--border);min-height:360px;overflow:hidden; }
+.bit-jump-cell { display:flex;align-items:center;flex-direction:column;gap:8px;font:9px var(--font-mono);text-align:center; }
+.bit-jump-safe { display:block;width:96px;height:96px;flex:none; }.bit-jump-map[data-debug="true"] .bit-jump-safe { outline:1px dashed var(--bit-dot); }
+.bit-jump-avatar { position:absolute;left:0;top:0;width:64px;height:64px; }.bit-jump-avatar .bit-button { width:64px;height:64px; }
+.bit-jump-path { position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--bit-dot);stroke-width:1;stroke-dasharray:4 6; }
+.bit-jump-map[data-debug="false"] .bit-jump-path { display:none; }
+@media(max-width:767px){ .bit-jump-lab-controls { grid-template-columns:1fr 1fr; }.bit-jump-map { grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:20px; } }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
 import Navbar from "./Navbar";
+import BitCompanion from "./mascot/BitCompanion";
 import Footer from "./Footer";
 import ReactiveDotGrid from "./effects/ReactiveDotGrid";
 import { Contact } from "./Editorial";
@@ -121,6 +122,7 @@ export default function Root() {
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
+      <BitCompanion />
       <Contact />
       <Footer />
       <ScrollNavigationRail key={pathname} enabled={pathname === "/"} />
