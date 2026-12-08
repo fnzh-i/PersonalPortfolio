@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Outlet, useLocation, useNavigationType } from "react-router";
+import UndocumentedFeatures from "../features/undocumented/UndocumentedFeatures";
 import Navbar from "./Navbar";
 import BitCompanion from "./mascot/BitCompanion";
 import Footer from "./Footer";
@@ -122,6 +123,7 @@ export default function Root() {
       <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
+      <UndocumentedFeatures />
       <BitCompanion />
       <Contact />
       <Footer />

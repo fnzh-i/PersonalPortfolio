@@ -1,3 +1,4 @@
+import CollaborationAction from "../features/undocumented/CollaborationAction";
 import { Link } from "react-router";
 import BitAnchor from "./mascot/BitAnchor";
 import type { BitAnchorId } from "./mascot/bitAnchors";
@@ -95,6 +96,7 @@ export function Contact() {
           LinkedIn ↗
         </a>
       </div>
+      <CollaborationAction/>
       <BitAnchor id="contact-final" className="bit-contact-anchor"/>
     </section>
   );

@@ -6,7 +6,8 @@ import {
   type ComponentType,
   type LazyExoticComponent,
 } from "react";
-import { createBrowserRouter, Link } from "react-router";
+import { createBrowserRouter } from "react-router";
+import NotFound from "./features/undocumented/NotFound";
 import Root from "./components/Root";
 import LoadingScreen from "./components/LoadingScreen";
 import Portfolio from "./components/Portfolio";
@@ -37,16 +38,7 @@ export const router = createBrowserRouter([
       { path: "projects/:id", element: page(ProjectDetails) },
       {
         path: "*",
-        element: (
-          <div className="container page-heading">
-            <p className="eyebrow">404 / Page not found</p>
-            <h1>Lost in the system.</h1>
-            <div className="bit-404-anchor" data-bit-anchor="404" aria-hidden="true"/>
-            <Link className="button" to="/">
-              Return home ↗
-            </Link>
-          </div>
-        ),
+        element: <NotFound />,
       },
     ],
   },

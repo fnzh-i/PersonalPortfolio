@@ -55,6 +55,7 @@ export class BitController {
   private lastReaction=-Infinity;
   interact(now:number) { const sleeping=this.activity==="sleeping" || this.activity==="sleepy"; this.lastInteraction=now; if(sleeping) this.react("waking",now,700); }
   react(expression:Expression,now:number,duration=900,force=false,source:"incidental"|"visitor"|"context"="incidental") {
+    if(!force && source==="context" && this.reaction?.source==="visitor" && now<this.reaction.until)return false;
     if(!force && this.reaction && now<this.reaction.until && priority[expression]<priority[this.reaction.expression] && !(source==="context" && this.reaction.source==="context")) return false;
     if(!force && now-this.lastReaction<250 && this.reaction?.expression===expression) return false;
     this.reaction={expression,until:now+duration,started:now,source}; this.lastReaction=now; return true;

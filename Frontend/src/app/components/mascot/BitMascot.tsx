@@ -68,7 +68,7 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
       if(perchSleeping && placement && placement!=="portrait")perchSleeping=false;
       const wakeAge=clock-wakeStarted;
       if(wakeAge>=650 && wakePending){wakePending=false;controller.react("excited",clock,1400,true,"visitor");}
-      const state=perchSleeping?"sleeping":controller.reaction ? controller.resolve(clock,config?.activity ?? options.current.activity?.() ?? "idle") : config?.expression ?? resolved;
+      const state=perchSleeping&&controller.reaction?.source!=="context"?"sleeping":controller.reaction ? controller.resolve(clock,config?.activity ?? options.current.activity?.() ?? "idle") : config?.expression ?? resolved;
       const asleep=state==="sleeping";
       if(state!==lastState){root.dataset.expression=state;lastState=state;stateSince=clock;}
       root.dataset.motion=isReduced?"reduced":"full";

@@ -1,3 +1,4 @@
+import { emit } from "../features/undocumented/events";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ThemeContext,
@@ -33,6 +34,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
   const select = (value: ThemePreference) => {
     setPreference(value);
+    emit({type:"theme",theme:value,manual:true});
     try {
       localStorage.setItem(THEME_KEY, value);
     } catch {
