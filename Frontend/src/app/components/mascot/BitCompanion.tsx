@@ -6,6 +6,7 @@ import { PRESENCE_CONFIG } from "../../config/presence";
 import { presenceActivity, type Expression } from "./bitEngine";
 import { neutralLocomotion } from "./bitJump";
 import useBitMovement from "./useBitMovement";
+import BitSpatialDebugOverlay from "./spatial/BitSpatialDebugOverlay";
 import BitMascot, { type BitHandle } from "./BitMascot";
 
 export default function BitCompanion() {
@@ -38,5 +39,5 @@ export default function BitCompanion() {
   if(pathname==="/__bit")return null;
   return <div className="bit-motion-viewport"><aside ref={dock} className="bit-companion" aria-label="BIT digital companion">
     <BitMascot initialSleep locomotionRef={locomotionRef} handleRef={handleRef} activity={activity} pulse={pulse} settings={{expression:notFound?"confused":undefined}}/>
-  </aside></div>;
+  </aside>{import.meta.env.DEV&&<BitSpatialDebugOverlay/>}</div>;
 }

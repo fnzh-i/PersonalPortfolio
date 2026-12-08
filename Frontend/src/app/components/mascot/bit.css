@@ -8,7 +8,6 @@
 .bit-button { padding:0; border:0; background:transparent; cursor:pointer; border-radius:22px; touch-action:manipulation; }
 .bit-button:focus-visible { outline:2px solid var(--bit-dot); outline-offset:4px; }
 .bit-companion { position:fixed; top:0; left:0; width:80px; height:80px; z-index:3; visibility:hidden; }
-.bit-companion[data-placement="404"],.bit-companion[data-placement="404"] .bit-button { width:210px; height:210px; }
 .bit-companion[data-travel="resting"] .bit-vector { animation:bit-drift 4.2s ease-in-out infinite; }
 .bit-companion:has(svg[data-motion="reduced"]) .bit-vector,.bit-companion:has(svg[data-expression="sleeping"]) .bit-vector { animation:none; }
 .bit-companion .bit-button:hover .bit-vector,.bit-companion .bit-button:focus-visible .bit-vector { animation-play-state:paused; }
@@ -43,7 +42,6 @@
 @media(max-width:767px) { .bit-portrait-anchor { left:calc(77% - 40px); top:calc(69% - 64px); width:80px; height:80px; } }
 @media(max-width:600px) {
   .bit-button,.bit-art,.bit-companion { width:64px; height:64px; }
-  .bit-companion[data-placement="404"],.bit-companion[data-placement="404"] .bit-button { width:180px;height:180px; }
   .bit-work-heading { gap:12px; }.bit-work-anchor { width:76px;min-width:76px;height:96px; }
   .bit-lab-grid { grid-template-columns:1fr; }.bit-lab-settings { border-left:0; border-top:1px solid var(--border); padding:20px 0; }.bit-stage { min-height:320px; }
   .bit-expression-grid { grid-template-columns:repeat(3,1fr); }
@@ -89,3 +87,7 @@
 .bit-sleep-symbol { fill:var(--text-muted, #929292); font-family:monospace; font-size:16px; font-weight:500; pointer-events:none; }
 
 .bit-perch-shadow { fill:#101010; filter:blur(2px); pointer-events:none; }
+
+.bit-companion[data-resizing="smooth"] { transition:width .18s ease,height .18s ease; }
+@media(prefers-reduced-motion:reduce) { .bit-companion[data-resizing="smooth"] { transition:none; } }
+:root { --bit-safe-top:env(safe-area-inset-top,0px); --bit-safe-right:env(safe-area-inset-right,0px); --bit-safe-bottom:env(safe-area-inset-bottom,0px); --bit-safe-left:env(safe-area-inset-left,0px); }

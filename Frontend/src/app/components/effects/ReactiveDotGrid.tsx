@@ -193,5 +193,5 @@ export default function ReactiveDotGrid() {
       cache.width = cache.height = 0;
     };
   }, []);
-  return config.enabled ? <canvas ref={ref} className="reactive-dot-grid" aria-hidden="true" /> : null;
+  return config.enabled ? <canvas ref={ref} className="reactive-dot-grid" data-bit-obstacle="soft" aria-hidden="true" /> : null;
 }
