@@ -25,6 +25,7 @@ export default function BitLab(){
     <div className="bit-lab-actions"><button type="button" onClick={()=>patch({expression:undefined,gaze:undefined})}>Automatic behavior</button><button type="button" onClick={()=>{patch({expression:undefined});handleRef.current?.sleep();}}>Sleep now</button><button type="button" onClick={()=>{patch({expression:undefined,activity:"idle"});handleRef.current?.wake();}}>Wake up</button><button type="button" onClick={()=>{patch({expression:undefined});handleRef.current?.react("excited",900,true);}}>Interrupt with excitement</button></div>
     <fieldset className="bit-gaze"><legend>Gaze direction</legend>{[["↖",-5,-4],["↑",0,-4],["↗",5,-4],["←",-5,0],["·",0,0],["→",5,0],["↙",-5,4],["↓",0,4],["↘",5,4]].map(([label,x,y])=><button type="button" key={String(label)} aria-label={`Gaze ${label}`} onClick={()=>patch({gaze:{x:Number(x),y:Number(y)}})}>{label}</button>)}</fieldset>
     <BitJumpLab/>
+    <section><h2>Spatial Navigation Debug</h2><p>Inspect the real homepage geometry, candidates, grid, collision envelopes and accepted or rejected trajectories.</p><a href="/?bit-spatial">Open live spatial navigation debug</a></section>
     <p>Move the pointer nearby, tap BIT, or interrupt a reaction. Listening sway is procedural, using the rail’s ambient clock; it does not claim beat synchronization.</p>
   </div>;
 }

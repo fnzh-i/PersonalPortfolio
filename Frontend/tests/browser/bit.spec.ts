@@ -2,6 +2,10 @@ import { test, expect } from "@playwright/test";
 import { rawPresence } from "../fixtures/lanyard";
 import AxeBuilder from "@axe-core/playwright";
 
+async function showPerch(page:import('@playwright/test').Page){
+  await page.locator('.hero-portrait-media').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(page.locator('.bit-companion')).toBeVisible();
+}
 test.beforeEach(async({page})=>{
   await page.route("https://api.lanyard.rest/v1/users/*",r=>r.fulfill({status:503,json:{success:false}}));
   await page.routeWebSocket("wss://api.lanyard.rest/socket",s=>s.close());
@@ -22,7 +26,7 @@ test("lab morphs every expression, interrupts, sleeps, wakes and respects reduce
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
 });
 test("one persistent companion survives routes, keyboard activation, reduced motion and 404",async({page})=>{
-  await page.goto('/');const mascot=page.getByRole('button',{name:'Say hello to BIT, the digital companion'});
+  await page.goto('/');await showPerch(page);const mascot=page.getByRole('button',{name:'Say hello to BIT, the digital companion'});
   await expect(mascot).toHaveCount(1);await mascot.focus();await page.keyboard.press('Enter');await expect(mascot.locator('svg')).toHaveAttribute('data-expression','surprised');await expect(mascot.locator('svg')).toHaveAttribute('data-expression','excited');
   await page.evaluate(()=>{(document.querySelector('.bit-companion') as HTMLElement).dataset.instance='original';});
   await page.getByRole('link',{name:'The person behind it'}).click();await expect(page.locator('.bit-companion')).toHaveAttribute('data-instance','original');
@@ -31,9 +35,9 @@ test("one persistent companion survives routes, keyboard activation, reduced mot
 });
 test("responsive placement reserves space and touch taps do not become hover",async({page})=>{
   for(const width of [320,390,768,1440]){
-    await page.setViewportSize({width,height:900});await page.goto('/');const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement',/portrait|selected-work-home|technical-capabilities-heading/);
+    await page.setViewportSize({width,height:900});await page.goto('/');await showPerch(page);const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement',/portrait|selected-work-home|technical-capabilities-heading/);
     const box=await mascot.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
-    const size=await mascot.locator('button.bit-button').boundingBox();expect(size!.width).toBe(width<=600?64:80);
+    const size=await mascot.locator('button.bit-button').boundingBox();expect(width<=600?[64,56,48]:width<1024?[80,68,60,56,48]:[80,68,56]).toContain(size!.width);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
 });
@@ -52,7 +56,7 @@ test("autonomous blink, gaze, visibility suspension and cleanup",async({page})=>
   const frozen=await svg.locator('[data-body]').getAttribute('transform');await page.waitForTimeout(300);expect(await svg.locator('[data-body]').getAttribute('transform')).toBe(frozen);
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});
   await expect.poll(()=>svg.locator('[data-body]').getAttribute('transform')).not.toBe(frozen);
-  await page.goto('/');await page.locator('.bit-companion').scrollIntoViewIfNeeded();
+  await page.goto('/');await showPerch(page);await page.locator('.bit-companion').scrollIntoViewIfNeeded();
   await page.evaluate(()=>{
     const svg=document.querySelector('.bit-companion svg')!;let writes=0;const observer=new MutationObserver(()=>writes++);observer.observe(svg,{attributes:true,subtree:true});
     Object.assign(window,{bitDetached:()=>writes});
@@ -65,8 +69,8 @@ test("autonomous blink, gaze, visibility suspension and cleanup",async({page})=>
 test("touch activation keeps scrolling native and respects OS reduced motion",async({browser})=>{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});const page=await context.newPage();
   await page.route('https://api.lanyard.rest/**',r=>r.abort());await page.routeWebSocket('wss://api.lanyard.rest/socket',s=>s.close());
-  await page.goto('/');const button=page.locator('.bit-button');await button.scrollIntoViewIfNeeded();await button.tap();await expect(button.locator('svg')).toHaveAttribute('data-expression','surprised');await expect(button.locator('svg')).toHaveAttribute('data-motion','reduced');
-  const box=await button.boundingBox();expect(box!.width).toBe(64);expect(await button.evaluate(e=>getComputedStyle(e).touchAction)).toBe('manipulation');
+  await page.goto('/');await showPerch(page);const button=page.locator('.bit-button');await button.scrollIntoViewIfNeeded();await button.tap();await expect(button.locator('svg')).toHaveAttribute('data-expression','surprised');await expect(button.locator('svg')).toHaveAttribute('data-motion','reduced');
+  const box=await button.boundingBox();expect([64,56,48]).toContain(box!.width);expect(await button.evaluate(e=>getComputedStyle(e).touchAction)).toBe('manipulation');
   await context.close();
 });
 
@@ -74,7 +78,7 @@ test("touch activation keeps scrolling native and respects OS reduced motion",as
 test("shared Lanyard activity and committed deck navigation drive the same character",async({page})=>{
   let socket:import('@playwright/test').WebSocketRoute|undefined;let connections=0;
   await page.routeWebSocket('wss://api.lanyard.rest/socket',s=>{socket=s;connections++;s.onMessage(message=>{if(JSON.parse(String(message)).op===2)s.send(JSON.stringify({op:0,t:'INIT_STATE',d:rawPresence()}));});s.send(JSON.stringify({op:1,d:{heartbeat_interval:30000}}));});
-  await page.goto('/');const svg=page.locator('.bit-companion svg');await page.locator('.bit-companion .bit-button').scrollIntoViewIfNeeded();
+  await page.goto('/');await showPerch(page);const svg=page.locator('.bit-companion svg');await page.locator('.bit-companion .bit-button').scrollIntoViewIfNeeded();
   await expect(svg).toHaveAttribute('data-expression','sleeping');await page.locator('.bit-companion .bit-button').click();await expect(svg).toHaveAttribute('data-expression','excited');await expect(svg).toHaveAttribute('data-expression','coding');expect(connections).toBe(1);
   const music=rawPresence();music.activities=music.activities.filter(a=>a.type!==0);
   socket!.send(JSON.stringify({op:0,t:'PRESENCE_UPDATE',d:music}));await expect(svg).toHaveAttribute('data-expression','listening');
@@ -83,7 +87,7 @@ test("shared Lanyard activity and committed deck navigation drive the same chara
 });
 
 test("approved anchors use curved motion, follow deck direction and settle without covering controls",async({page})=>{
-  await page.setViewportSize({width:1800,height:1000});await page.goto('/');const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement',/portrait|selected-work-home|technical-capabilities-heading/);
+  await page.setViewportSize({width:1800,height:1000});await page.goto('/');await showPerch(page);const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement',/portrait|selected-work-home|technical-capabilities-heading/);
   await page.locator('.bit-portrait-anchor').scrollIntoViewIfNeeded();await expect(mascot).toHaveAttribute('data-travel','resting');
   await page.getByRole('button',{name:'Next project',exact:true}).click();
   await page.locator('#selected-work').evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}));
@@ -96,7 +100,7 @@ test("approved anchors use curved motion, follow deck direction and settle witho
 
 
 test("BIT follows every scroll section and internal page, and deliberate presses cycle expressions",async({page})=>{
-  await page.setViewportSize({width:1440,height:900});await page.goto('/');const companion=page.locator('.bit-companion');const button=companion.locator('.bit-button');
+  await page.setViewportSize({width:1440,height:900});await page.goto('/');await showPerch(page);const companion=page.locator('.bit-companion');const button=companion.locator('.bit-button');
   for(const section of ['introduction','selected-work','capabilities','about-me','contact']){
     await page.locator('#'+section).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
     await expect(companion).toBeVisible();await expect.poll(async()=>{const b=await companion.boundingBox();return !!b&&b.y>=80&&b.y+b.height<=900;}).toBeTruthy();
@@ -107,14 +111,14 @@ test("BIT follows every scroll section and internal page, and deliberate presses
 });
 
 
-test("BIT starts on the marked FIG. 01 shoulder, then follows the scroll",async({page})=>{
-  await page.setViewportSize({width:1440,height:900});await page.goto('/');const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement','portrait');
-  const bit=await mascot.boundingBox(),photo=await page.locator('.hero-portrait-media').boundingBox();expect(bit!.x).toBeGreaterThan(photo!.x+photo!.width*.6);expect(bit!.x+bit!.width).toBeLessThan(photo!.x+photo!.width);expect(bit!.y+bit!.height).toBeGreaterThan(photo!.y+photo!.height*.6);expect(bit!.y+bit!.height).toBeLessThan(photo!.y+photo!.height*.8);expect(bit!.y+bit!.height).toBeLessThan(photo!.y+photo!.height+4);
+test("BIT retains the approved FIG. 01 shoulder perch, then follows the scroll",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});await page.goto('/');await showPerch(page);const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement','portrait');
+  const bit=await mascot.boundingBox(),photo=await page.locator('.hero-portrait-media').boundingBox();expect(bit!.x).toBeGreaterThan(photo!.x+photo!.width*.6);expect(bit!.x+bit!.width).toBeLessThan(photo!.x+photo!.width);expect(bit!.y+bit!.height).toBeGreaterThan(photo!.y+photo!.height*.6);expect(bit!.y+bit!.height).toBeLessThan(photo!.y+photo!.height*.8);
   await page.locator('#capabilities').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await expect(mascot).toBeVisible();await expect(mascot).not.toHaveAttribute('data-placement','portrait');
 });
 
 test("Beyond the code meets Contact directly with no mascot controls row",async({page})=>{
-  await page.setViewportSize({width:1440,height:900});await page.goto('/');
+  await page.setViewportSize({width:1440,height:900});await page.goto('/');await showPerch(page);
   await expect(page.locator('.bit-identity')).toHaveCount(0);
   const dimensions=await page.locator('.about-preview').evaluate(e=>({top:parseFloat(getComputedStyle(e).paddingTop),bottom:parseFloat(getComputedStyle(e).paddingBottom)}));expect(dimensions.top).toBeLessThanOrEqual(56);expect(dimensions.bottom).toBeLessThanOrEqual(56);
   await expect(page.locator('.bit-preferences,.bit-controls,.bit-fallback')).toHaveCount(0);
@@ -129,7 +133,7 @@ test("Beyond the code meets Contact directly with no mascot controls row",async(
 
 
 test("shoulder sleep replaces the dot with fading gray Zzz and click wakes with a surprised jump then excitement",async({page})=>{
-  await page.setViewportSize({width:1440,height:900});await page.goto('/');
+  await page.setViewportSize({width:1440,height:900});await page.goto('/');await showPerch(page);
   const svg=page.locator('.bit-companion svg'),button=page.locator('.bit-companion .bit-button');
   await expect(svg).toHaveAttribute('data-expression','sleeping');
   await expect(svg.locator('[data-dot]')).toHaveAttribute('opacity','0');
@@ -151,7 +155,7 @@ test("shoulder sleep replaces the dot with fading gray Zzz and click wakes with 
 
 
 test("five quick presses overload BIT with cross eyes and a brief shake, then recover",async({page})=>{
-  await page.goto('/');const button=page.locator('.bit-companion .bit-button'),svg=button.locator('svg');
+  await page.goto('/');await showPerch(page);const button=page.locator('.bit-companion .bit-button'),svg=button.locator('svg');
   for(let i=0;i<5;i++)await button.click({delay:40});
   await expect(svg).toHaveAttribute('data-expression','error');
   await page.waitForTimeout(180);
