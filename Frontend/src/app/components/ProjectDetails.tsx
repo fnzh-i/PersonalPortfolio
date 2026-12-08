@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import NotFound from "../features/undocumented/NotFound";
+import { emit } from "../features/undocumented/events";
 import { Link, useParams } from "react-router";
 import { PROJECTS_DATA } from "./data/projectsData";
 import { PageHeading } from "./Editorial";
@@ -5,20 +8,8 @@ import { ProjectVisual } from "./data/ProjectVisual";
 export default function ProjectDetails() {
   const { id } = useParams();
   const project = PROJECTS_DATA.find((p) => p.id === id);
-  if (!project)
-    return (
-      <div className="container">
-        <PageHeading
-          number="404"
-          label="Project not found"
-          title="This page is missing"
-          description="The project may have moved. Browse the complete project index."
-        />
-        <Link className="button" to="/projects">
-          All projects ↗
-        </Link>
-      </div>
-    );
+  useEffect(()=>{if(project)emit({type:"project",id:project.id});},[project]);
+  if (!project) return <NotFound/>;
   return (
     <div className="container">
       <PageHeading

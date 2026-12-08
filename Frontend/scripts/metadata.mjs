@@ -58,3 +58,9 @@ ${SEO_PAGES.map(page => `  <url><loc>${getPageSeo(page.path).canonical}</loc></u
 `);
 if (preview) await writeFile("dist/robots.txt", "User-agent: *\nDisallow: /\n");
 console.log(`Generated metadata and sitemap for ${SEO_PAGES.length} routes (${preview ? "preview: noindex" : "production: indexable"}).`);
+
+// Vercel serves this static fallback with HTTP 404, while React renders the same recovery UI.
+const notFound = getPageSeo("/missing");
+const fallback = template.replace(/<title>.*?<\/title>/, `<title>${escape(notFound.title)}</title>`)
+  .replace("</head>", '<meta name="robots" content="noindex, follow" /></head>');
+await writeFile("dist/404.html", fallback);

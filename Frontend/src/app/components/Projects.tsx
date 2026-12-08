@@ -53,7 +53,7 @@ export default function Projects({
             index={projectsList.indexOf(project)}
           />
         ))}
-        {filtered.length === 0 && <p>No projects in this category.</p>}
+        {filtered.length === 0 && <div><p>Nothing found. Even grep gave up.</p><p>No projects in this category.</p><button type="button" onClick={()=>setFilter("all")}>Return to all projects</button></div>}
       </section>
     </div>
   );

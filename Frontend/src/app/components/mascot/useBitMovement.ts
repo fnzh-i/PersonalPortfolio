@@ -129,8 +129,8 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       if(!selected&&currentSafe&&mode!=='locked')selected={point:{...jump.position},size,score:1,source:'current'};
       if(!selected){
         // An offscreen anchor is not a request to disappear. Keep the live pose
-        // through section hysteresis; the latest visible destination takes over.
-        if(initialized){if(jump.phase==='resting')locomotionRef.current=neutralLocomotion();draw();element.dataset.holding='true';element.dataset.travel='jumping';if(jump.phase!=='resting'&&!frame)frame=requestAnimationFrame(animate);}
+        // through section hysteresis only while clear; dense content hides it safely.
+        if(initialized&&safe(jump.position,size,available,obs)){if(jump.phase==='resting')locomotionRef.current=neutralLocomotion();draw();element.dataset.holding='true';element.dataset.travel='jumping';if(jump.phase!=='resting'&&!frame)frame=requestAnimationFrame(animate);}
         else hide();
         debug(zone,region,grid,candidates,null,[],[],now);return;
       }
