@@ -1,0 +1,55 @@
+/* Optional discoveries use the portfolio's existing editorial tokens. */
+.undocumented-tagline {font:11px/1.7 var(--font-mono, monospace);color:var(--muted);letter-spacing:.015em;}
+.footer-tagline {margin-top:26px;font-family:var(--font-mono);font-size:10px;color:var(--muted);}
+html[data-undocumented-open] .footer-tagline {visibility:hidden;}
+.undocumented-dialog {margin:auto;box-sizing:border-box;width:min(820px,calc(100vw - 32px));max-width:100%;height:min(560px,calc(100dvh - 48px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--foreground);overflow:hidden;box-shadow:0 24px 80px #0003;font:12px/1.7 var(--font-mono);}
+.undocumented-dialog[open] {display:flex;flex-direction:column;animation:secret-appear 200ms ease-out;}
+.undocumented-dialog::backdrop {background:#0008;}
+.undocumented-dialog>header {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--subtle-border);flex-shrink:0;}
+.undocumented-dialog h2 {font:12px/1.5 var(--font-mono);letter-spacing:.02em;margin:0;}
+.undocumented-dialog button,.secret-actions button,.bit-discovery-menu button {font:inherit;color:inherit;background:transparent;border:1px solid var(--subtle-border);border-radius:6px;padding:6px 10px;cursor:pointer;}
+.undocumented-dialog button:hover,.secret-actions button:hover {border-color:var(--accent);}
+.undocumented-dialog :focus-visible,.bit-discoveries :focus-visible,.collaboration :focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+.terminal-output {flex:1;overflow:auto;padding:22px;overscroll-behavior:contain;min-height:80px;}
+.terminal-output pre {margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;}
+.terminal-input {display:flex;align-items:center;gap:8px;margin:0 20px;border-top:1px solid var(--subtle-border);padding:12px 0;flex-shrink:0;}
+.terminal-input label {color:var(--accent);white-space:nowrap;}
+.terminal-input input {min-width:0;flex:1;background:transparent;color:inherit;border:0;padding:8px 2px;font:inherit;border-radius:0;}
+.terminal-suggestions {display:flex;flex-wrap:wrap;gap:6px;padding:0 20px;}
+.terminal-help {color:var(--muted);font-size:10px;margin:12px 20px;}
+.terminal-retro {background:#101812;color:#b7d5af;border-color:#7f9a76;--accent:#b7d5af;--muted:#b7c5b2;--subtle-border:#3c503b;}
+.secret-collection {padding:16px 24px 24px;overflow:auto;overscroll-behavior:contain;}
+.secret-note {color:var(--muted);font-size:11px;max-width:60ch;}
+.achievement-list,.release-list {list-style:none;margin:20px 0;padding:0;}
+.achievement-list>li {display:flex;gap:16px;align-items:center;border-top:1px solid var(--subtle-border);padding:15px 0;}
+.achievement-list>li>span:first-child {color:var(--accent);width:24px;font-size:20px;}
+.achievement-list h3,.release-list h3 {font:500 14px/1.5 var(--font-mono);margin:0;}
+.achievement-list p {color:var(--muted);font-size:11px;margin:3px 0;}
+.secret-preferences {border:1px solid var(--subtle-border);padding:14px;display:grid;gap:10px;margin:16px 0;}
+.secret-preferences label {display:flex;gap:8px;align-items:center;}
+.secret-preferences input {accent-color:var(--accent);}
+.secret-actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0;}
+.release-list>li {border-top:1px solid var(--subtle-border);padding:20px 0;}
+.release-list ul {padding-left:18px;margin-top:10px;}
+.release-list ul li {margin:6px 0;}
+.achievement-toast {position:fixed;z-index:90;right:24px;bottom:24px;display:grid;gap:7px;max-width:min(330px,calc(100vw - 48px));text-align:left;border:1px solid var(--subtle-border);border-left:2px solid var(--accent);border-radius:12px;background:var(--background);color:var(--foreground);padding:16px 20px;cursor:pointer;animation:secret-appear 220ms ease-out;font:12px/1.5 var(--font-mono);}
+.achievement-toast strong {font-weight:500;}
+.bit-dialogue {position:fixed;z-index:80;max-width:min(264px,calc(100vw - 32px));width:max-content;box-sizing:border-box;border:1px solid var(--subtle-border);border-radius:12px;padding:11px 13px;background:var(--background);color:var(--foreground);font:12px/1.6 var(--font-mono);pointer-events:none;visibility:hidden;animation:secret-appear 200ms ease-out;}
+.bit-dialogue::after {content:'';position:absolute;bottom:-4px;left:18px;width:6px;height:6px;background:var(--background);border-right:1px solid var(--subtle-border);border-bottom:1px solid var(--subtle-border);transform:rotate(45deg);}
+.bit-discoveries {position:absolute;right:-8px;bottom:-8px;pointer-events:auto;}
+.bit-discovery-toggle {border:0;background:var(--background);color:var(--muted);border-radius:50%;width:28px;height:28px;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 160ms;}
+.bit-companion:hover .bit-discovery-toggle,.bit-companion[data-keyboard-focus="true"] .bit-discovery-toggle {opacity:1;visibility:visible;pointer-events:auto;}
+.bit-discovery-menu {position:absolute;right:0;bottom:32px;display:grid;gap:5px;width:160px;padding:8px;background:var(--background);border:1px solid var(--subtle-border);border-radius:10px;}
+.bit-discovery-menu button {text-align:left;font:11px var(--font-mono);}
+.collaboration {max-width:560px;margin:32px 0 16px;border-top:1px solid var(--subtle-border);padding-top:24px;}
+.collaboration h3 {font-size:22px;letter-spacing:-.03em;margin:12px 0;}
+.collaboration p {font-size:13px;}
+.collaboration .eyebrow {font-size:10px;}
+.collaboration .copy-result {font:12px/1.5 var(--font-mono);color:var(--muted);min-height:18px;}
+.not-found h1 {max-width:1000px;}
+.not-found>.eyebrow:last-child {margin-top:24px;}
+.undocumented-lab {padding:30px 0;}.undocumented-lab pre {white-space:pre-wrap;}
+@keyframes secret-appear {from {opacity:0;transform:translateY(4px);}to {opacity:1;transform:translateY(0);}}
+@media (max-width:600px) {.undocumented-dialog {width:calc(100vw - 16px);height:calc(100dvh - 32px);border-radius:12px;}.undocumented-dialog>header {padding:12px;}.terminal-output {padding:16px;}.terminal-input {margin:0 12px;gap:4px;flex-wrap:wrap;}.terminal-input input {width:80px;}.terminal-help {margin:10px 12px;}.secret-collection {padding:16px;}.bit-dialogue {max-width:210px;font-size:11px;}.achievement-toast {right:16px;bottom:16px;}}
+@media (pointer:coarse) {.bit-discovery-toggle {width:36px;height:36px;}}
+@media (prefers-reduced-motion:reduce) {.undocumented-dialog[open],.bit-dialogue,.achievement-toast {animation:none;}.bit-discovery-toggle {transition:none;}}

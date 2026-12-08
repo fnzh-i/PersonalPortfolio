@@ -1,0 +1,1 @@
+export function notFoundHeadline(value:number){return value<.55?'404. My code has trust issues.':value<.75?"Well, this wasn't supposed to happen.":value<.9?'Works on my machine.':'Somewhere, a developer is pretending this is intentional.';}

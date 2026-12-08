@@ -31,7 +31,7 @@ test("one persistent companion survives routes, keyboard activation, reduced mot
   await page.evaluate(()=>{(document.querySelector('.bit-companion') as HTMLElement).dataset.instance='original';});
   await page.getByRole('link',{name:'The person behind it'}).click();await expect(page.locator('.bit-companion')).toHaveAttribute('data-instance','original');
   await page.emulateMedia({reducedMotion:'reduce'});await expect(mascot.locator('svg')).toHaveAttribute('data-motion','reduced');
-  await page.goto('/missing-bit-page');await expect(page.locator('.bit-companion')).toHaveAttribute('data-placement','404');await expect(mascot.locator('svg')).toHaveAttribute('data-expression','confused');await expect(page.getByRole('link',{name:'Return home'})).toBeVisible();
+  await page.goto('/missing-bit-page');await expect(page.locator('.bit-companion')).toHaveAttribute('data-placement','404');await expect(mascot.locator('svg')).toHaveAttribute('data-expression','confused');await expect(page.getByRole('link',{name:'RETURN TO REALITY'})).toBeVisible();
 });
 test("responsive placement reserves space and touch taps do not become hover",async({page})=>{
   for(const width of [320,390,768,1440]){

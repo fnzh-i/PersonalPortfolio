@@ -166,14 +166,12 @@ test("all built routes have exactly one consistent title, description, canonical
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
-test("Vercel runs metadata generation and keeps API routes outside the SPA fallback", async () => {
+test("Vercel serves known route metadata and leaves unknown/API routes to real 404 handling", async () => {
   const config = JSON.parse(await readFile(new URL("../vercel.json", import.meta.url), "utf8"));
   const pkg = JSON.parse(await readFile(new URL("../package.json", import.meta.url), "utf8"));
   assert.equal(config.buildCommand, "npm run build");
   assert.equal(config.outputDirectory, "dist");
   assert.match(pkg.scripts.build, /node scripts\/metadata.mjs/);
   assert.equal(config.rewrites.find((r: { source: string }) => r.source === "/about").destination, "/about/index.html");
-  const fallback = config.rewrites.at(-1);
-  assert.match(fallback.source, /\(\?!api/);
-  assert.equal(fallback.destination, "/index.html");
+  assert.ok(config.rewrites.every((r: {source:string;destination:string}) => r.destination !== "/index.html" && !r.source.includes("api")));
 });

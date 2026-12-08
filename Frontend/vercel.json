@@ -6,8 +6,7 @@
     { "source": "/skills", "destination": "/skills/index.html" },
     { "source": "/stack", "destination": "/stack/index.html" },
     { "source": "/projects", "destination": "/projects/index.html" },
-    { "source": "/projects/:id", "destination": "/projects/:id/index.html" },
-    { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
+    { "source": "/projects/:id", "destination": "/projects/:id/index.html" }
   ],
   "headers": [
     {

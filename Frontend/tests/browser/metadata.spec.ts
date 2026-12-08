@@ -34,7 +34,7 @@ test("client navigation and history preserve exact route metadata and restore th
   }
   await page.evaluate(() => { window.history.pushState({}, "", "/removed-page"); window.dispatchEvent(new PopStateEvent("popstate")); });
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
-  await page.getByRole("link", { name: /Return home/ }).click();
+  await page.getByRole("link", { name: /RETURN TO REALITY/ }).click();
   await expect(page).toHaveTitle(HOME_TITLE);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
   await expect(page.locator("#project-structured-data")).toHaveCount(0);
