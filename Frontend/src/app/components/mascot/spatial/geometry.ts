@@ -3,11 +3,11 @@ export type NavigationMode='locked'|'preferred'|'dynamic'|'fallback';
 export type Candidate={point:Point;size:number;score:number;source:'anchor'|'dynamic'|'current'};
 export const spatialConfig={cell:20,dwellMs:10000,exploreMs:30000,improvement:1.15,clearance:12};
 export function policy(id:string):NavigationMode {
-  return id==='selected-work-home'?'locked':id.startsWith('experience-')?'dynamic':'preferred';
+  return (id==='selected-work-home'||id==='portrait')?'locked':id.startsWith('experience-')?'dynamic':'preferred';
 }
 export function sizes(width:number,id:string):number[]{
   if(id==='selected-work-home')return [width<=600?64:80];
-  if(id==='portrait')return width<=600?[64,56,48]:[80,68,56];
+  if(id==='portrait')return width<=600?[64]:[80];
   if(id==='404')return width<=600?[180,64,48]:[210,80,60];
   return width<480?[56,48]:width<1024?[60,48]:[80,68,56];
 }

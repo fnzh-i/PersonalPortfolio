@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { occupancy, destinations, safe, trajectorySafe, policy, sizes, envelope } from '../src/app/components/mascot/spatial/geometry.ts';
 const region={x:0,y:0,width:500,height:400};
 test('hybrid policies lock Selected Work and allow row whitespace discovery',()=>{
- assert.equal(policy('selected-work-home'),'locked');assert.equal(policy('experience-education'),'dynamic');assert.equal(policy('contact-final'),'preferred');assert.deepEqual(sizes(390,'selected-work-home'),[64]);assert.equal(sizes(320,'contact-final').at(-1),48);
+ assert.equal(policy('selected-work-home'),'locked');assert.equal(policy('portrait'),'locked');assert.deepEqual(sizes(390,'portrait'),[64]);assert.deepEqual(sizes(1440,'portrait'),[80]);assert.equal(policy('experience-education'),'dynamic');assert.equal(policy('contact-final'),'preferred');assert.deepEqual(sizes(390,'selected-work-home'),[64]);assert.equal(sizes(320,'contact-final').at(-1),48);
 });
 test('complete envelope protects status dot, wake and animation beyond body center',()=>{
  assert.equal(safe({x:50,y:50},80,region,[{x:129,y:42,width:12,height:12}]),false);

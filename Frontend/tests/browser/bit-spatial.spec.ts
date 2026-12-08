@@ -15,10 +15,10 @@ for(const [width,height] of viewports)test(`ASN validates real geometry at ${wid
    const e=document.querySelector<HTMLElement>('.bit-companion')!,b=e.getBoundingClientRect(),d=(window as unknown as {spatial:{map:{hard:{x:number;y:number;width:number;height:number}[];viewport:{x:number;y:number;width:number;height:number}};selected:unknown;mode:string;duration:number}}).spatial;
    const visible=getComputedStyle(e).visibility==='visible',envelope={x:b.x-4,y:b.y-12,width:b.width+8,height:b.height+16},v=d.map.viewport;
    const hits=d.map.hard.filter(o=>envelope.x<o.x+o.width&&envelope.x+envelope.width>o.x&&envelope.y<o.y+o.height&&envelope.y+envelope.height>o.y);
-   return {visible,hits,placement:e.dataset.placement,mode:d.mode,size:b.width,selected:!!d.selected,duration:d.duration,contained:envelope.x>=v.x&&envelope.y>=v.y&&envelope.x+envelope.width<=v.x+v.width+.1&&envelope.y+envelope.height<=v.y+v.height+.1};
+   return {visible,hits,placement:e.dataset.placement,holding:e.dataset.holding==='true',mode:d.mode,size:b.width,selected:!!d.selected,duration:d.duration,contained:envelope.x>=v.x&&envelope.y>=v.y&&envelope.x+envelope.width<=v.x+v.width+.1&&envelope.y+envelope.height<=v.y+v.height+.1};
   });results.push({id,...state});
   if(state.visible){expect(state.hits).toEqual([]);expect(state.contained).toBeTruthy();expect(state.selected).toBeTruthy();}
-  if(id==='selected-work-home'&&state.visible){expect(state.placement).toBe(id);expect(state.mode).toBe('locked');const a=await page.locator(`[data-bit-anchor="${id}"]`).boundingBox(),b=await page.locator('.bit-companion').boundingBox();expect(b!.x).toBeCloseTo(a!.x+Math.max(4,(a!.width-b!.width)/2),1);}
+  if(id==='selected-work-home'&&state.visible&&!state.holding){expect(state.placement).toBe(id);expect(state.mode).toBe('locked');const a=await page.locator(`[data-bit-anchor="${id}"]`).boundingBox(),b=await page.locator('.bit-companion').boundingBox();expect(b!.x).toBeCloseTo(a!.x+Math.max(4,(a!.width-b!.width)/2),1);}
  }
  expect(results.filter(r=>r.visible).length).toBeGreaterThanOrEqual(3);await expect(page.locator('.bit-companion')).toHaveCount(1);
  await test.info().attach('spatial-results',{body:JSON.stringify(results,null,2),contentType:'application/json'});
@@ -48,7 +48,7 @@ test('rapid scrolling, font scaling and orientation retain one safe companion wi
 test('accepted real-page trajectory stays clear at every animation frame and interruption settles',async({page})=>{
  await page.setViewportSize({width:1920,height:1080});await page.goto('/?bit-spatial');
  await page.evaluate(()=>{document.addEventListener('bit:spatial-debug',e=>{(window as unknown as {spatial:unknown}).spatial=(e as CustomEvent).detail;});});
- await page.locator('[data-bit-anchor="experience-crowdsource"]').evaluate(e=>e.closest('article')!.scrollIntoView({block:'center',behavior:'instant'}));await page.waitForTimeout(500);
+ await page.locator('[data-bit-anchor="experience-crowdsource"]').evaluate(e=>e.closest('article')!.scrollIntoView({block:'center',behavior:'instant'}));await expect(page.locator('.bit-companion')).toHaveAttribute('data-placement','experience-crowdsource');await expect(page.locator('.bit-companion')).toHaveAttribute('data-travel','resting');
  const choices=await page.evaluate(()=>{
   const d=(window as unknown as {spatial:{candidates:{point:{x:number;y:number};size:number}[]}}).spatial,e=document.querySelector('.bit-companion')!.getBoundingClientRect();
   return d.candidates.map((c,i)=>({i,distance:Math.hypot(c.point.x-e.x,c.point.y-e.y)})).filter(c=>c.distance>24).sort((a,b)=>a.distance-b.distance).slice(0,40);
@@ -83,7 +83,7 @@ test('visual viewport zoom keeps destination inside visible safe bounds',async({
 });
 
 test('open mobile menu suspends placement until it closes',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.goto('/');const bit=page.locator('.bit-companion');await expect(bit).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.goto('/');await page.locator('.hero-portrait-media').evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));const bit=page.locator('.bit-companion');await expect(bit).toBeVisible();
  await page.getByRole('button',{name:'Menu +',exact:true}).click();await expect(bit).toBeHidden();
  await page.getByRole('button',{name:'Close −',exact:true}).click();await expect(bit).toBeVisible();await expect(bit).toHaveAttribute('data-travel','resting');
 });
