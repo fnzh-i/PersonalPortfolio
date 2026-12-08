@@ -1,5 +1,7 @@
 # BIT contextual jumping
 
+Navigation policy, collision validation, adaptive placement and blocked-path fallbacks are now described in [Adaptive spatial navigation](bit-spatial-navigation.md). The retained rig and jump-phase details below remain relevant.
+
 One persistent mascot moves between section-relative landing spots. The original vector rig, visitor expression cycle, shared presence/audio integrations, and approved Selected Work geometry are preserved. No dependencies or sounds were added.
 
 | Anchor | Placement | Arrival expression |

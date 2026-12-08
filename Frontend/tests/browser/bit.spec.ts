@@ -33,7 +33,7 @@ test("responsive placement reserves space and touch taps do not become hover",as
   for(const width of [320,390,768,1440]){
     await page.setViewportSize({width,height:900});await page.goto('/');const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement',/portrait|selected-work-home|technical-capabilities-heading/);
     const box=await mascot.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
-    const size=await mascot.locator('button.bit-button').boundingBox();expect(size!.width).toBe(width<=600?64:80);
+    const size=await mascot.locator('button.bit-button').boundingBox();expect(width<=600?[64,56,48]:width<1024?[80,68,60,56,48]:[80,68,56]).toContain(size!.width);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
 });
@@ -66,7 +66,7 @@ test("touch activation keeps scrolling native and respects OS reduced motion",as
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});const page=await context.newPage();
   await page.route('https://api.lanyard.rest/**',r=>r.abort());await page.routeWebSocket('wss://api.lanyard.rest/socket',s=>s.close());
   await page.goto('/');const button=page.locator('.bit-button');await button.scrollIntoViewIfNeeded();await button.tap();await expect(button.locator('svg')).toHaveAttribute('data-expression','surprised');await expect(button.locator('svg')).toHaveAttribute('data-motion','reduced');
-  const box=await button.boundingBox();expect(box!.width).toBe(64);expect(await button.evaluate(e=>getComputedStyle(e).touchAction)).toBe('manipulation');
+  const box=await button.boundingBox();expect([64,56,48]).toContain(box!.width);expect(await button.evaluate(e=>getComputedStyle(e).touchAction)).toBe('manipulation');
   await context.close();
 });
 
@@ -107,9 +107,9 @@ test("BIT follows every scroll section and internal page, and deliberate presses
 });
 
 
-test("BIT starts on the marked FIG. 01 shoulder, then follows the scroll",async({page})=>{
+test("BIT uses safe introduction whitespace when the portrait anchor is obstructed, then follows the scroll",async({page})=>{
   await page.setViewportSize({width:1440,height:900});await page.goto('/');const mascot=page.locator('.bit-companion');await expect(mascot).toHaveAttribute('data-placement','portrait');
-  const bit=await mascot.boundingBox(),photo=await page.locator('.hero-portrait-media').boundingBox();expect(bit!.x).toBeGreaterThan(photo!.x+photo!.width*.6);expect(bit!.x+bit!.width).toBeLessThan(photo!.x+photo!.width);expect(bit!.y+bit!.height).toBeGreaterThan(photo!.y+photo!.height*.6);expect(bit!.y+bit!.height).toBeLessThan(photo!.y+photo!.height*.8);expect(bit!.y+bit!.height).toBeLessThan(photo!.y+photo!.height+4);
+  const bit=await mascot.boundingBox(),photo=await page.locator('.hero-portrait-media').boundingBox();expect(bit!.x<photo!.x+photo!.width&&bit!.x+bit!.width>photo!.x&&bit!.y<photo!.y+photo!.height&&bit!.y+bit!.height>photo!.y).toBeFalsy();
   await page.locator('#capabilities').evaluate(e=>e.scrollIntoView({behavior:'instant'}));await expect(mascot).toBeVisible();await expect(mascot).not.toHaveAttribute('data-placement','portrait');
 });
 
