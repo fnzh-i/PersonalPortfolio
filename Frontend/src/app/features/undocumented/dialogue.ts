@@ -4,6 +4,7 @@ import { config, rarityWeights } from './config.ts';
 export type Rarity=keyof typeof rarityWeights;
 export type Dialogue={id:string;trigger:Trigger;text:string;rarity:Rarity;expression:Expression;durationMs:number;priority:number};
 const content:Record<Trigger,{expression:Expression;lines:string[]}>={
+  music:{expression:'listening',lines:['Currently vibing. Please do not disturb.','Executing dance.exe.','Professionally engineered. Questionably choreographed.','No headphones. Just vibes.','I would dance harder, but I have no legs.']},
   click:{expression:'focused',lines:["I'm a bit, not a button.",'Personal space is a feature, you know.',"That's enough input for today.",'I can feel your enthusiasm. Unfortunately.','Please stop running the same test.',"Clicking harder won't improve performance.",'Your persistence has been documented.']},
   hover:{expression:'curious',lines:['Yes, I work here.','Hello, fellow process.',"I'm the unpaid intern.","I'm mostly SVG and ambition.",'Four vector elements. Infinite responsibilities.','Curiosity detected.',"No, I'm not a chatbot."]},
   idle:{expression:'sleepy',lines:['Still compiling your thoughts?','Awaiting human input...',"I'll just be here. Existing.",'The cursor has gone suspiciously quiet.','Entering low-power mode.',"Take your time. I'm not billing by the hour."]},

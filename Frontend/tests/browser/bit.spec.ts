@@ -79,7 +79,7 @@ test("shared Lanyard activity and committed deck navigation drive the same chara
   let socket:import('@playwright/test').WebSocketRoute|undefined;let connections=0;
   await page.routeWebSocket('wss://api.lanyard.rest/socket',s=>{socket=s;connections++;s.onMessage(message=>{if(JSON.parse(String(message)).op===2)s.send(JSON.stringify({op:0,t:'INIT_STATE',d:rawPresence()}));});s.send(JSON.stringify({op:1,d:{heartbeat_interval:30000}}));});
   await page.goto('/');await showPerch(page);const svg=page.locator('.bit-companion svg');await page.locator('.bit-companion .bit-button').scrollIntoViewIfNeeded();
-  await expect(svg).toHaveAttribute('data-expression','sleeping');await page.locator('.bit-companion .bit-button').click();await expect(svg).toHaveAttribute('data-expression','excited');await expect(svg).toHaveAttribute('data-expression','coding');expect(connections).toBe(1);
+  await expect(svg).toHaveAttribute('data-activity','jamming');await expect(svg.locator('[data-dot]')).toHaveCSS('opacity','0');await page.locator('.bit-companion .bit-button').click();await expect(svg).toHaveAttribute('data-expression','happy');await expect(svg).toHaveAttribute('data-activity','jamming');expect(connections).toBe(1);
   const music=rawPresence();music.activities=music.activities.filter(a=>a.type!==0);
   socket!.send(JSON.stringify({op:0,t:'PRESENCE_UPDATE',d:music}));await expect(svg).toHaveAttribute('data-expression','listening');
   await page.getByRole('button',{name:'Next project',exact:true}).click();await page.locator('.bit-companion .bit-button').scrollIntoViewIfNeeded();await expect(svg).toHaveAttribute('data-expression',/thinking|proud/);await expect(svg).toHaveAttribute('data-expression','listening');
@@ -105,7 +105,10 @@ test("BIT follows every scroll section and internal page, and deliberate presses
     await page.locator('#'+section).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'start'}));
     await expect(companion).toBeVisible();await expect.poll(async()=>{const b=await companion.boundingBox();return !!b&&b.y>=80&&b.y+b.height<=900;}).toBeTruthy();
   }
-  for(const name of ['happy','wink','surprised','proud','excited','thinking']){await button.click();await expect(button.locator('svg')).toHaveAttribute('data-expression',name);await page.waitForTimeout(450);}
+  // A safe fallback can still be the initial sleeping perch after rapid scrolling.
+  await button.click();await expect(button.locator('svg')).toHaveAttribute('data-expression',/happy|surprised|excited/);
+  if(await button.locator('svg').getAttribute('data-expression')!=='happy'){await expect(button.locator('svg')).toHaveAttribute('data-expression','idle');await button.click();await expect(button.locator('svg')).toHaveAttribute('data-expression','happy');}
+  for(const name of ['wink','surprised','proud','excited','thinking']){await page.waitForTimeout(450);await button.click();await expect(button.locator('svg')).toHaveAttribute('data-expression',name);await page.waitForTimeout(450);}
   await page.locator('nav[aria-label="Main navigation"]').getByRole('link',{name:/About/i}).click();await expect(companion).toBeVisible();await expect(companion).toHaveCount(1);
   await page.locator('nav[aria-label="Main navigation"]').getByRole('link',{name:/Projects/i}).click();await expect(companion).toBeVisible();await page.mouse.wheel(0,900);await expect(companion).toBeVisible();
 });

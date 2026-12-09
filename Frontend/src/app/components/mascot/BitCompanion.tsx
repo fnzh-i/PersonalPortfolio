@@ -3,6 +3,7 @@ import { useLocation } from "react-router";
 import { useInterfaceSound } from "../../context/sound";
 import { getLanyardClient } from "../../services/lanyardClient";
 import { PRESENCE_CONFIG } from "../../config/presence";
+import { musicSession } from "../../services/musicRhythm";
 import { presenceActivity, type Expression } from "./bitEngine";
 import { neutralLocomotion } from "./bitJump";
 import useBitMovement from "./useBitMovement";
@@ -21,7 +22,7 @@ export default function BitCompanion() {
   const [notFound,setNotFound]=useState(false);
   const client=getLanyardClient(PRESENCE_CONFIG.enabled?PRESENCE_CONFIG.userId:"");
   useEffect(()=>client.subscribe(()=>{}),[client]);
-  const activity=useCallback(()=>presenceActivity(client.getSnapshot(),Date.now()),[client]);
+  const activity=useCallback(()=>musicSession(client.getSnapshot(),Date.now())?"jamming":presenceActivity(client.getSnapshot(),Date.now()),[client]);
   const pulse=useCallback((listener:()=>void)=>rail?.onWake(listener)??(()=>{}),[rail]);
   useBitMovement(dock,pathname,pathname==="/__bit",false,locomotionRef,handleRef);
   useEffect(()=>{
