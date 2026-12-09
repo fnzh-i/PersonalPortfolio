@@ -58,3 +58,23 @@ test('jump laboratory interrupts and resumes the same persistent jam without sho
  await expect.poll(()=>svg.locator('[data-jam-note]').evaluateAll(es=>es.some(e=>Number(e.getAttribute('opacity'))>0))).toBe(true);
  await page.screenshot({path:'../previews/bit-jam/jump-lab.png'});
 });
+
+test('musical notes have clean open stems, a curved flag and a separate narrow beam',async({page})=>{
+ await page.goto('/__bit');await page.getByRole('button',{name:'Start simulated music'}).click();
+ const svg=page.locator('.bit-stage svg'),notes=svg.locator('[data-jam-note]');
+ await expect(notes).toHaveCount(5);
+ for(const stem of await notes.locator('[data-note-stem]').all()){
+  await expect(stem).toHaveAttribute('fill','none');await expect(stem).toHaveCSS('stroke-width','1.6px');
+ }
+ await expect(notes.nth(0).locator('[data-note-flag]')).toHaveAttribute('d',/C/);
+ await expect(notes.nth(1).locator('[data-note-beam]')).toHaveCount(1);
+ await expect(notes.nth(2).locator('[data-note-flag],[data-note-beam]')).toHaveCount(0);
+ await page.getByLabel('Lab appearance').selectOption('dark');await page.evaluate(()=>scrollTo(0,0));
+ await expect(notes.first()).toHaveCSS('color','rgb(120, 147, 255)');
+ await expect.poll(()=>notes.evaluateAll(es=>es.filter(e=>Number(e.getAttribute('opacity'))>.3).length)).toBeGreaterThan(1);
+ const b=await svg.boundingBox();await mkdir('../previews/bit-jam',{recursive:true});
+ await page.screenshot({path:'../previews/bit-jam/refined-notes-dark.png',clip:{x:b!.x-20,y:b!.y-70,width:b!.width+40,height:b!.height+90}});
+ await page.getByLabel('Lab appearance').selectOption('light');await page.evaluate(()=>scrollTo(0,0));
+ await expect(notes.first()).toHaveCSS('color','rgb(35, 69, 232)');
+ await page.screenshot({path:'../previews/bit-jam/refined-notes-light.png',clip:{x:b!.x-20,y:b!.y-70,width:b!.width+40,height:b!.height+90}});
+});

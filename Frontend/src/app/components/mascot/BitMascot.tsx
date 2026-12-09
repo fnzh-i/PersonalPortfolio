@@ -211,7 +211,9 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
     <ellipse data-perch-shadow cx="70" cy="126" rx="36" ry="4" opacity="0" className="bit-perch-shadow"/>
     <g data-body><rect x="20" y="20" width="100" height="100" rx="22" className="bit-body" />
       <g data-face className="bit-face">{[p.left,p.right].map((eye,i)=><g key={i}><path data-eye d={path(eye.points)} strokeWidth={eye.width}/><path data-extra d={path(eye.extra)} opacity="0" strokeWidth="6"/></g>)}</g>
-    </g>{[0].map(i=><text key={i} data-sleep-symbol x="76" y="26" opacity="0" className="bit-sleep-symbol">Zzz...</text>)}{[0,1,2,3,4].map(i=><g key={`note-${i}`} data-jam-note opacity="0" className="bit-jam-note"><path d={i%3===1?"M0 0V-14L12 -17V-3M0 -11L12 -14":i%3===2?"M0 0V-16":"M0 0V-16L7 -12"}/><ellipse cx="-3" cy="0" rx="3" ry="2"/>{i%3===1&&<ellipse cx="9" cy="-3" rx="3" ry="2"/>}</g>)}<circle data-dot cx="120" cy="20" r="7" className="bit-dot"/>
+    </g>{[0].map(i=><text key={i} data-sleep-symbol x="76" y="26" opacity="0" className="bit-sleep-symbol">Zzz...</text>)}{[0,1,2,3,4].map(i=><g key={`note-${i}`} data-jam-note opacity="0" className="bit-jam-note"><path data-note-stem d={i%3===1?"M0 0V-17M12 -3V-20":"M0 0V-17"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+      {i%3===1?<path data-note-beam d="M0 -17L12 -20V-16.5L0 -13.5Z"/>:i%3===0?<path data-note-flag d="M0 -17C1.5 -13 7 -13 7 -9C7 -6.8 5.8 -5.2 4.5 -4C6.2 -7.5 4.5 -9.5 0 -11Z"/>:null}
+      <ellipse cx="-3" cy="0" rx="3.6" ry="2.35" transform="rotate(-22 -3 0)"/>{i%3===1&&<ellipse cx="9" cy="-3" rx="3.6" ry="2.35" transform="rotate(-22 9 -3)"/>}</g>)}<circle data-dot cx="120" cy="20" r="7" className="bit-dot"/>
   </svg>;
   return decorative?<span className="bit-art" aria-hidden="true">{visual}</span>:<button type="button" className="bit-button" aria-label="Say hello to BIT, the digital companion" title="Press to change BIT’s expression">{visual}</button>;
 }
