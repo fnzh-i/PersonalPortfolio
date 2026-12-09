@@ -1,5 +1,5 @@
 import type { Expression } from '../../components/mascot/bitEngine';
-export type Trigger = 'click'|'hover'|'idle'|'scroll'|'upward'|'theme'|'footer'|'offline'|'online'|'project'|'selection'|'midnight'|'shake'|'konami'|'hire'|'copy'|'terminal'|'not-found';
+export type Trigger = 'music'|'click'|'hover'|'idle'|'scroll'|'upward'|'theme'|'footer'|'offline'|'online'|'project'|'selection'|'midnight'|'shake'|'konami'|'hire'|'copy'|'terminal'|'not-found';
 export type Interaction =
   | {type:'dialogue'; trigger:Trigger; force?:boolean; rarity?:'common'|'uncommon'|'rare'|'legendary'}
   | {type:'reaction'; expression:Expression; action?:'sleep'|'wake'}

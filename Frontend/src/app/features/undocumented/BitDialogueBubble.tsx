@@ -13,7 +13,7 @@ export default function BitDialogueBubble({handleRef,dock}:{handleRef:React.RefO
     const scroll=()=>{lastScroll=performance.now();setDialogue(null);current=null;};
     const unsubscribe=subscribe(event=>{
       if(event.type==='reaction'){
-        if(event.action==='sleep')handleRef.current?.context('sleeping',12000);else if(event.action==='wake'){handleRef.current?.wake();handleRef.current?.context('waking',800);}else if(achievementStore.state.preferences.animations||event.expression!=='excited')handleRef.current?.context(event.expression,1200);return;
+        if(event.action==='sleep'){handleRef.current?.sleep();handleRef.current?.context('sleeping',12000);}else if(event.action==='wake'){handleRef.current?.wake();handleRef.current?.context('waking',800);}else if(achievementStore.state.preferences.animations||event.expression!=='excited')handleRef.current?.context(event.expression,1200);return;
       }
       if(event.type!=='dialogue')return;
       const blocked=()=>document.hidden||isEditing(document.activeElement)||!!document.querySelector('dialog[open],[role="dialog"],[role="tooltip"],[role="menu"]');

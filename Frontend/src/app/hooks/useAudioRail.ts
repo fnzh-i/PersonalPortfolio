@@ -4,7 +4,8 @@ import { audioRailConfig as config, frequencyRanges, smoothIntensity, ambientInt
 
 import { getLanyardClient } from "../services/lanyardClient";
 import { PRESENCE_CONFIG } from "../config/presence";
-import { spotifyAmbientActive } from "../services/railSpotify";
+import { musicClock, musicSession } from "../services/musicRhythm";
+const musicActive = (snapshot:Parameters<typeof musicSession>[0], now:number)=>spotifyAmbientConfig.enabled && !!musicSession(snapshot,now);
 
 export default function useAudioRail(ref: RefObject<HTMLElement | null>, enabled: boolean, count: number) {
   const { rail } = useInterfaceSound();
@@ -37,7 +38,8 @@ export default function useAudioRail(ref: RefObject<HTMLElement | null>, enabled
       const data = rail.read();
       if (data && !ranges.length) ranges = frequencyRanges(visuals.length, data.sampleRate, data.frequency.length);
       const amplitude = data ? Math.min(1, Math.sqrt(Math.max(0, (data.rms - config.silenceThreshold) * 8))) : 0;
-      const listening = spotifyAmbientActive(presence.getSnapshot(), Date.now());
+      const listening = musicActive(presence.getSnapshot(), Date.now());
+      const rhythm = musicClock.read(Date.now());
       const fade = listening ? spotifyAmbientConfig.fadeInMs : spotifyAmbientConfig.fadeOutMs;
       ambient += ((listening ? 1 : 0) - ambient) * (1 - Math.exp(-Math.min(elapsed, 64) / fade));
       if (!listening && ambient < 0.001) ambient = 0;
@@ -54,7 +56,7 @@ export default function useAudioRail(ref: RefObject<HTMLElement | null>, enabled
           }
           energy = (0.6 * peak + 0.4 * energy / (end - start)) * amplitude;
         }
-        const procedural = ambientIntensity(index, visuals.length, time) * ambient * spotifyAmbientConfig.maxExpansionPx / config.maxExpansionPx;
+        const procedural = ambientIntensity(index, visuals.length, rhythm.beat * 1000 * Math.PI * 2 / 2.1) * ambient * spotifyAmbientConfig.maxExpansionPx / config.maxExpansionPx;
         const distance = Math.abs(index - center);
         const localTime = time - pulseTime - distance * config.neighborDelayMs;
         const impulse = distance <= config.pulseRadius && localTime >= 0
@@ -87,12 +89,12 @@ export default function useAudioRail(ref: RefObject<HTMLElement | null>, enabled
     }
     const unsubscribe = rail.onWake(wake);
     const unsubscribePresence = presence.subscribe(() => wake());
-    const visibility = () => { if (!allowed()) reset(); else if (rail.monitoring || spotifyAmbientActive(presence.getSnapshot(), Date.now())) wake(); };
+    const visibility = () => { if (!allowed()) reset(); else if (rail.monitoring || musicActive(presence.getSnapshot(), Date.now())) wake(); };
     document.addEventListener("visibilitychange", visibility);
     motion.addEventListener("change", visibility);
     visible.addEventListener("change", visibility);
     coarse.addEventListener("change", visibility);
-    if (rail.monitoring || spotifyAmbientActive(presence.getSnapshot(), Date.now())) wake();
+    if (rail.monitoring || musicActive(presence.getSnapshot(), Date.now())) wake();
     return () => {
       reset(); unsubscribe(); unsubscribePresence(); document.removeEventListener("visibilitychange", visibility);
       motion.removeEventListener("change", visibility); visible.removeEventListener("change", visibility); coarse.removeEventListener("change", visibility);

@@ -2,7 +2,7 @@ import type { PresenceSnapshot } from "../../types/lanyard.ts";
 
 export const expressions = ["idle", "curious", "happy", "excited", "wink", "thinking", "coding", "listening", "surprised", "confused", "sleepy", "sleeping", "error", "focused", "proud", "waking"] as const;
 export type Expression = typeof expressions[number];
-export type Activity = "idle" | "coding" | "listening" | "focused" | "sleepy" | "sleeping";
+export type Activity = "idle" | "coding" | "listening" | "focused" | "sleepy" | "sleeping" | "jamming";
 export const priority: Record<Expression, number> = { error:100, waking:95, excited:90, happy:85, proud:85, surprised:80, wink:75, curious:70, confused:70, thinking:65, focused:60, coding:55, listening:50, sleepy:30, sleeping:20, idle:10 };
 // Each eye always has the same cubic topology, plus a growing auxiliary stroke.
 export type Eye = { points: number[]; width: number; extra: number[]; opacity: number };
@@ -62,9 +62,9 @@ export class BitController {
   }
   resolve(now:number,activity:Activity):Expression {
     const idle=now-this.lastInteraction;
-    this.activity=idle>=90000?"sleeping":idle>=45000?"sleepy":activity;
+    this.activity=activity==="jamming"?"jamming":idle>=90000?"sleeping":idle>=45000?"sleepy":activity;
     if(this.reaction && now>=this.reaction.until) this.reaction=null;
-    return this.reaction?.expression ?? this.activity;
+    return this.reaction?.expression ?? (this.activity==="jamming"?"listening":this.activity);
   }
 }
 export function presenceActivity(snapshot:PresenceSnapshot,now:number):Activity {
