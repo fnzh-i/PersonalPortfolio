@@ -1,10 +1,11 @@
+import type { JamSettings } from "./bitJam";
 import { useEffect, useRef, useState } from "react";
 import BitMascot, { type BitHandle } from "./BitMascot";
 import { bitAnchors, type BitAnchorId } from "./bitAnchors";
 import { BitJump, jumpCurve, neutralLocomotion, type JumpOptions } from "./bitJump";
 
 const destinations=bitAnchors.filter(a=>!['portrait','about-rest','404'].includes(a.id));
-export default function BitJumpLab(){
+export default function BitJumpLab({jam}:{jam?:JamSettings}){
   const [destination,setDestination]=useState<BitAnchorId>('selected-work-home');
   const [settings,setSettings]=useState<JumpOptions>({speed:1,height:1,anticipation:.1,landing:.09,damping:26});
   const [debug,setDebug]=useState(true),[reduced,setReduced]=useState(false);
@@ -56,7 +57,7 @@ export default function BitJumpLab(){
     <div ref={mapRef} className="bit-jump-map" data-debug={debug}>
       <svg className="bit-jump-path" aria-hidden="true"><path ref={pathRef}/></svg>
       {destinations.map(d=><div key={d.id} className="bit-jump-cell"><span data-lab-anchor={d.id} className="bit-jump-safe"/><span>{d.id.replace('experience-','')}</span></div>)}
-      <div ref={avatarRef} className="bit-jump-avatar"><BitMascot handleRef={handleRef} locomotionRef={locomotionRef} settings={{reduced}}/></div>
+      <div ref={avatarRef} className="bit-jump-avatar"><BitMascot handleRef={handleRef} locomotionRef={locomotionRef} settings={{reduced,jam}}/></div>
     </div>
   </section>;
 }
