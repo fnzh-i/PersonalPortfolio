@@ -1,3 +1,4 @@
+import FluidText from "./fluid/FluidText";
 import { Link } from "react-router";
 import { capabilities } from "./data/capabilities";
 export default function Capabilities() {
@@ -9,8 +10,8 @@ export default function Capabilities() {
             0{i + 1}
             <span aria-hidden="true">↗</span>
           </span>
-          <h3>{item.title}</h3>
-          <p>{item.description}</p>
+          <FluidText as="h3" mode="word">{item.title}</FluidText>
+          <FluidText as="p" mode="line">{item.description}</FluidText>
           <ul className="tool-list">
             {item.tools.map((tool) => (
               <li key={tool}>{tool}</li>

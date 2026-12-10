@@ -12,7 +12,7 @@ export function scanSpatialMap():SpatialMap {
   const hard:Box[]=[],soft:Box[]=[],restricted:Box[]=[],perch:Box[]=[];
   const dense='[data-bit-obstacle="hard"],[data-bit-restricted],.project-card,.deck-stage,.site-header,.nav-bar,.mobile-nav,.scroll-rail,button,a,input,textarea,select,summary,img,video,iframe,canvas,[role="tooltip"],[role="dialog"],[role="menu"],dialog';
   const ignored='.bit-motion-viewport,[data-bit-ignore="true"],[data-bit-obstacle="soft"],.sr-only,[inert],[hidden]';
-  const visible=(node:Element)=>!node.closest(ignored)&&node.checkVisibility({visibilityProperty:true,opacityProperty:true});
+  const visible=(node:Element)=>!node.closest(ignored)&&node.checkVisibility({visibilityProperty:true,opacityProperty:!node.closest('.fluid-source')});
   for(const node of document.querySelectorAll(dense)){
     if(!visible(node)||(node.parentElement?.closest(dense)&&!node.matches('[role="tooltip"]')))continue;
     let b=box(node);

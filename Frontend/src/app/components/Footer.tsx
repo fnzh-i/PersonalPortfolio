@@ -1,3 +1,4 @@
+import FluidText from "./fluid/FluidText";
 import { TAGLINE } from "../features/undocumented/config";
 import { Link } from "react-router";
 import { navigation } from "./data/navigation";
@@ -21,7 +22,7 @@ export default function Footer() {
           </Link>
         ))}
       </nav>
-      <p className="footer-tagline">{TAGLINE}</p>
+      <FluidText as="p" mode="block" className="footer-tagline">{TAGLINE}</FluidText>
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} FN.SH</span>
         <span>MAKATI, PHILIPPINES</span>

@@ -1,0 +1,13 @@
+import { chromium } from '@playwright/test';
+const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_PATH});
+const out=new URL('../../previews/fluid-typography/',import.meta.url).pathname;
+const context=await browser.newContext({viewport:{width:1440,height:1000},recordVideo:{dir:out,size:{width:1440,height:1000}}});
+const page=await context.newPage();
+page.on('pageerror',e=>console.log('PAGEERROR',e.message));page.on('console',m=>{if(m.type()==='error')console.log(m.text());});
+await page.route('**/api/github',r=>r.fulfill({status:503,json:{}}));await page.route('https://api.lanyard.rest/**',r=>r.fulfill({status:503,json:{}}));await page.routeWebSocket('wss://api.lanyard.rest/socket',s=>s.close());
+await page.goto('http://127.0.0.1:5173/__fluid');await page.evaluate(()=>document.fonts.ready);await page.locator('.section').first().scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Replay',exact:true}).evaluate(button=>button.click());
+console.log('lab',await page.locator('.section h2').first().evaluate(n=>({state:n.dataset.fluidState,layers:n.querySelectorAll('.fluid-layer').length})));
+await page.waitForTimeout(350);await page.screenshot({path:out+'lab-motion.png'});await page.waitForTimeout(1800);await page.screenshot({path:out+'lab-settled.png'});
+await page.locator('.activity-stats').scrollIntoViewIfNeeded();await page.getByLabel('Number',{exact:true}).evaluate(input=>{const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'35.96');input.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForTimeout(300);await page.screenshot({path:out+'reels-motion.png'});await page.waitForTimeout(1300);await page.getByRole('button',{name:'Replace text',exact:true}).click();await page.waitForTimeout(1600);
+await page.goto('http://127.0.0.1:5173/');await page.evaluate(()=>document.fonts.ready);await page.reload({waitUntil:'domcontentloaded'});await page.waitForTimeout(650);await page.screenshot({path:out+'hero-motion.png'});console.log('hero',await page.locator('.hero h1').evaluate(n=>({state:n.dataset.fluidState,layers:n.querySelectorAll('.fluid-layer').length})));
+await page.waitForTimeout(1800);await page.screenshot({path:out+'hero-settled.png'});const video=page.video();await context.close();await video.saveAs(out+'playback.webm');await browser.close();
