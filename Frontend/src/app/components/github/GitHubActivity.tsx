@@ -1,3 +1,4 @@
+import FluidNumber from "../fluid/FluidNumber";
 import { useEffect, useState } from "react";
 import { contributionStreaks, type ActivityData } from "../../services/github";
 import ContributionHeatmap from "./ContributionHeatmap";
@@ -113,26 +114,26 @@ export default function GitHubActivity() {
               {data.calendar && (
                 <div>
                   <dt>CONTRIBUTIONS / DISPLAYED PERIOD</dt>
-                  <dd>{data.calendar.totalContributions.toLocaleString()}</dd>
+                  <dd><FluidNumber value={data.calendar.totalContributions} /></dd>
                 </div>
               )}
               <div>
                 <dt>PUBLIC ORIGINAL REPOSITORIES</dt>
-                <dd>{data.repositoriesAvailable === false ? "Unavailable" : data.publicRepositories}</dd>
+                <dd>{data.repositoriesAvailable === false ? "Unavailable" : <FluidNumber value={data.publicRepositories} delayMs={70} />}</dd>
               </div>
               {data.calendar && (
                 <>
                   <div>
                     <dt>CURRENT STREAK / UTC DAYS</dt>
                     <dd>
-                      {streaks.current}
+                      <FluidNumber value={streaks.current} delayMs={140} />
                       <span className="sr-only"> days</span>
                     </dd>
                   </div>
                   <div>
                     <dt>LONGEST STREAK / DISPLAYED PERIOD</dt>
                     <dd>
-                      {streaks.longest}
+                      <FluidNumber value={streaks.longest} delayMs={210} />
                       <span className="sr-only"> days</span>
                     </dd>
                   </div>

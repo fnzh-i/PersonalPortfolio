@@ -1,3 +1,4 @@
+import FluidText from "./fluid/FluidText";
 import { Link } from "react-router";
 import BitAnchor from "./mascot/BitAnchor";
 import FeaturedProjects from "./FeaturedProjects";
@@ -21,14 +22,14 @@ export default function Portfolio() {
         </div>
         <div className="hero-grid">
           <div className="hero-copy">
-            <p className="eyebrow hero-intro">Hello, I’m</p>
-            <h1>
+            <FluidText as="p" mode="block" trigger="mount" delayMs={100} className="eyebrow hero-intro">Hello, I’m</FluidText>
+            <FluidText as="h1" mode="line" containLines trigger="mount" delayMs={225}>
               EVERT
               <br />
               MATTHEW
               <br />
               MATIAS<span className="accent">.</span>
-            </h1>
+            </FluidText>
             <p className="hero-role">
               FULL STACK
               <br className="mobile-break" /> SOFTWARE ENGINEER
@@ -81,18 +82,18 @@ export default function Portfolio() {
         data-scroll-label="About me"
         tabIndex={-1}
       >
-        <p className="eyebrow">05 / Beyond the code</p>
+        <FluidText as="p" mode="block" className="eyebrow">05 / Beyond the code</FluidText>
         <div>
-          <h2>
+          <FluidText as="h2" mode="word">
             Curiosity is
             <br />
             the starting point.
-          </h2>
-          <p>
+          </FluidText>
+          <FluidText as="p" mode="line">
             I’m Evert, a self-taught engineer and Computer Science student in
             the Philippines. I care about how things work, and how to make them
             work better.
-          </p>
+          </FluidText>
           <Link className="text-link" to="/about">
             More about me ↗
           </Link>

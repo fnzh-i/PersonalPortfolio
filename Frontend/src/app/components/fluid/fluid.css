@@ -1,0 +1,19 @@
+@property --fluid-top { syntax: '<percentage>'; inherits: false; initial-value: 18%; }
+@property --fluid-bottom { syntax: '<percentage>'; inherits: false; initial-value: 18%; }
+.fluid-root { position: relative; }
+.fluid-source { /* In-flow native text is the sole accessible and selectable copy. */ }
+.fluid-root[data-fluid-active] > .fluid-source, .fluid-root[data-fluid-pending] > .fluid-source { opacity: 0; }
+.fluid-layer { position: absolute; inset: 0; pointer-events: none; user-select: none; }
+.fluid-viewport {
+  position: absolute; pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--fluid-top), #000 calc(100% - var(--fluid-bottom)), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--fluid-top), #000 calc(100% - var(--fluid-bottom)), transparent);
+  mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat;
+}
+.fluid-ink { position: absolute; white-space: pre; }
+.fluid-reel { display: block; }
+.fluid-digit { display: block; text-align: left; }
+@media (prefers-reduced-motion: reduce) {
+  .fluid-root[data-fluid-active] > .fluid-source, .fluid-root[data-fluid-pending] > .fluid-source { opacity: 1; }
+  .fluid-layer { display: none; }
+}

@@ -1,3 +1,4 @@
+import FluidText from "./fluid/FluidText";
 import { PageHeading } from "./Editorial";
 import { stackCategories } from "./data/capabilities";
 export default function TechStack() {
@@ -15,8 +16,8 @@ export default function TechStack() {
       >
         {stackCategories.map((category, index) => (
           <article key={category.title}>
-            <p className="eyebrow">0{index + 1} / Toolkit</p>
-            <h2>{category.title}</h2>
+            <FluidText as="p" mode="block" className="eyebrow">0{index + 1} / Toolkit</FluidText>
+            <FluidText as="h2" mode="word">{category.title}</FluidText>
             <ul>
               {category.items.map((item) => (
                 <li key={item}>

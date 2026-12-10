@@ -11,6 +11,7 @@ import NotFound from "./features/undocumented/NotFound";
 import Root from "./components/Root";
 import LoadingScreen from "./components/LoadingScreen";
 import Portfolio from "./components/Portfolio";
+const FluidLab = import.meta.env.DEV ? lazy(() => import("./components/fluid/FluidLab")) : null;
 const BitLab = import.meta.env.DEV ? lazy(() => import("./components/mascot/BitLab")) : null;
 const About = lazy(() => import("./components/About"));
 const Skills = lazy(() => import("./components/Skills"));
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
     element: <Root />,
     children: [
       { index: true, element: <Portfolio /> },
+      ...(FluidLab ? [{ path: "__fluid", element: page(FluidLab) }] : []),
       ...(BitLab ? [{ path: "__bit", element: page(BitLab) }] : []),
       { path: "about", element: page(About) },
       { path: "skills", element: page(Skills) },
