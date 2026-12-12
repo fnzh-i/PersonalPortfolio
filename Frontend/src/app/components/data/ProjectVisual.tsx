@@ -1,9 +1,10 @@
-import type { Project } from "./projectsData";
+import { projectImageSize, type Project } from "./projectsData";
 
 export function ProjectVisual({ project, sizes = "(min-width: 1100px) 680px, 90vw" }: {
   project: Project;
   sizes?: string;
 }) {
+  const { width, height } = projectImageSize(project);
   return (
     <div className={`project-visual visual-${project.id}`}>
       {project.backgroundUrl && (
@@ -19,8 +20,8 @@ export function ProjectVisual({ project, sizes = "(min-width: 1100px) 680px, 90v
         <source
           srcSet={`${project.imageUrl.replace(".png", "-640.webp")} 640w, ${project.imageUrl.replace(".png", "-960.webp")} 960w, ${project.imageUrl.replace(".png", ".webp")} 1440w`}
           sizes={project.backgroundUrl ? "240px" : sizes} type="image/webp" />
-        <img src={project.imageUrl} alt={project.imageAlt} width={project.backgroundUrl ? 662 : 1440}
-          height={project.backgroundUrl ? 1440 : 900} loading="lazy" decoding="async" draggable={false} />
+        <img src={project.imageUrl} alt={project.imageAlt} width={width}
+          height={height} loading="lazy" decoding="async" draggable={false} />
       </picture>
     </div>
   );

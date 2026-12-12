@@ -18,7 +18,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(section.getByText("THREE PRODUCTS. DIFFERENT PURPOSES.",{exact:true})).toBeVisible();
       await expect(section.getByRole("link",{name:"ALL PROJECTS"})).toHaveAttribute("href","/projects");
       await expect(section).not.toContainText("Three builds. Different worlds.");
-      for (const [index,id] of ["notako","notedbro","dolphub"].entries()) {
+      for (const [index,id] of ["notako","notchako","notedbro"].entries()) {
         await page.getByRole("button",{name:new RegExp(`^Select project ${index+1}:`)}).click();
         await section.evaluate(el => el.scrollIntoView({behavior:"instant"}));
         const active=section.locator('.deck-card[data-position="active"]');

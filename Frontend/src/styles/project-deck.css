@@ -85,6 +85,9 @@
 .project-cover-screen { display: block; width: 100%; height: 100%; }
 .project-cover-screen img { width: 100%; height: 100%; object-fit: cover; }
 .visual-notako { background: #f49e16; }
+/* Notchako: landscape desktop artwork, never the portrait iPhone frame. */
+.visual-notchako { background: #0b0b0c; }
+.visual-notchako .project-cover-screen img { object-fit: cover; object-position: center 40%; }
 .project-cover-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 43%; }
 .visual-notako .project-cover-screen {
   position: absolute;
@@ -200,7 +203,7 @@
 .deck-footnote p span { color: var(--muted); }
 .deck-release-action { display: flex; justify-content: flex-end; align-items: center; min-height: 60px; }
 .app-store-badge { display: inline-flex; padding: 10px; }
-.app-store-badge img { width: 120px; height: 40px; max-width: none; }
+.app-store-badge img { width: auto; height: 40px; max-width: none; }
 /* The same authentic artwork is used by archive cards and project notes. */
 .project-image .project-visual, .detail-image .project-visual { width: 100%; height: 100%; }
 .detail-image:has(.project-visual) { aspect-ratio: 16 / 9; }
@@ -293,3 +296,21 @@
 }
 .deck-wheat { width: 12px; height: 18px; flex: none; }
 .deck-wheat:last-child { transform: scaleX(-1); }
+
+/* Authentic product screenshots shown below the case study. */
+.project-screenshots { margin-top: 40px; }
+.project-screenshots ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; list-style: none; margin: 16px 0 0; padding: 0; }
+.project-screenshots figure { margin: 0; }
+.project-screenshots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--subtle-border);
+  border-radius: 12px;
+  background: #111;
+}
+@supports (corner-shape: squircle) { .project-screenshots img { corner-shape: squircle; border-radius: 18px; } }
+.project-screenshots figcaption { margin-top: 8px; color: var(--muted); font: 10px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .03em; }
+.project-screenshots > p:not(.eyebrow) { font-size: 13px !important; }
+@media (max-width: 639px) { .project-screenshots ul { grid-template-columns: 1fr; } }

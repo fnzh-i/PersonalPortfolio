@@ -5,6 +5,7 @@ import { projectPosition } from "./data/projectDeck";
 import { useProjectDeck } from "../hooks/useProjectDeck";
 import EditorialProjectCard from "./EditorialProjectCard";
 import ProjectDeckNavigation from "./ProjectDeckNavigation";
+import { StoreBadge } from "./data/StoreBadge";
 
 export default function FeaturedProjectDeck({ projects, allWorkLink = "/projects" }: { projects: Project[]; allWorkLink?: string }) {
   const instructionsId = useId();
@@ -33,11 +34,9 @@ export default function FeaturedProjectDeck({ projects, allWorkLink = "/projects
       <ProjectDeckNavigation projects={projects} activeIndex={activeIndex} select={select} move={move} />
       <div className="deck-footnote">
         <p className="eyebrow">Explore a cover.<br /><span>Then go behind the build.</span></p>
-        {/* Apple’s badge stays level and stationary, outside the transformed covers. */}
+        {/* The store badge stays level and stationary, outside the transformed covers. */}
         <div className="deck-release-action">
-          {active.appStoreUrl ? <a className="app-store-badge" href={active.appStoreUrl} target="_blank" rel="noreferrer" aria-label={`Download ${active.title} on the App Store`}>
-            <img src="/projects/notako/app-store.svg" alt="Download on the App Store" width="120" height="40" />
-          </a> : <span className="eyebrow">{active.status}</span>}
+          {active.appStoreUrl ? <StoreBadge project={active} /> : <span className="eyebrow">{active.status}</span>}
         </div>
       </div>
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{activeIndex + 1} of {projects.length}: {active.title}. {active.subtitle}.</p>

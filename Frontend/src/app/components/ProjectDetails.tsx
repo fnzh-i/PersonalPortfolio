@@ -1,15 +1,37 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import NotFound from "../features/undocumented/NotFound";
 import { emit } from "../features/undocumented/events";
 import { Link, useParams } from "react-router";
-import { PROJECTS_DATA } from "./data/projectsData";
+import { PROJECTS_DATA, type ProjectSection } from "./data/projectsData";
 import { PageHeading } from "./Editorial";
 import { ProjectVisual } from "./data/ProjectVisual";
+import { StoreBadge } from "./data/StoreBadge";
+import { ProjectScreenshots } from "./data/ProjectScreenshots";
+
+// Demonstrations load only on the project that uses them.
+const demos = {
+  notchako: lazy(() => import("./demos/NotchakoDemo")),
+};
+
+function DetailSection({ section }: { section: ProjectSection }) {
+  return <div className="detail-section">
+    <h3>{section.title}</h3>
+    <p>{section.body}</p>
+    {section.items && <ul className="detail-highlights">
+      {section.items.map(item => <li key={item}>{item}</li>)}
+    </ul>}
+  </div>;
+}
+
 export default function ProjectDetails() {
   const { id } = useParams();
   const project = PROJECTS_DATA.find((p) => p.id === id);
   useEffect(()=>{if(project)emit({type:"project",id:project.id});},[project]);
   if (!project) return <NotFound/>;
+  const Demo = project.demo ? demos[project.demo] : null;
+  const artwork = <ProjectVisual project={project} sizes="(min-width: 1568px) 1440px, 92vw" />;
+  const lead = project.sections?.filter(section => section.lead) ?? [];
+  const rest = project.sections?.filter(section => !section.lead) ?? [];
   return (
     <div className="container">
       <PageHeading
@@ -18,28 +40,30 @@ export default function ProjectDetails() {
         title={project.title}
         description={project.summary}
       />
-      {project.imageUrl?.startsWith("/") && (
-        <div className="detail-image">
-          <ProjectVisual project={project} sizes="(min-width: 1568px) 1440px, 92vw" />
+      {Demo ? (
+        <div className="detail-image detail-demo">
+          {/* The static artwork stays in place until the demonstration has loaded. */}
+          <Suspense fallback={artwork}><Demo /></Suspense>
         </div>
+      ) : project.imageUrl?.startsWith("/") && (
+        <div className="detail-image">{artwork}</div>
       )}
       <section className="project-overview section">
         <p className="eyebrow">Overview / Engineering notes</p>
         <div>
           <h2>Behind the build.</h2>
           <p>{project.fullSummary}</p>
+          {lead.map(section => <DetailSection key={section.title} section={section} />)}
           <h3>Technical approach</h3>
           <ul className="detail-highlights">
             {project.highlights.map((h) => (
               <li key={h}>{h.trim()}</li>
             ))}
           </ul>
-          {project.sections?.map(section => <div key={section.title} className="detail-section">
-            <h3>{section.title}</h3>
-            <p>{section.body}</p>
-          </div>)}
+          {rest.map(section => <DetailSection key={section.title} section={section} />)}
+          {project.screenshots && <ProjectScreenshots project={project} />}
           <div className="hero-actions">
-            {project.releaseUrl && <a className="button" href={project.releaseUrl} target="_blank" rel="noreferrer">Get release ↗</a>}
+            {project.releaseUrl && <a className="button" href={project.releaseUrl} target="_blank" rel="noreferrer">{project.releaseLabel ?? "Get release"} ↗</a>}
             {project.documentationUrl && <a className="text-link" href={project.documentationUrl} target="_blank" rel="noreferrer">Read documentation ↗</a>}
             {project.repoUrl && <a
               className="button primary"
@@ -49,9 +73,7 @@ export default function ProjectDetails() {
             >
               {project.id === "redrum" ? "GitHub profile" : "View repository"} ↗
             </a>}
-            {project.appStoreUrl && <a className="app-store-badge" href={project.appStoreUrl} target="_blank" rel="noreferrer" aria-label={`Download ${project.title} on the App Store`}>
-              <img src="/projects/notako/app-store.svg" alt="Download on the App Store" width="120" height="40" />
-            </a>}
+            <StoreBadge project={project} />
             {project.liveUrl && (
               <a
                 className="button"

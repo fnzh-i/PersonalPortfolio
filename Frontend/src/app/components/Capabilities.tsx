@@ -17,9 +17,14 @@ export default function Capabilities() {
               <li key={tool}>{tool}</li>
             ))}
           </ul>
-          <Link className="text-link capability-reference" to={item.href}>
-            In practice: {item.reference} ↗
-          </Link>
+          <div className="capability-references">
+            <Link className="text-link capability-reference" to={item.href}>
+              In practice: {item.reference} ↗
+            </Link>
+            {item.secondary && <Link className="text-link capability-reference" to={item.secondary.href}>
+              {item.secondary.reference} ↗
+            </Link>}
+          </div>
         </article>
       ))}
     </div>

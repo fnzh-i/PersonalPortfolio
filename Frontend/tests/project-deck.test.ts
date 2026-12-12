@@ -5,13 +5,14 @@ import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
 import { projectPosition, resistDrag, swipeDirection, swipeThreshold, wrapProjectIndex } from "../src/app/components/data/projectDeck.ts";
 
 test("featured project order, archive membership, and public actions match the portfolio", async () => {
-  assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "notedbro", "dolphub"]);
+  assert.deepEqual(PROJECTS_DATA.filter((p) => p.featured).map((p) => p.id), ["notako", "notchako", "notedbro"]);
+  assert.ok(PROJECTS_DATA.some((p) => p.id === "dolphub" && !p.featured));
   assert.equal(new Set(PROJECTS_DATA.map((p) => p.id)).size, PROJECTS_DATA.length);
   assert.ok(PROJECTS_DATA.some((p) => p.id === "redrum" && !p.featured));
   assert.ok(PROJECTS_DATA.some((p) => p.id === "huling-piraso" && !p.featured && !p.repoUrl));
   assert.ok(!PROJECTS_DATA.some((p) => p.id === "website-scraper"));
   for (const project of PROJECTS_DATA) {
-    for (const path of [project.imageUrl, project.iconUrl, project.backgroundUrl].filter(Boolean)) {
+    for (const path of [project.imageUrl, project.iconUrl, project.backgroundUrl, ...(project.screenshots ?? []).flatMap(shot => [shot.src, shot.srcSmall])].filter(Boolean)) {
       await access(new URL(`../public${path}`, import.meta.url));
     }
     for (const link of [project.liveUrl, project.repoUrl, project.appStoreUrl, project.releaseUrl, project.documentationUrl].filter(Boolean)) assert.ok(link?.startsWith("https://"));
@@ -62,5 +63,7 @@ test("shipped products expose verified distribution and complete case-study cont
     assert.deepEqual(project.sections?.map(section => section.title), ['Problem & objective', 'My contribution', 'Engineering challenges', 'Release & availability']);
     assert.ok(project.sections?.every(section => section.body.length > 30));
   }
-  assert.deepEqual(PROJECTS_DATA.map(project => project.id), ['notako','notedbro','dolphub','mdt_mobile_integration','gltch','huling-piraso','redrum']);
+  assert.match(dolphub.sections!.find(section => section.title === 'My contribution')!.body, /shared with a collaborator/);
+  assert.equal(dolphub.featured, false);
+  assert.deepEqual(PROJECTS_DATA.map(project => project.id), ['notako','notchako','notedbro','dolphub','mdt_mobile_integration','gltch','huling-piraso','redrum']);
 });

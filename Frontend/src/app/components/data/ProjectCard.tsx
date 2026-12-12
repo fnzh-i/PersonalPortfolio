@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import type { Project } from "./projectsData";
 import { ProjectVisual } from "./ProjectVisual";
+import { storeBadge } from "./distribution";
 export const ProjectCard = ({ project, index = 0, prominent = false }: {
   project: Project;
   index?: number;
@@ -24,7 +25,8 @@ export const ProjectCard = ({ project, index = 0, prominent = false }: {
           {project.id === "redrum" ? "GitHub profile" : "Repository"} ↗
         </a>}
         {project.liveUrl && <a className="text-link" href={project.liveUrl} target="_blank" rel="noreferrer">Live site ↗</a>}
-        {project.appStoreUrl && <a className="text-link" href={project.appStoreUrl} target="_blank" rel="noreferrer">App Store ↗</a>}
+        {project.appStoreUrl && <a className="text-link" href={project.appStoreUrl} target="_blank" rel="noreferrer">{storeBadge(project)?.store} ↗</a>}
+        {project.releaseUrl && <a className="text-link" href={project.releaseUrl} target="_blank" rel="noreferrer">Release ↗</a>}
       </div>
     </div>
   </article>
