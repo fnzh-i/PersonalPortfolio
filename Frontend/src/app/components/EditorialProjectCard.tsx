@@ -2,32 +2,20 @@ import { Link } from "react-router";
 import type { Project } from "./data/projectsData";
 import { ProjectVisual } from "./data/ProjectVisual";
 
-function WheatSprig() {
-  return <svg className="deck-wheat" viewBox="0 0 16 24" fill="none" aria-hidden="true">
-    <path d="M11 22C5 16 5 8 9 2" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-    <g fill="currentColor">
-      <ellipse cx="8.7" cy="3.1" rx="1.6" ry="3" transform="rotate(15 8.7 3.1)" />
-      <ellipse cx="5" cy="7" rx="1.5" ry="3" transform="rotate(-32 5 7)" />
-      <ellipse cx="10.3" cy="8.2" rx="1.5" ry="3" transform="rotate(48 10.3 8.2)" />
-      <ellipse cx="4.5" cy="12.5" rx="1.5" ry="3" transform="rotate(-40 4.5 12.5)" />
-      <ellipse cx="10.3" cy="13.4" rx="1.5" ry="3" transform="rotate(48 10.3 13.4)" />
-      <ellipse cx="6.5" cy="17.8" rx="1.5" ry="3" transform="rotate(-48 6.5 17.8)" />
-      <ellipse cx="12" cy="18.4" rx="1.5" ry="3" transform="rotate(40 12 18.4)" />
-    </g>
-  </svg>;
-}
+import type { ProjectPosition } from "./data/projectDeck";
 
 export default function EditorialProjectCard({ project, index, count, position, onSelect }: {
   project: Project;
   index: number;
   count: number;
-  position: "active" | "previous" | "next";
+  position: ProjectPosition;
   onSelect: () => void;
 }) {
   const active = position === "active";
+  const offstage = position === "offstage";
   return (
     <article data-interactive data-sound-surface className={`deck-card deck-${project.id}`} data-position={position}
-      data-project={project.id} role="group" aria-roledescription="slide"
+      data-project={project.id} role="group" aria-roledescription="slide" inert={offstage} aria-hidden={offstage || undefined}
       aria-label={`${index + 1} of ${count}: ${project.title}`}>
       <div className="deck-card-surface">
       <div className="deck-card-content" inert={!active} aria-hidden={!active}>
@@ -44,7 +32,6 @@ export default function EditorialProjectCard({ project, index, count, position, 
           </div>
           <p className="deck-subtitle">{project.subtitle}</p>
           {project.id === "notako" && <ul className="deck-recognition" aria-label="Notako recognition">
-            <li className="deck-ranking"><WheatSprig /> #5 Productivity App <WheatSprig /></li>
             <li>Made in the Philippines</li>
           </ul>}
           <p className="deck-description">{project.summary}</p>
@@ -61,7 +48,7 @@ export default function EditorialProjectCard({ project, index, count, position, 
           </div>
         </div>
       </div>
-      {!active && <button className="deck-select" onClick={onSelect} aria-label={`Show ${project.title}`}>
+      {!active && !offstage && <button className="deck-select" onClick={onSelect} aria-label={`Show ${project.title}`}>
         <span>{project.coverTitle} <span aria-hidden="true">↗</span></span>
       </button>}
       </div>

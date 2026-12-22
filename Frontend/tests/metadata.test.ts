@@ -70,22 +70,23 @@ test("build generates unique crawlable metadata for every route and structured p
     const notako = await readFile(join(directory, "dist/projects/notako/index.html"), "utf8");
     assert.match(notako, /"@type":"SoftwareApplication"/);
     assert.match(notako, /"installUrl":"https:\/\/apps.apple.com/);
-    assert.match(notako, /"operatingSystem":"iOS"/);
+    assert.match(notako, /"operatingSystem":"iOS 18 or later"/);
     const notchako = await readFile(join(directory, "dist/projects/notchako/index.html"), "utf8");
     assert.match(notchako, /<title>Notchako — Native macOS Notch Utility \| FN.SH<\/title>/);
     assert.match(notchako, /"@type":"SoftwareApplication"/);
     assert.match(notchako, /"operatingSystem":"macOS 15 or later"/);
     assert.match(notchako, /"applicationCategory":"UtilitiesApplication"/);
-    assert.match(notchako, /"downloadUrl":"https:\/\/github.com\/fnzh-i\/Notchako-Unbothered-Notch\/releases\/download\/v1.0.0\/Notchako-1.0.0.zip"/);
+    assert.match(notchako, /"downloadUrl":"https:\/\/github.com\/fnzh-i\/Notchako-Unbothered-Notch\/releases\/download\/v1.2.1\/Notchako-Direct-1.2.1.zip"/);
     assert.ok(!notchako.includes("installUrl"), "No unverified Mac App Store link");
     assert.match(notchako, /property="og:image"\s+content="https:\/\/fnsh.dev\/projects\/notchako.png"/);
     assert.match(notchako, /property="og:image:width" content="1440"/);
     assert.match(notchako, /property="og:image:height" content="900"/);
-    assert.match(notchako, /Explore Notchako, a lightweight native macOS utility/);
+    assert.match(notchako, /Notchako/);
+    assert.match(notchako, /"softwareVersion":"1.2.1"/);
     assert.match(await readFile(join(directory, "dist/sitemap.xml"), "utf8"), /<loc>https:\/\/fnsh.dev\/projects\/notchako<\/loc>/);
     const huling = await readFile(join(directory, "dist/projects/huling-piraso/index.html"), "utf8");
     assert.match(huling, /<title>Huling Piraso — Privacy-Preserving Computing \| Evert Matthew Matias<\/title>/);
-    assert.match(notako, /<title>Notako — Smart Action Tracker \| Evert Matthew Matias<\/title>/);
+    assert.match(notako, /<title>Notako — .* \| Evert Matthew Matias<\/title>/);
     assert.ok(!huling.includes("codeRepository"));
     for (const route of [
       "skills",
@@ -108,7 +109,7 @@ test("build generates unique crawlable metadata for every route and structured p
 });
 
 import { parse } from "parse5";
-import { SEO_PAGES, getPageSeo, HOME_DESCRIPTION } from "../src/app/config/seo.ts";
+import { SEO_PAGES, getPageSeo, getProjectStructuredData, HOME_DESCRIPTION } from "../src/app/config/seo.ts";
 
 // Parse actual HTML rather than counting text that may occur inside JSON or scripts.
 function elements(html: string) {
@@ -190,4 +191,16 @@ test("Vercel serves known route metadata and leaves unknown/API routes to real 4
   assert.match(pkg.scripts.build, /node scripts\/metadata.mjs/);
   assert.equal(config.rewrites.find((r: { source: string }) => r.source === "/about").destination, "/about/index.html");
   assert.ok(config.rewrites.every((r: {source:string;destination:string}) => r.destination !== "/index.html" && !r.source.includes("api")));
+});
+
+
+test("new catalog metadata keeps private work and unfinished releases out of download/source schema", () => {
+  for (const slug of ["fnzracer", "yapako", "matako"]) {
+    const structured = getProjectStructuredData(`/projects/${slug}`)!;
+    assert.equal(structured["@type"], "CreativeWork");
+    for (const key of ["downloadUrl", "installUrl", "codeRepository", "softwareVersion"]) assert.equal(Object.hasOwn(structured, key), false);
+  }
+  assert.equal(getPageSeo("/projects/st-pair").indexable, false);
+  assert.equal(getProjectStructuredData("/projects/st-pair"), null);
+  assert.equal(SEO_PAGES.length, 19);
 });

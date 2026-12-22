@@ -3,7 +3,7 @@ import { PROJECTS_DATA, projectImageSize } from "../components/data/projectsData
 export const SITE_ORIGIN = "https://fnsh.dev";
 export const OWNER_NAME = "Evert Matthew Matias";
 export const HOME_TITLE = `${OWNER_NAME} — Full Stack Software Engineer`;
-export const HOME_DESCRIPTION = "I'm Evert Matthew Matias, a full-stack software engineer based in Makati, Philippines. I build modern web applications, native iOS apps, and reliable backend systems.";
+export const HOME_DESCRIPTION = "I'm Evert Matthew Matias, a full-stack software engineer based in Makati, Philippines. I build modern web applications, native Apple apps, developer tools, and reliable backend systems.";
 
 // Shared by the static build and client navigation so crawlers and visitors agree.
 export const SEO_PAGES = [
@@ -38,22 +38,24 @@ export function getProjectStructuredData(pathname: string) {
   const path = pathname.replace(/\/+$/, "") || "/";
   const project = PROJECTS_DATA.find(project => `/projects/${project.id}` === path);
   if (!project) return null;
+  const schemaType = project.schemaType ?? (project.software || project.appStoreUrl ? "SoftwareApplication" : "CreativeWork");
+  const shippedSoftware = project.releaseState === "released" && schemaType === "SoftwareApplication";
   return {
     "@context": "https://schema.org",
-    "@type": project.id === "dolphub" ? "WebApplication" : project.software || project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
+    "@type": schemaType,
     name: project.title,
     description: project.seoDescription ?? project.summary,
     url: `${SITE_ORIGIN}${path}`,
     image: `${SITE_ORIGIN}${project.imageUrl}`,
-    ...(project.repoUrl && project.id !== "redrum" ? { codeRepository: project.repoUrl } : {}),
-    ...(project.software ? {
+    ...(project.repoUrl && schemaType === "SoftwareSourceCode" ? { codeRepository: project.repoUrl } : {}),
+    ...(shippedSoftware && project.software ? {
       operatingSystem: project.software.operatingSystem,
       applicationCategory: project.software.applicationCategory,
       ...(project.software.version ? { softwareVersion: project.software.version } : {}),
       ...(project.software.downloadUrl ? { downloadUrl: project.software.downloadUrl } : {}),
       author: { "@type": "Person", name: OWNER_NAME, url: `${SITE_ORIGIN}/` },
     } : {}),
-    ...(project.appStoreUrl ? { installUrl: project.appStoreUrl } : {}),
+    ...(shippedSoftware && project.appStoreUrl ? { installUrl: project.appStoreUrl } : {}),
     ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
   };
 }

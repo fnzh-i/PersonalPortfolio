@@ -9,44 +9,48 @@ test.beforeEach(async ({ page }) => {
   await page.routeWebSocket("wss://api.lanyard.rest/socket", (socket) => { void socket.close({ code: 1011 }); });
 });
 
-test("Notako defaults, controls wrap, indicators select, keyboard preserves focus, and project routes work", async ({ page }) => {
+test("Notchako defaults, controls wrap, indicators select, keyboard preserves focus, and project routes work", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator('.deck-card')).toHaveCount(3);
-  expect(await page.locator(".deck-card").evaluateAll(cards => cards.map(card => card.getAttribute("data-project")))).toEqual(["notako", "notchako", "notedbro"]);
+  await expect(page.locator('.deck-card')).toHaveCount(4);
+  expect(await page.locator(".deck-card").evaluateAll(cards => cards.map(card => card.getAttribute("data-project")))).toEqual(["notchako", "notako", "fnz-swarm", "tbp-ph"]);
   await expect(page.locator('.deck-card[data-project="dolphub"]')).toHaveCount(0);
-  await expect(active(page)).toHaveAttribute("data-project", "notako");
-  await expect(active(page).getByRole("list", { name: "Notako recognition" })).toContainText("#5 Productivity App");
-  await expect(active(page).getByRole("list", { name: "Notako recognition" })).toContainText("Made in the Philippines");
-  await expect(active(page).locator(".deck-wheat")).toHaveCount(2);
-  await expect(deck(page).getByRole("link", { name: "Download Notako on the App Store" })).toHaveAttribute("href", "https://apps.apple.com/ph/app/notako/id6806778468");
-  await deck(page).getByRole("button", { name: "Previous project", exact: true }).click();
-  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
-  await deck(page).getByRole("button", { name: "Next project", exact: true }).click();
-  await expect(active(page)).toHaveAttribute("data-project", "notako");
-  await deck(page).getByRole("button", { name: "Select project 2: Notchako", exact: true }).click();
   await expect(active(page)).toHaveAttribute("data-project", "notchako");
   await expect(active(page).getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch");
-  await expect(active(page).getByRole("link", { name: /Get release/ })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.0.0");
-  // No verified Mac App Store listing: neither the iOS nor the Mac badge is shown.
+  await expect(active(page).getByRole("link", { name: /Get release/ })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.2.1");
   await expect(deck(page).locator(".app-store-badge")).toHaveCount(0);
-  await expect(deck(page).locator(".deck-release-action")).toHaveText("v1.0.0 · Released on GitHub");
-  await deck(page).getByRole("button", { name: "Select project 3: NotedBro", exact: true }).click();
-  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
-  await expect(active(page).getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://github.com/fnzh-i/Notedbro");
-  const outgoing = active(page).getByRole("link", { name: "View NotedBro project" });
+  await expect(deck(page).locator(".deck-release-action")).toHaveText("v1.2.1 · Notarized GitHub release");
+  const distant = page.locator('.deck-card[data-position="offstage"]');
+  await expect(distant).toHaveCount(1);
+  await expect(distant).toHaveAttribute('inert');
+  await expect(distant).toHaveAttribute('aria-hidden','true');
+  await expect(distant.locator('.deck-select')).toHaveCount(0);
+  await deck(page).getByRole("button", { name: "Previous project", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-project", "tbp-ph");
+  await expect(active(page).locator('.deck-status')).toContainText('CMS in development');
+  await deck(page).getByRole("button", { name: "Next project", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-project", "notchako");
+  await deck(page).getByRole("button", { name: "Select project 2: Notako", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-project", "notako");
+  await expect(active(page).getByRole("list", { name: "Notako recognition" })).toContainText("Made in the Philippines");
+  await expect(active(page).getByText('#5 Productivity App')).toHaveCount(0);
+  await expect(deck(page).getByRole("link", { name: "Download Notako on the App Store" })).toHaveAttribute("href", "https://apps.apple.com/ph/app/notako/id6806778468");
+  await deck(page).getByRole("button", { name: "Select project 3: FNZ-Swarm", exact: true }).click();
+  await expect(active(page)).toHaveAttribute("data-project", "fnz-swarm");
+  await expect(active(page).getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://github.com/fnzh-i/FNZ-Swarm");
+  const outgoing = active(page).getByRole("link", { name: "View FNZ-Swarm project" });
   await outgoing.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(active(page)).toHaveAttribute("data-project", "notako");
+  await expect(active(page)).toHaveAttribute("data-project", "tbp-ph");
   await expect(deck(page)).toBeFocused();
   await page.keyboard.press("ArrowRight");
   await expect(active(page)).toHaveAttribute("data-project", "notchako");
   await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("ArrowLeft");
-  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
-  await expect(deck(page).getByRole("status")).toContainText("3 of 3: NotedBro");
+  await expect(active(page)).toHaveAttribute("data-project", "fnz-swarm");
+  await expect(deck(page).getByRole("status")).toContainText("3 of 4: FNZ-Swarm");
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
-  await expect(deck(page).getByRole("status")).toContainText("2 of 3: Notchako");
+  await expect(deck(page).getByRole("status")).toContainText("1 of 4: Notchako");
   await active(page).getByRole("link", { name: "View Notchako project" }).click();
   await expect(page).toHaveURL(/\/projects\/notchako$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Notchako");
@@ -75,7 +79,7 @@ test("both exposed background cards activate without following their internal li
     await expect(active(page)).toHaveAccessibleName(new RegExp(title!.replace("Show ", "")));
     await expect(page).toHaveURL(/\/$/);
     await expect(active(page).locator(".deck-card-content")).not.toHaveAttribute("inert");
-    await expect(page.locator('.deck-card:not([data-position="active"]) .deck-card-content[inert]')).toHaveCount(2);
+    await expect(page.locator('.deck-card:not([data-position="active"]) .deck-card-content[inert]')).toHaveCount(3);
     await page.waitForTimeout(460);
   }
 });
@@ -87,10 +91,10 @@ test("inactive actions are excluded from keyboard focus; background selection ha
     await page.keyboard.press("Tab");
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.deck-card-content[inert]')))).toBe(false);
   }
-  const select = deck(page).getByRole("button", { name: "Show NotedBro", exact: true });
+  const select = deck(page).getByRole("button", { name: "Show TBP PH", exact: true });
   await select.focus();
   await page.keyboard.press("Enter");
-  await expect(active(page)).toHaveAttribute("data-project", "notedbro");
+  await expect(active(page)).toHaveAttribute("data-project", "tbp-ph");
   await expect(deck(page)).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(deck(page)).not.toBeFocused();
@@ -116,15 +120,15 @@ test("touch swipes navigate in both directions while vertical swipes scroll the 
       await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     };
     await gesture(-110, 4);
-    await expect(active(page)).toHaveAttribute("data-project", "notchako");
+    await expect(active(page)).toHaveAttribute("data-project", "notako");
     await page.waitForTimeout(460);
     await gesture(110, 4);
-    await expect(active(page)).toHaveAttribute("data-project", "notako");
+    await expect(active(page)).toHaveAttribute("data-project", "notchako");
     await page.waitForTimeout(460);
     const before = await page.evaluate(() => scrollY);
     await gesture(8, -120);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before + 30);
-    await expect(active(page)).toHaveAttribute("data-project", "notako");
+    await expect(active(page)).toHaveAttribute("data-project", "notchako");
   } finally { await context.close(); }
 });
 
@@ -135,7 +139,7 @@ test("all covers fit desktop, tablet, and 320px mobile in both themes with reduc
       await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme);
-      for (let index = 0; index < 3; index++) {
+      for (let index = 0; index < 4; index++) {
         await deck(page).getByRole("button", { name: `Select project ${index + 1}:`, exact: false }).click();
         const bounds = await active(page).boundingBox();
         expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -153,7 +157,7 @@ test("every active cover passes automated accessibility checks in both themes", 
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/");
-    for (let index = 0; index < 3; index++) {
+    for (let index = 0; index < 4; index++) {
       await deck(page).getByRole("button", { name: `Select project ${index + 1}:`, exact: false }).click();
       const results = await new AxeBuilder({ page }).include("#selected-work").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations).toEqual([]);
@@ -165,13 +169,13 @@ test("archive retains every project, keeps Dolphub, removes scraper, and exposes
   await page.goto("/");
   await page.getByRole("link", { name: "All projects", exact: false }).first().click();
   await expect(page).toHaveURL(/\/projects$/);
-  await expect(page.locator('.project-card')).toHaveCount(8);
+  await expect(page.locator('.project-card')).toHaveCount(14);
   await page.getByRole("button", { name: /Other projects/ }).click();
   await expect(page.locator('.project-card.project-dolphub')).toHaveCount(1);
   await expect(page.locator('.project-dolphub').getByRole("link", { name: "Live site ↗" })).toHaveAttribute("href", "https://dolphub.tech");
   await page.getByRole("button", { name: /Featured/ }).click();
-  await expect(page.locator('.project-card')).toHaveCount(3);
-  await expect(page.locator('.project-notchako').getByRole("link", { name: "Release ↗" })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.0.0");
+  await expect(page.locator('.project-card')).toHaveCount(4);
+  await expect(page.locator('.project-notchako').getByRole("link", { name: "Release ↗" })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.2.1");
   await page.getByRole("button", { name: /All work/ }).click();
   await expect(page.getByText("Website Scraper")).toHaveCount(0);
   await page.getByRole("link", { name: "Explore Huling Piraso", exact: true }).click();
@@ -191,7 +195,7 @@ test("capture Editorial Project Deck previews", async ({ page }) => {
       await page.waitForTimeout(500);
       await page.locator('#selected-work').screenshot({ style: '.site-header, .skip-link, .scroll-rail { visibility: hidden !important; }', path: `../previews/editorial-deck/${width}-${colorScheme}.png` });
       if (width === 1440) {
-        for (const index of [2, 3]) {
+        for (const index of [2, 3, 4]) {
           await deck(page).getByRole("button", { name: `Select project ${index}:`, exact: false }).click();
           await page.waitForTimeout(500);
           await page.locator('#selected-work').screenshot({ style: '.site-header, .skip-link, .scroll-rail { visibility: hidden !important; }', path: `../previews/editorial-deck/1440-${colorScheme}-${index}.png` });
@@ -209,7 +213,7 @@ test("normal-motion fan stays inside the section, keeps its layout stable, and h
     const before = await page.locator('.deck-stage').boundingBox();
     const next = deck(page).getByRole("button", { name: "Next project", exact: true });
     for (let i = 0; i < 5; i++) await next.click();
-    await expect(active(page)).toHaveAttribute("data-project", "notedbro");
+    await expect(active(page)).toHaveAttribute("data-project", "notako");
     await page.waitForTimeout(500);
     const after = await page.locator('.deck-stage').boundingBox();
     expect(after!.height).toBe(before!.height);
@@ -247,7 +251,7 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
   expect(await stage.evaluate(el => parseFloat((el as HTMLElement).style.getPropertyValue('--drag-x')))).toBeLessThan(-25);
   await page.waitForTimeout(180); // A short, slow gesture must snap back.
   await page.mouse.up();
-  await expect(active(page)).toHaveAttribute('data-project', 'notako');
+  await expect(active(page)).toHaveAttribute('data-project', 'notchako');
   await expect(stage).not.toHaveAttribute('data-dragging');
   await page.waitForTimeout(450);
   for (const dx of [-160, 160]) {
@@ -256,7 +260,7 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
     await page.mouse.down();
     await page.mouse.move(p.x + dx, p.y, { steps: 10 });
     await page.mouse.up();
-    await expect(active(page)).toHaveAttribute('data-project', dx < 0 ? 'notchako' : 'notako');
+    await expect(active(page)).toHaveAttribute('data-project', dx < 0 ? 'notako' : 'notchako');
     await expect(page).toHaveURL(/\/$/);
     await page.waitForTimeout(450);
   }
@@ -271,7 +275,7 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
     else await stage.dispatchEvent(cancel, { pointerId: 1 });
     await expect(stage).not.toHaveAttribute('data-dragging');
     await page.mouse.up();
-    await expect(active(page)).toHaveAttribute('data-project', 'notako');
+    await expect(active(page)).toHaveAttribute('data-project', 'notchako');
     await page.waitForTimeout(450);
   }
   // A drag's compatibility click cannot select a background card or follow a link.
@@ -280,11 +284,11 @@ test("mouse drag follows pointer, snaps back, suppresses clicks, and cancels saf
   await page.mouse.down();
   await page.mouse.move(p.x - 130, p.y);
   await page.mouse.up();
-  await expect(active(page)).toHaveAttribute('data-project', 'notchako');
+  await expect(active(page)).toHaveAttribute('data-project', 'notako');
   await expect(page).toHaveURL(/\/$/);
   await page.waitForTimeout(450);
   await active(page).getByRole('link', { name: /View .* project/ }).click();
-  await expect(page).toHaveURL(/\/projects\/notchako$/);
+  await expect(page).toHaveURL(/\/projects\/notako$/);
 });
 
 test("rounded neutral surfaces hover without changing the section layout", async ({ page }) => {

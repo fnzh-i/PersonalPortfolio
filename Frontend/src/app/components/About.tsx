@@ -46,7 +46,8 @@ export default function About() {
             My interests lie in the invisible side of technology: networking
             protocols, database optimization, and cloud-native infrastructure. I
             build modern component-driven interfaces alongside REST APIs,
-            authentication workflows, and backend services.
+            authentication workflows, and backend services. Native Apple apps,
+            secure release engineering, and developer automation are part of that work, too.
           </p>
           <Link className="text-link" to="/projects">
             Explore what I’m building ↗

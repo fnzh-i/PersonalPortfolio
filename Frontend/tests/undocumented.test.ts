@@ -18,7 +18,7 @@ test('exactly eight achievements validate minimal versioned storage and recover 
 });
 test('achievement conditions, simultaneous unlocks, duplicate prevention, reset, preferences and memory fallback',()=>{
   const store=new AchievementStore();store.init();assert.ok(store.unlock('hello-world'));assert.equal(store.unlock('hello-world'),false);store.unlock('no-mouse-needed');assert.equal(Object.keys(store.state.unlocked).length,2);
-  store.project('notako');store.project('notedbro');store.project('private');store.project('dolphub');assert.equal(store.state.unlocked['shipped-happens'],undefined);store.project('notchako');assert.ok(store.state.unlocked['shipped-happens']);assert.equal(store.state.exploredProjects.length,3);
+  store.project('notako');store.project('notedbro');store.project('private');store.project('dolphub');store.project('notchako');store.project('fnz-swarm');assert.equal(store.state.unlocked['shipped-happens'],undefined);store.project('tbp-ph');assert.ok(store.state.unlocked['shipped-happens']);assert.equal(store.state.exploredProjects.length,4);
   store.secret('ordinary');assert.equal(store.state.unlocked['professional-overthinker'],undefined);store.secret('legacy');assert.equal(store.state.retro,true);assert.ok(store.state.unlocked['professional-overthinker']);
   store.preference('notifications',false);assert.equal(store.notifications.length,0);store.unlock('personal-space');assert.equal(store.notifications.length,0);store.reset();assert.deepEqual(store.state,emptyProgress());
   store.sync(JSON.stringify({...emptyProgress(),unlocked:{'source-curious':{unlockedAt:5}}}));assert.ok(store.state.unlocked['source-curious']);
@@ -47,7 +47,7 @@ test('Konami sequence, timeout, wrong sequence, bursts and intentional shake',()
 });
 test('all public and secret commands are simulated, dynamic data and explicit destinations',()=>{
   for(const command of Object.keys(publicCommands))assert.equal(typeof executeCommand(command).text,'string');for(const command of Object.keys(secretCommands))assert.equal(executeCommand(command).secret,command);
-  assert.match(executeCommand('projects').text,/01 \/ Notako[\s\S]*02 \/ Notchako[\s\S]*03 \/ NotedBro/);assert.ok(!executeCommand('projects').text.includes('Dolphub'));assert.equal(executeCommand('open dolphub').route,'/projects/dolphub');assert.equal(executeCommand('open notchako').route,'/projects/notchako');assert.equal(executeCommand('open notako').route,'/projects/notako');assert.equal(executeCommand('open github').route,'https://github.com/fnzh-i');
+  assert.match(executeCommand('projects').text,/01 \/ Notchako[\s\S]*02 \/ Notako[\s\S]*03 \/ FNZ-Swarm[\s\S]*04 \/ TBP PH/);assert.ok(!executeCommand('projects').text.includes('Dolphub'));assert.equal(executeCommand('open dolphub').route,'/projects/dolphub');assert.equal(executeCommand('open notchako').route,'/projects/notchako');assert.equal(executeCommand('open notako').route,'/projects/notako');assert.equal(executeCommand('open github').route,'https://github.com/fnzh-i');
   assert.equal(executeCommand('theme dark').theme,'dark');assert.equal(executeCommand('theme reset').theme,'system');assert.equal(executeCommand('theme retro').action,undefined);
   for(const input of ['open javascript:alert(1)','open https://evil.example','open //evil.example','<img src=x onerror=alert(1)>','$(touch /tmp/unsafe)','eval(alert(1))','constructor','__proto__','open notako && rm -rf /'])assert.equal(executeCommand(input).route,undefined);
   assert.equal(config.easterEggs.hiddenProject,false);assert.equal(executeCommand('open /experiments').route,undefined);
@@ -61,10 +61,10 @@ test('context dialogue never interrupts a deliberate visitor reaction and recove
 
 test('Shipped Happens follows the featured deck, not a hardcoded product list',()=>{
   assert.deepEqual(productIds,PROJECTS_DATA.filter(project=>project.featured).map(project=>project.id));
-  assert.deepEqual(productIds,['notako','notchako','notedbro']);
-  assert.match(achievements.find(a=>a.id==='shipped-happens')!.description,new RegExp(['','one','two','three','four','five'][productIds.length]));
-  // Earlier progress on the archived Dolphub cover is dropped, so the current products are required.
-  assert.deepEqual(parseProgress(JSON.stringify({version:1,unlocked:{},exploredProjects:['notako','dolphub','notedbro']})).exploredProjects,['notako','notedbro']);
+  assert.deepEqual(productIds,['notchako','notako','fnz-swarm','tbp-ph']);
+  assert.match(achievements.find(a=>a.id==='shipped-happens')!.description,/all featured case studies/);
+  // Earlier progress on projects moved to the archive is preserved; only the current featured set is required to unlock.
+  assert.deepEqual(parseProgress(JSON.stringify({version:1,unlocked:{},exploredProjects:['notako','dolphub','notedbro']})).exploredProjects,['notako','notedbro','dolphub']);
 });
 test('Notchako has one restrained BIT dialogue set that reuses cooldowns and rarity',()=>{
   assert.equal(projectTrigger('notchako'),'notchako');assert.equal(projectTrigger('notako'),'project');assert.equal(projectTrigger('dolphub'),'project');

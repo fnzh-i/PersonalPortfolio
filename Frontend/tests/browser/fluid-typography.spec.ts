@@ -8,7 +8,7 @@ test('masked upward entrance settles to native text and does not replay on scrol
  await expect(title).not.toHaveAttribute('data-fluid-active','');await expect(title.locator('.fluid-layer')).toHaveCount(0);
  const heading=page.locator('#selected-work h2');await heading.scrollIntoViewIfNeeded();await expect(heading).toHaveAttribute('data-fluid-state','settled');
  await title.scrollIntoViewIfNeeded();await heading.scrollIntoViewIfNeeded();await expect(heading.locator('.fluid-layer')).toHaveCount(0);
- await expect(page.getByRole('heading',{name:'Built. Shipped. In use.',exact:true})).toHaveCount(1);
+ await expect(page.getByRole('heading',{name:'Built with intent.',exact:true})).toHaveCount(1);
 });
 test('all lab targets settle exactly; updates decrease, interrupt and respect reduced motion',async({page})=>{
  await page.goto('/__fluid');await page.getByLabel('Duration',{exact:true}).fill('400');

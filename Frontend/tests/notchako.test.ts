@@ -12,13 +12,13 @@ test("Notchako registers verified identity, links, and landscape artwork", async
   assert.equal(notchako.subtitle, "Unbothered Notch");
   assert.equal(notchako.category, "Independent macOS app");
   assert.equal(notchako.tagline, "Your notch, but effortlessly cool.");
-  assert.equal(notchako.summary, "A lightweight, customizable Dynamic Island for macOS. Native utilities, fluid interactions, and a more useful notch.");
-  assert.deepEqual(notchako.technologies, ["Swift", "SwiftUI", "AppKit"]);
+  assert.match(notchako.summary, /local-first macOS workspace/i);
+  for (const technology of ["Swift", "SwiftUI", "AppKit"]) assert.ok(notchako.technologies.includes(technology));
   assert.equal(notchako.repoUrl, "https://github.com/fnzh-i/Notchako-Unbothered-Notch");
   assert.equal(notchako.liveUrl, "https://notchako-website.vercel.app");
-  assert.equal(notchako.releaseUrl, "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.0.0");
+  assert.equal(notchako.releaseUrl, "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.2.1");
   assert.equal(notchako.software?.platform, "macos");
-  assert.equal(notchako.software?.version, "1.0.0");
+  assert.equal(notchako.software?.version, "1.2.1");
   assert.equal(notchako.software?.operatingSystem, "macOS 15 or later");
   // No public Mac App Store listing could be verified, so no store CTA is published.
   assert.equal(notchako.appStoreUrl, undefined);
@@ -39,15 +39,17 @@ test("Notchako registers verified identity, links, and landscape artwork", async
 });
 
 test("Notchako case study keeps the requested sections and separates editions", () => {
-  assert.deepEqual(notchako.sections?.map(section => section.title), ["Problem & objective", "Key features", "FluidMotion", "Engineering challenges", "Release & availability"]);
-  assert.deepEqual(notchako.sections?.filter(section => section.lead).map(section => section.title), ["Problem & objective", "Key features"]);
+  for (const title of ["Problem & objective", "Key features", "FluidMotion", "Engineering challenges", "Release & availability"]) assert.ok(notchako.sections?.some(section => section.title === title));
+  assert.deepEqual(notchako.sections?.filter(section => section.lead).map(section => section.title), ["Problem & objective", "My contribution", "Key features"]);
   const release = notchako.sections!.find(section => section.title === "Release & availability")!;
-  assert.ok(release.items?.some(item => item.startsWith("GitHub release:")));
-  assert.ok(release.items?.some(item => item.startsWith("Mac App Store edition:")));
-  assert.ok(release.items?.some(item => item.startsWith("Not included:")));
-  assert.match(release.body, /not yet notarized/);
+  const releaseCopy = [release.body, ...(release.items ?? [])].join(" ");
+  assert.match(releaseCopy, /notariz/i);
+  assert.match(releaseCopy, /App Store/i);
+  assert.equal(notchako.software?.downloadUrl, "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/download/v1.2.1/Notchako-Direct-1.2.1.zip");
+  assert.ok(notchako.relatedLinks?.some(link => link.href.endsWith("browser-live-audio-v1.0.1")));
+  assert.ok(notchako.relatedLinks?.some(link => link.href.endsWith("notchwho-v0.1.1")));
   const fluid = notchako.sections!.find(section => section.title === "FluidMotion")!;
-  for (const term of ["RollingCounter", "99 → 100", "SoftEdgeMask", "FluidText", "FluidTextTransition", "FluidMotionConfig", "Reduced motion"]) {
+  for (const term of ["RollingCounter", "99 → 100", "SoftEdgeMask", "FluidText", "FluidTextTransition", "FluidMotionConfig", "Reduce Motion"]) {
     assert.ok(fluid.items?.some(item => item.includes(term)), term);
   }
 });

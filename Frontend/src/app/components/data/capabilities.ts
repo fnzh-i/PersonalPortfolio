@@ -19,10 +19,11 @@ export const capabilities: Capability[] = [
   {
     title: "Frontend engineering",
     description:
-      "Interfaces with intention. Responsive layouts, reusable components, and clear interactions.",
+      "Interfaces with intention. Responsive, multilingual layouts, accessible motion, and clear interactions.",
     tools: ["React", "TypeScript", "Tailwind CSS", "Vite"],
-    reference: "GLTCH",
-    href: "/projects/gltch",
+    reference: "TBP PH",
+    href: "/projects/tbp-ph",
+    secondary: { reference: "GLTCH", href: "/projects/gltch" },
   },
   {
     title: "Backend & API systems",
@@ -35,7 +36,7 @@ export const capabilities: Capability[] = [
   {
     title: "Native Apple development",
     description:
-      "Building native iOS and macOS applications with thoughtful interfaces, fluid interactions, local-first architecture, and platform-specific distribution.",
+      "Building native iOS and macOS apps with fluid interfaces, signed local communication, accessible motion, and secure release engineering.",
     tools: [...appleTools, "iOS", "macOS"],
     reference: notako.title,
     href: `/projects/${notako.id}`,
@@ -44,16 +45,17 @@ export const capabilities: Capability[] = [
   {
     title: "Data & infrastructure",
     description:
-      "Structured for the long run. Relational data, containerized environments, and maintainable tooling.",
-    tools: ["MySQL", "MariaDB", "Docker", "Git"],
-    reference: "MDT Mobile Integration",
-    href: "/projects/mdt_mobile_integration",
+      "Structured for the long run. Relational data, CI/CD, verified artifacts, and governed multi-agent automation.",
+    tools: ["MySQL", "MariaDB", "Docker", "Git", "Python", "CI/CD"],
+    reference: "FNZ-Swarm",
+    href: "/projects/fnz-swarm",
+    secondary: { reference: "MDT Mobile Integration", href: "/projects/mdt_mobile_integration" },
   },
 ];
 export const stackCategories = [
   {
     title: "Languages",
-    items: ["PHP", "Java", "Kotlin", "Python", "C++", "TypeScript"],
+    items: ["PHP", "Java", "Kotlin", "Python", "C++", "TypeScript", "Swift"],
   },
   {
     title: "Frameworks",
@@ -70,6 +72,6 @@ export const stackCategories = [
   },
   {
     title: "Practices",
-    items: ["System Design", "API Design", "Performance", "Testing"],
+    items: ["System Design", "API Design", "Performance", "Testing", "Accessibility", "Release Engineering"],
   },
 ];

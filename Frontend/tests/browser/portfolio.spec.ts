@@ -152,12 +152,12 @@ test("mobile navigation supports keyboard dismissal, route selection, and projec
   await expect(page).toHaveURL(/\/projects$/);
   await expect(page.locator("#mobile-navigation")).toBeHidden();
   await page.getByRole("button", { name: "Other projects" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(5);
+  await expect(page.locator(".project-card")).toHaveCount(10);
   await expect(
     page.getByRole("heading", { name: "Huling Piraso" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "All work" }).click();
-  await expect(page.locator(".project-card")).toHaveCount(8);
+  await expect(page.locator(".project-card")).toHaveCount(14);
   await page.getByRole("link", { name: "Explore Redrum" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Redrum");
 });
@@ -315,7 +315,7 @@ test("contribution days respond to actual touch input", async ({ browser }) => {
   const context = await browser.newContext({
     hasTouch: true,
     viewport: { width: 390, height: 844 },
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5173",
   });
   try {
     const page = await context.newPage();

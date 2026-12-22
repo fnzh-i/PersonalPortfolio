@@ -19,8 +19,8 @@ export function FeaturedProjects({
         <div className="bit-work-anchor" data-bit-anchor="selected-work-home" aria-hidden="true"/>
         <div>
           <FluidText as="p" mode="block" className="eyebrow">02 / SELECTED WORK</FluidText>
-          <FluidText as="h2" mode="word">Built. Shipped. In use.</FluidText>
-          <FluidText as="p" mode="line" className="work-description">Independent software products, engineered from concept to release.</FluidText>
+          <FluidText as="h2" mode="word">Built with intent.</FluidText>
+          <FluidText as="p" mode="line" className="work-description">Selected products and engineering systems, from public releases to ongoing work.</FluidText>
         </div>
       </header>
       <FeaturedProjectDeck allWorkLink={allWorkLink} projects={projects.filter((project) => project.featured)} />

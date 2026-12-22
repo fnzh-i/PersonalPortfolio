@@ -1,9 +1,13 @@
 export const wrapProjectIndex = (index: number, count: number) =>
   count > 0 ? ((index % count) + count) % count : 0;
 
-export function projectPosition(index: number, active: number, count: number) {
+export type ProjectPosition = "active" | "previous" | "next" | "offstage";
+export function projectPosition(index: number, active: number, count: number): ProjectPosition {
   const distance = wrapProjectIndex(index - active, count);
-  return distance === 0 ? "active" : distance > count / 2 ? "previous" : "next";
+  if (distance === 0) return "active";
+  if (distance === 1) return "next";
+  if (distance === count - 1) return "previous";
+  return "offstage";
 }
 
 export const deckGestureConfig = {
