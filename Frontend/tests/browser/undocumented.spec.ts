@@ -7,7 +7,7 @@ test('keyboard shell, command safety, history, completion, theme, focus and loca
   const messages:string[]=[];page.on('console',msg=>messages.push(msg.text()));await page.goto('/');const nav=page.getByRole('navigation',{name:'Main navigation'}).getByRole('link').first();await nav.focus();await open(page);
   await expect(page.getByRole('dialog')).toContainText('Professionally engineered. Questionably documented.');
   await run(page,'<img src=x onerror="window.bad=1">');await expect(page.getByRole('region',{name:'Terminal output'})).toContainText('<img');expect(await page.evaluate(()=>Object.hasOwn(window,'bad'))).toBeFalsy();
-  await run(page,'projects');await expect(page.getByRole('dialog')).toContainText('NotedBro');await page.getByLabel('Terminal command').press('ArrowUp');await expect(page.getByLabel('Terminal command')).toHaveValue('projects');
+  await run(page,'projects');await expect(page.getByRole('dialog')).toContainText('FNZ-Swarm');await page.getByLabel('Terminal command').press('ArrowUp');await expect(page.getByLabel('Terminal command')).toHaveValue('projects');
   await page.getByLabel('Terminal command').fill('who');await page.getByLabel('Terminal command').press('Tab');await expect(page.getByLabel('Terminal command')).toHaveValue('whoami ');
   await run(page,'theme dark');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
   await run(page,'rm -rf /');await expect(page.getByRole('dialog')).toContainText('Absolutely not.');await run(page,'legacy');await expect(page.getByRole('dialog')).toHaveClass(/terminal-retro/);
@@ -32,7 +32,7 @@ test('meaningful project routes, footer, manual appearance, GitHub intent and fi
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   const bit=page.locator('.bit-companion .bit-button');await expect(bit).toBeVisible();await bit.focus();for(let i=0;i<5;i++)await page.keyboard.press('Enter');
   await expect.poll(async()=>page.evaluate(()=>!!JSON.parse(localStorage.getItem('fnsh-achievements-v1')!).unlocked['personal-space'])).toBeTruthy();
-  for(const id of ['notako','notchako','notedbro']){await open(page);await run(page,'open '+id);await expect(page).toHaveURL(new RegExp('/projects/'+id));}
+  for(const id of ['notchako','notako','fnz-swarm','tbp-ph']){await open(page);await run(page,'open '+id);await expect(page).toHaveURL(new RegExp('/projects/'+id));}
   await open(page);await run(page,'open contact');await expect(page).toHaveURL(/#contact/);await page.locator('.site-footer').scrollIntoViewIfNeeded();
   await expect.poll(async()=>page.evaluate(()=>!!JSON.parse(localStorage.getItem('fnsh-achievements-v1')!).unlocked['read-everything'])).toBeTruthy();
   const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('fnsh-achievements-v1')!));expect(state.unlocked['shipped-happens']).toBeTruthy();
@@ -62,7 +62,7 @@ test('system dark does not count; manual dark and outbound GitHub intent do coun
 test('dialogue placement respects protected content, typing, overlays and underlying emotional recovery',async({page})=>{
   await page.setViewportSize({width:1920,height:1080});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   await page.locator('#selected-work').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));await expect(page.locator('.bit-companion')).toHaveAttribute('data-travel','resting');await page.waitForTimeout(650);
-  await page.evaluate(async()=>{const {emit}=await import('/src/app/features/undocumented/events.ts');emit({type:'dialogue',trigger:'click',force:true,rarity:'common'});});
+  await page.evaluate(async()=>{const {emit}=await import('/src/app/features/undocumented/events.ts');const original=Math.random;try{Math.random=()=>0;emit({type:'dialogue',trigger:'click',force:true,rarity:'common'});}finally{Math.random=original;}});
   const bubble=page.locator('.bit-dialogue');await expect(bubble).toBeVisible();
   const safe=await page.evaluate(async()=>{const {scanSpatialMap}=await import('/src/app/components/mascot/spatial/scanner.ts');const r=document.querySelector('.bit-dialogue')!.getBoundingClientRect();const map=scanSpatialMap();return {hits:map.hard.filter(o=>r.x<o.x+o.width&&r.right>o.x&&r.y<o.y+o.height&&r.bottom>o.y).length,contained:r.x>=map.viewport.x&&r.right<=map.viewport.x+map.viewport.width&&r.y>=map.viewport.y&&r.bottom<=map.viewport.y+map.viewport.height};});expect(safe.hits).toBe(0);expect(safe.contained).toBeTruthy();
   await open(page);await expect(bubble).toBeHidden();await page.keyboard.press('Escape');

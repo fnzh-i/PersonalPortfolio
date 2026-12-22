@@ -15,7 +15,7 @@ test('all eight contextual landings are real section-relative slots with the ret
     await expect(bit.locator('svg')).toHaveAttribute('data-expression',expressions[ids.indexOf(id)]);
     const a=await anchor.boundingBox(),b=await bit.boundingBox();if(['selected-work-home','technical-capabilities-heading'].includes(id)){expect(b!.x).toBeCloseTo(a!.x+Math.max(4,(a!.width-b!.width)/2),0);expect(b!.y).toBeCloseTo(a!.y+Math.max(4,(a!.height-b!.height)/2),0);}
     expect(b!.x).toBeGreaterThanOrEqual(12);expect(b!.x+b!.width).toBeLessThanOrEqual(1428);
-    if(id==='selected-work-home'){expect(b!.width).toBe(80);expect(b!.x).toBe(104);const h=await page.locator('#selected-work h2').boundingBox();expect(h!.x).toBe(232);expect(h!.width).toBeCloseTo(554.015625,1);}
+    if(id==='selected-work-home'){expect(b!.width).toBe(80);expect(b!.x).toBe(104);const h=await page.locator('#selected-work h2').boundingBox();expect(h!.x).toBe(232);expect(h!.x-(b!.x+b!.width)).toBeGreaterThanOrEqual(24);expect(h!.x+h!.width).toBeLessThanOrEqual(1428);await expect(page.locator('#selected-work h2')).toHaveText('Built with intent.');}
     if(id==='technical-capabilities-heading'){const h=await page.locator('#capabilities h2').boundingBox();expect(b!.x-h!.x-h!.width).toBeCloseTo(24,0);}
     if(id.startsWith('experience-')){const row=await anchor.locator('..').boundingBox();expect(b!.x).toBeGreaterThanOrEqual(row!.x);expect(b!.x+b!.width).toBeLessThanOrEqual(row!.x+row!.width);expect(b!.y).toBeGreaterThanOrEqual(row!.y);expect(b!.y+b!.height).toBeLessThanOrEqual(row!.y+row!.height);}
   }

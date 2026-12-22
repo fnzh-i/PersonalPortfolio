@@ -40,14 +40,14 @@ test("Notchako case study, links, artwork, and metadata", async ({ page }) => {
   // Problem and features lead into the technical approach.
   const order = await page.locator(".project-overview h3").allTextContents();
   expect(order.indexOf("Key features")).toBeLessThan(order.indexOf("Technical approach"));
-  await expect(page.getByRole("link", { name: "Download v1.0.0 from GitHub ↗" })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.0.0");
+  await expect(page.getByRole("link", { name: "Download v1.2.1 from GitHub ↗" })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch/releases/tag/v1.2.1");
   await expect(page.getByRole("link", { name: "View repository ↗" })).toHaveAttribute("href", "https://github.com/fnzh-i/Notchako-Unbothered-Notch");
   await expect(page.getByRole("link", { name: "Visit live site ↗" })).toHaveAttribute("href", "https://notchako-website.vercel.app");
   // Neither the iOS badge nor an unverified Mac App Store link appears.
   await expect(page.locator(".app-store-badge")).toHaveCount(0);
   await expect(page.locator('img[src="/projects/notako/app-store.svg"]')).toHaveCount(0);
   const shots = page.locator(".project-screenshots img");
-  await expect(shots).toHaveCount(4);
+  await expect(shots).toHaveCount(6);
   for (const shot of await shots.all()) {
     await shot.scrollIntoViewIfNeeded();
     await expect.poll(() => shot.evaluate(el => (el as HTMLImageElement).complete && (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -157,10 +157,14 @@ test("light, dark, tablet, and mobile layouts keep the demo and gallery in bound
 });
 
 test("selecting the Notchako cover gives BIT one contextual reaction, not one per drag frame", async ({ page }) => {
-  // Deterministic dialogue: always pass the probability gate and pick the first common line.
-  await page.addInitScript(() => { Math.random = () => 0; });
+  // Suppress setup dialogue so the preliminary selection cannot consume the shared cooldown.
+  await page.addInitScript(() => { Math.random = () => 0.999999; });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-undocumented-ready", "true");
+  // Notchako now starts selected. Move away before recording the contextual change.
+  await page.getByRole("button", { name: "Select project 2: Notako", exact: true }).click();
+  await page.waitForTimeout(500);
   await page.evaluate(() => {
     const events: string[] = [];
     document.addEventListener("bit:project", event => events.push((event as CustomEvent<{ id: string }>).detail.id));
@@ -169,7 +173,9 @@ test("selecting the Notchako cover gives BIT one contextual reaction, not one pe
   const section = page.locator("#selected-work");
   await section.evaluate(el => el.scrollIntoView({ behavior: "instant" }));
   await page.waitForTimeout(800);
-  await page.getByRole("button", { name: "Select project 2: Notchako", exact: true }).click();
+  // Now pass the probability gate and pick the first common contextual line.
+  await page.evaluate(() => { Math.random = () => 0; });
+  await page.getByRole("button", { name: "Select project 1: Notchako", exact: true }).click();
   await expect(page.locator(".bit-dialogue")).toHaveText("Finally, another rounded rectangle.");
   await expect(page.locator(".bit-companion svg")).toHaveAttribute("data-expression", "wink");
   // A slow drag that snaps back changes nothing; a full drag dispatches exactly one event.
@@ -181,12 +187,12 @@ test("selecting the Notchako cover gives BIT one contextual reaction, not one pe
   await page.mouse.up();
   await expect(stage).not.toHaveAttribute("data-dragging");
   const events = await page.evaluate(() => (window as unknown as { projectEvents: string[] }).projectEvents);
-  expect(events).toEqual(["notchako", "notedbro"]);
+  expect(events).toEqual(["notchako", "notako"]);
   // The shared cooldown keeps the next selection quiet; BIT returns to its usual state afterwards.
-  await page.getByRole("button", { name: "Select project 2: Notchako", exact: true }).click();
+  await page.getByRole("button", { name: "Select project 1: Notchako", exact: true }).click();
   await expect(page.locator(".bit-dialogue")).not.toHaveText("The notch has officially been employed.");
   await expect(page.locator(".bit-dialogue")).toHaveCount(0, { timeout: 8000 });
   await expect(page.locator(".bit-companion svg")).not.toHaveAttribute("data-expression", "wink", { timeout: 8000 });
   const progress = await page.evaluate(() => JSON.parse(localStorage.getItem("fnsh-achievements-v1") ?? "{}"));
-  expect(progress.exploredProjects).toEqual(["notchako", "notedbro"]);
+  expect([...progress.exploredProjects].sort()).toEqual(["notako", "notchako"]);
 });

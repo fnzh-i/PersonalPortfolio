@@ -15,8 +15,8 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         await card.scrollIntoViewIfNeeded();
         await expect(card.locator(".capability-number")).toHaveText("03↗");
         await expect(card.getByRole("heading")).toHaveText("Native Apple development");
-        await expect(card.locator("p")).toHaveText("Building native iOS and macOS applications with thoughtful interfaces, fluid interactions, local-first architecture, and platform-specific distribution.");
-        await expect(card.locator(".tool-list li")).toHaveText(["Swift", "SwiftUI", "SwiftData", "AppKit", "iOS", "macOS"]);
+        await expect(card.locator("p")).toHaveText("Building native iOS and macOS apps with fluid interfaces, signed local communication, accessible motion, and secure release engineering.");
+        await expect(card.locator(".tool-list li")).toHaveText(["Swift", "SwiftUI", "SwiftData", "AppKit", "Sparkle", "iOS", "macOS"]);
         await expect(card).toHaveCSS("border-top-left-radius", "0px");
         const reference = card.getByRole("link", { name: "In practice: Notako ↗" });
         await expect(card.getByRole("link")).toHaveCount(2);

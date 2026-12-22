@@ -17,6 +17,7 @@ export const ProjectCard = ({ project, index = 0, prominent = false }: {
     <div className="project-caption">
       <p className="eyebrow">{String(index + 1).padStart(2, "0")} / {project.category}</p>
       <h3><Link to={`/projects/${project.id}`}>{project.title}</Link></h3>
+      <p className="eyebrow project-status">{project.status}</p>
       <p>{project.summary}</p>
       <ul className="tool-list">{project.highlights.map((item) => <li key={item}>{item.trim()}</li>)}</ul>
       <div className="project-actions">

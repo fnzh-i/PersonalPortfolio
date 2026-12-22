@@ -49,7 +49,7 @@ export default function ProjectDetails() {
         <div className="detail-image">{artwork}</div>
       )}
       <section className="project-overview section">
-        <p className="eyebrow">Overview / Engineering notes</p>
+        <p className="eyebrow">Overview / Engineering notes<br /><span className="project-status">{project.status}</span></p>
         <div>
           <h2>Behind the build.</h2>
           <p>{project.fullSummary}</p>
@@ -65,6 +65,7 @@ export default function ProjectDetails() {
           <div className="hero-actions">
             {project.releaseUrl && <a className="button" href={project.releaseUrl} target="_blank" rel="noreferrer">{project.releaseLabel ?? "Get release"} ↗</a>}
             {project.documentationUrl && <a className="text-link" href={project.documentationUrl} target="_blank" rel="noreferrer">Read documentation ↗</a>}
+            {project.relatedLinks?.map(link => <a key={link.href} className="text-link" href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}
             {project.repoUrl && <a
               className="button primary"
               href={project.repoUrl}

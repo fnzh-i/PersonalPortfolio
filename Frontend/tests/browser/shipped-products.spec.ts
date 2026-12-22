@@ -12,13 +12,13 @@ for (const theme of ["light", "dark"] as const) {
       await page.goto("/");
       await page.evaluate(() => document.fonts.ready);
       const section = page.locator("#selected-work");
-      await expect(section.getByRole("heading", {name:"Built. Shipped. In use.",exact:true})).toHaveCount(1);
+      await expect(section.getByRole("heading", {name:"Built with intent.",exact:true})).toHaveCount(1);
       await expect(section.getByText("02 / SELECTED WORK",{exact:true})).toBeVisible();
-      await expect(section.getByText("Independent software products, engineered from concept to release.",{exact:true})).toBeVisible();
-      await expect(section.getByText("THREE PRODUCTS. DIFFERENT PURPOSES.",{exact:true})).toBeVisible();
+      await expect(section.getByText("Selected products and engineering systems, from public releases to ongoing work.",{exact:true})).toBeVisible();
+      await expect(section.getByText("04 PROJECTS. DIFFERENT PURPOSES.",{exact:true})).toBeVisible();
       await expect(section.getByRole("link",{name:"ALL PROJECTS"})).toHaveAttribute("href","/projects");
       await expect(section).not.toContainText("Three builds. Different worlds.");
-      for (const [index,id] of ["notako","notchako","notedbro"].entries()) {
+      for (const [index,id] of ["notchako","notako","fnz-swarm","tbp-ph"].entries()) {
         await page.getByRole("button",{name:new RegExp(`^Select project ${index+1}:`)}).click();
         await section.evaluate(el => el.scrollIntoView({behavior:"instant"}));
         const active=section.locator('.deck-card[data-position="active"]');

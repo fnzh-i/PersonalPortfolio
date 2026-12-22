@@ -8,7 +8,7 @@ test("client navigation and history preserve exact route metadata and restore th
   await page.goto("/");
   await expect(page).toHaveTitle(HOME_TITLE);
   await expect(page.locator('h1')).toHaveText(/EVERT\s*MATTHEW\s*MATIAS/);
-  await expect(page.locator('.hero-description')).toContainText("native iOS apps");
+  await expect(page.locator('.hero-description')).toContainText("native Apple apps");
   await page.getByRole("link", { name: /The person behind it/ }).click();
   await expect(page).toHaveTitle(getPageSeo("/about").title);
   await page.goBack();
