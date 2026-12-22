@@ -15,7 +15,7 @@ export default function EditorialProjectCard({ project, index, count, position, 
   const offstage = position === "offstage";
   return (
     <article data-interactive data-sound-surface className={`deck-card deck-${project.id}`} data-position={position}
-      data-project={project.id} role="group" aria-roledescription="slide" inert={offstage} aria-hidden={offstage || undefined}
+      data-project={project.id} data-bit-context={active ? `project:card:${project.id}` : undefined} role="group" aria-roledescription="slide" inert={offstage} aria-hidden={offstage || undefined}
       aria-label={`${index + 1} of ${count}: ${project.title}`}>
       <div className="deck-card-surface">
       <div className="deck-card-content" inert={!active} aria-hidden={!active}>

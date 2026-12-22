@@ -7,7 +7,7 @@ export const ProjectCard = ({ project, index = 0, prominent = false }: {
   index?: number;
   prominent?: boolean;
 }) => (
-  <article className={`project-card project-${project.id}`}>
+  <article className={`project-card project-${project.id}`} data-bit-context={`project:card:${project.id}`}>
     <Link className="project-image" to={`/projects/${project.id}`} aria-label={`Explore ${project.title}`}>
       <ProjectVisual project={project} sizes={prominent
         ? "(min-width: 1568px) 840px, (min-width: 768px) 55vw, calc(100vw - 40px)"

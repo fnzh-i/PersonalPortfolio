@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { navigation } from "./data/navigation";
 export default function Footer() {
   return (
-    <footer className="site-footer container">
+    <footer className="site-footer container" data-bit-context="footer">
       <div className="footer-identity">
         <Link className="wordmark" to="/">
           FN.SH

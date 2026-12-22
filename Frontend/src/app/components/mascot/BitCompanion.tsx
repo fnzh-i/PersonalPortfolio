@@ -12,9 +12,14 @@ import BitMascot, { type BitHandle } from "./BitMascot";
 
 import BitDialogueBubble from "../../features/undocumented/BitDialogueBubble";
 import BitDiscoveries from "../../features/undocumented/BitDiscoveries";
+import BitGuideMenu from "../../features/undocumented/BitGuideMenu";
+import useBitGuide from "../../features/undocumented/useBitGuide";
+import useBitAdaptive from "./useBitAdaptive";
 
 export default function BitCompanion() {
-  const {pathname}=useLocation();
+  const {pathname,key,hash}=useLocation();
+  const routeKey=pathname+hash+key;
+  const lab=pathname==="/__bit"||pathname==="/__fluid";
   const handleRef=useRef<BitHandle|null>(null);
   const dock=useRef<HTMLDivElement>(null);
   const locomotionRef=useRef(neutralLocomotion());
@@ -24,7 +29,9 @@ export default function BitCompanion() {
   useEffect(()=>client.subscribe(()=>{}),[client]);
   const activity=useCallback(()=>musicSession(client.getSnapshot(),Date.now())?"jamming":presenceActivity(client.getSnapshot(),Date.now()),[client]);
   const pulse=useCallback((listener:()=>void)=>rail?.onWake(listener)??(()=>{}),[rail]);
-  useBitMovement(dock,pathname,pathname==="/__bit",false,locomotionRef,handleRef);
+  useBitMovement(dock,pathname,lab,false,locomotionRef,handleRef);
+  useBitAdaptive(handleRef,dock,routeKey,lab);
+  const getGuideContext=useBitGuide(pathname,routeKey,dock,lab);
   useEffect(()=>{
     const check=()=>setNotFound(!!document.querySelector('[data-bit-anchor="404"]'));
     const observer=new MutationObserver(check);observer.observe(document.getElementById("main-content")!,{childList:true,subtree:true});check();
@@ -40,9 +47,10 @@ export default function BitCompanion() {
     document.addEventListener("bit:project",project);
     return ()=>document.removeEventListener("bit:project",project);
   },[]);
-  if(pathname==="/__bit")return null;
+  if(lab)return null;
   return <div className="bit-motion-viewport"><aside ref={dock} className="bit-companion" aria-label="BIT digital companion">
     <BitMascot initialSleep locomotionRef={locomotionRef} handleRef={handleRef} activity={activity} pulse={pulse} settings={{expression:notFound?"confused":undefined}}/>
     <BitDiscoveries/>
-  </aside><BitDialogueBubble handleRef={handleRef} dock={dock}/>{import.meta.env.DEV&&<BitSpatialDebugOverlay/>}</div>;
+    <BitGuideMenu key={routeKey} getContext={getGuideContext} routeKey={routeKey}/>
+  </aside><BitDialogueBubble handleRef={handleRef} dock={dock} routeKey={routeKey}/>{import.meta.env.DEV&&<BitSpatialDebugOverlay/>}</div>;
 }

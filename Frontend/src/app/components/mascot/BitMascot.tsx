@@ -8,7 +8,7 @@ import { emit } from "../../features/undocumented/events";
 import { neutralLocomotion, type Locomotion } from "./bitJump";
 
 export type BitSettings = { jam?:JamSettings; expression?:Expression; activity?:Activity; speed?:number; stiffness?:number; damping?:number; reduced?:boolean; gaze?:{x:number;y:number}; dot?:"normal"|"pulse"|"sleep"|"error" };
-export type BitHandle = { react:(expression:Expression,duration?:number,force?:boolean)=>void; sleep:()=>void; wake:()=>void; look:(direction:number)=>void; context:(expression:Expression,duration?:number)=>void };
+export type BitHandle = { react:(expression:Expression,duration?:number,force?:boolean)=>void; sleep:()=>void; wake:()=>void; look:(direction:number)=>void; context:(expression:Expression,duration?:number)=>void; adaptive:(expression:"dizzy"|"hesitant"|null,duration?:number)=>void };
 export default function BitMascot({ settings, handleRef, activity, pulse, locomotionRef, initialSleep=false, decorative=false }: {
   initialSleep?:boolean; settings?:BitSettings; handleRef?:React.RefObject<BitHandle|null>; activity?:()=>Activity;
   pulse?: (listener:()=>void)=>()=>void; locomotionRef?:React.RefObject<Locomotion>; decorative?:boolean;
@@ -44,8 +44,11 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
     let rect=root.getBoundingClientRect();
     let timer=0, perchSleeping=initialSleep, wakeStarted=-Infinity, wakePending=false;
     const reduced=()=>motion.matches || options.current.settings?.reduced===true;
-    const react=(expression:Expression,duration=900,force=false,source:"incidental"|"visitor"|"context"="incidental")=>{controller.react(expression,clock,duration,force,source); wakeLoop();};
-    const controls:BitHandle={react,context:(expression,duration=1100)=>react(expression,duration,false,"context"),look:(direction)=>{contextDirection=Math.sign(direction);contextGazeUntil=clock+900;wakeLoop();},sleep:()=>{explicitSleep=true;controller.lastInteraction=clock-90001;controller.reaction=null;wakeLoop();},wake:()=>{explicitSleep=false;controller.interact(clock);wakeLoop();}};
+    const react=(expression:Expression,duration=900,force=false,source:"incidental"|"visitor"|"context"|"adaptive"="incidental")=>{controller.react(expression,clock,duration,force,source); wakeLoop();};
+    const controls:BitHandle={react,adaptive:(expression,duration=650)=>{
+      if(!expression){if(controller.reaction?.source==="adaptive")controller.reaction=null;wakeLoop();return;}
+      if(explicitSleep)return;perchSleeping=false;react(expression,duration,false,"adaptive");
+    },context:(expression,duration=1100)=>react(expression,duration,false,"context"),look:(direction)=>{contextDirection=Math.sign(direction);contextGazeUntil=clock+900;wakeLoop();},sleep:()=>{explicitSleep=true;controller.lastInteraction=clock-90001;controller.reaction=null;wakeLoop();},wake:()=>{explicitSleep=false;controller.interact(clock);wakeLoop();}};
     if(handleRef) handleRef.current=controls;
     const measure=()=>{rect=root.getBoundingClientRect();};
     const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting; if(inView){measure();wakeLoop();}else stop();});
@@ -95,7 +98,7 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
       root.dataset.rhythm=rhythm.source;
       root.dataset.beat=String(rhythm.beat);
       const target=flatten(poseFor(state));
-      const strength=isReduced?0:jamMix*(locomotion.active?0:controller.reaction?.source==="visitor"?.3:1)*(config?.jam?.intensity??.8)*(config?.jam?.amplitude??1);
+      const strength=isReduced?0:jamMix*(locomotion.active?0:controller.reaction?.source==="adaptive"?0:controller.reaction?.source==="visitor"?.3:1)*(config?.jam?.intensity??.8)*(config?.jam?.amplitude??1);
       const dancing=jamPose.step([dance.x*strength,dance.y*strength,dance.tilt*strength,1+(dance.sx-1)*strength,1+(dance.sy-1)*strength],elapsed/1000,190,26);
       const t=time/1000;
       if(!isReduced){
@@ -112,6 +115,11 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
         }
         if(wakeAge<650){
           target[POSE.lift]+=wakeAge<90?3*Math.sin(wakeAge/90*Math.PI):-26*Math.sin((wakeAge-90)/560*Math.PI);
+        }
+        if(state==="dizzy"||state==="hesitant"){
+          const age=clock-stateSince,span=state==="dizzy"?520:390;
+          if(age<span)target[POSE.tilt]+=Math.sin(age/span*Math.PI*4)*3*(1-age/span);
+          if(state==="dizzy")target[POSE.lift]+=Math.sin(Math.min(1,age/span)*Math.PI)*1.8;
         }
         if(state==="error") target[POSE.tilt]+=Math.sin((clock-stateSince)*.045)*1.8*Math.max(0,1-(clock-stateSince)/360);
       }
@@ -145,7 +153,7 @@ export default function BitMascot({ settings, handleRef, activity, pulse, locomo
       dot.setAttribute("opacity",String(asleep?0:config?.dot==="sleep"?.25:values[POSE.dim]));
       // Five fixed SVG slots; no DOM creation or React frame updates.
       const max=Math.max(0,Math.min(5,config?.jam?.particles??5));
-      if(jamming && !isReduced && jamMix>.75 && !locomotion.active && rhythm.beat-lastEmission>=2){
+      if(jamming && !isReduced && jamMix>.75 && !locomotion.active && controller.reaction?.source!=="adaptive" && rhythm.beat-lastEmission>=2){
         const slot=particles.findIndex(p=>clock-p.born>=p.life);
         if(slot>=0 && slot<max){
           const side=rect.right>innerWidth-48?-1:1;

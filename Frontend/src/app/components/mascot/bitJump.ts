@@ -29,14 +29,18 @@ export class BitJump {
     this.curve=this.curves[0];
     this.phase=interrupted?"airborne":"observing";
   }
-  retarget(target:Point,now:number){
+  // A validated curve and its timeline must be computed together.
+  retargetDuration(now:number){return this.phase==='observing'||this.phase==='anticipating'?this.flightMs:Math.max(100,this.started+this.startFlight+this.flightMs-now);}
+  retarget(target:Point,now:number,validated?:Curve){
     if(this.phase==='observing'||this.phase==='anticipating'){
       const dx=target.x-this.target.x,dy=target.y-this.target.y,last=this.curves.at(-1)!;
-      last.to={...target};last.c2={x:last.c2.x+dx,y:last.c2.y+dy};this.target={...target};return;
+      if(validated){this.curves=[validated];this.curve=validated;}
+      else{last.to={...target};last.c2={x:last.c2.x+dx,y:last.c2.y+dy};}
+      this.target={...target};return;
     }
-    const remaining=Math.max(100,this.started+this.startFlight+this.flightMs-now);
+    const remaining=this.retargetDuration(now);
     this.target={...target};this.started=now;this.startFlight=0;this.flightMs=remaining;
-    this.curves=[jumpCurve(this.position,target,this.velocity,remaining,Math.min(70,Math.max(12,Math.hypot(target.x-this.position.x,target.y-this.position.y)*.15)))];
+    this.curves=[validated??jumpCurve(this.position,target,this.velocity,remaining,Math.min(70,Math.max(12,Math.hypot(target.x-this.position.x,target.y-this.position.y)*.15)))];
     this.curve=this.curves[0];this.phase='airborne';
   }
   shift(dx:number,dy:number){

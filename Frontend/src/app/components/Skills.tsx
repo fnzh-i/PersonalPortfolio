@@ -9,10 +9,10 @@ export default function Skills() {
         title="Ideas into working systems"
         description="A practical approach to building software, from the first interaction to the data underneath."
       />
-      <section className="section">
+      <section className="section" data-bit-context="capabilities">
         <Capabilities />
       </section>
-      <section className="principles section">
+      <section className="principles section" data-bit-context="engineering-principles">
         <p className="eyebrow">Engineering approach</p>
         <div>
           <h2>Built with intention.</h2>

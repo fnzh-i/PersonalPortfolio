@@ -5,7 +5,7 @@ import { achievements, achievementStore } from './achievements.ts';
 import { releaseNotes } from './releaseNotes.ts';
 import { TAGLINE } from './config.ts';
 export type CommandResult={text:string;action?:'clear'|'exit'|'changelog'|'achievements'|'hire'|'bit'|'sleep'|'wake'|'dance'|'retro'|'normal';route?:string;theme?:'light'|'dark'|'system';secret?:string;id:string};
-export const publicCommands:Record<string,string>={help:'Available commands',whoami:'Your simulated identity',about:'Meet the engineer',skills:'Engineering capabilities',projects:'Featured projects',hire:'Contact action',coffee:'Check coffee dependency',sudo:'Try your luck',bugs:'Undocumented features',bit:'Meet BIT',ls:'Simulated directories',pwd:'Simulated working directory',ping:'Simulated response',hello:'Greet BIT',clear:'Clear output',exit:'Return to reality',achievements:'Local discoveries',changelog:'Fictional BIT release notes',theme:'light / dark / system / retro / reset',open:'Allowlisted portfolio destinations',secrets:'A subtle hint',version:'Fictional shell version',preferences:'dialogue / notifications / animations on|off'};
+export const publicCommands:Record<string,string>={help:'Available commands',whoami:'Your simulated identity',about:'Meet the engineer',skills:'Engineering capabilities',projects:'Featured projects',hire:'Contact action',coffee:'Check coffee dependency',sudo:'Try your luck',bugs:'Undocumented features',bit:'Meet BIT',ls:'Simulated directories',pwd:'Simulated working directory',ping:'Simulated response',hello:'Greet BIT',clear:'Clear output',exit:'Return to reality',achievements:'Local discoveries',changelog:'Fictional BIT release notes',theme:'light / dark / system / retro / reset',open:'Allowlisted portfolio destinations',secrets:'A subtle hint',version:'Fictional shell version',preferences:'dialogue / notifications / animations / guide on|off'};
 export const secretCommands:Record<string,string>={'rm -rf /':'Absolutely not.','git status':'Current branch: questionable-decisions.','git blame':"Let's not make this personal.",'npm install motivation':'Dependency resolution failed.','make me a sandwich':'Permission denied.','sudo make me a sandwich':'Still permission denied.','touch grass':'Recommended.','404':'You deliberately requested an exception.','42':'Finally, someone asking the important questions.','hire me':'Plot twist.','bit --version':'BIT v1.4.0. Existential stability: experimental.','bit sleep':'Low-power mode, temporarily.','bit wake':'Welcome back, fellow process.','bit dance':'Restrained celebration initialized.','legacy':'Legacy rendering engine unlocked.'};
 export const destinations:Record<string,string>={about:'/about',skills:'/skills',projects:'/projects',contact:'/#contact',github:'https://github.com/fnzh-i',...Object.fromEntries(PROJECTS_DATA.map(p=>[p.id,`/projects/${p.id}`]))};
 let unknown=0;
@@ -52,10 +52,10 @@ export function executeCommand(input:string):CommandResult {
     }
     case 'preferences':{
       const [key,value]=args;
-      if(['dialogue','notifications','animations'].includes(key)&&['on','off'].includes(value)){
-        achievementStore.preference(key as 'dialogue'|'notifications'|'animations',value==='on');return result(`${key}: ${value}`);
+      if(['dialogue','notifications','animations','guide'].includes(key)&&['on','off'].includes(value)){
+        achievementStore.preference(key as 'dialogue'|'notifications'|'animations'|'guide',value==='on');return result(`${key}: ${value}`);
       }
-      return result('Usage: preferences dialogue | notifications | animations on | off');
+      return result('Usage: preferences dialogue | notifications | animations | guide on | off');
     }
     default:return result(unknownMessages[unknown++%unknownMessages.length]);
   }

@@ -2,6 +2,7 @@ import type { Expression } from '../../components/mascot/bitEngine';
 export type Trigger = 'music'|'click'|'hover'|'idle'|'scroll'|'upward'|'theme'|'footer'|'offline'|'online'|'project'|'notchako'|'selection'|'midnight'|'shake'|'konami'|'hire'|'copy'|'terminal'|'not-found';
 export type Interaction =
   | {type:'dialogue'; trigger:Trigger; force?:boolean; rarity?:'common'|'uncommon'|'rare'|'legendary'}
+  | {type:'speech';kind:'adaptive'|'guide'|'request';id:string;text:string;expression:Expression;expiresAt:number;onShown?:()=>void}
   | {type:'reaction'; expression:Expression; action?:'sleep'|'wake'}
   | {type:'terminal'; source:'keyboard'|'bit'|'touch'}
   | {type:'panel'; panel:'achievements'|'changelog'}

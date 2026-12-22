@@ -1,11 +1,12 @@
 import FluidText from "./fluid/FluidText";
 import { Link } from "react-router";
 import { capabilities } from "./data/capabilities";
+import { guideContextSlug } from "../features/undocumented/bitGuideRegistry";
 export default function Capabilities() {
   return (
     <div className="capability-grid">
       {capabilities.map((item, i) => (
-        <article key={item.title}>
+        <article key={item.title} data-bit-context={`capability:${guideContextSlug(item.title)}`}>
           <span className="capability-number">
             0{i + 1}
             <span aria-hidden="true">↗</span>

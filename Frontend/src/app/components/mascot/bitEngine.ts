@@ -1,9 +1,9 @@
 import type { PresenceSnapshot } from "../../types/lanyard.ts";
 
-export const expressions = ["idle", "curious", "happy", "excited", "wink", "thinking", "coding", "listening", "surprised", "confused", "sleepy", "sleeping", "error", "focused", "proud", "waking"] as const;
+export const expressions = ["idle", "curious", "happy", "excited", "wink", "thinking", "coding", "listening", "surprised", "confused", "sleepy", "sleeping", "error", "focused", "proud", "waking", "dizzy", "hesitant"] as const;
 export type Expression = typeof expressions[number];
 export type Activity = "idle" | "coding" | "listening" | "focused" | "sleepy" | "sleeping" | "jamming";
-export const priority: Record<Expression, number> = { error:100, waking:95, excited:90, happy:85, proud:85, surprised:80, wink:75, curious:70, confused:70, thinking:65, focused:60, coding:55, listening:50, sleepy:30, sleeping:20, idle:10 };
+export const priority: Record<Expression, number> = { error:100, waking:95, dizzy:82, hesitant:71, excited:90, happy:85, proud:85, surprised:80, wink:75, curious:70, confused:70, thinking:65, focused:60, coding:55, listening:50, sleepy:30, sleeping:20, idle:10 };
 // Each eye always has the same cubic topology, plus a growing auxiliary stroke.
 export type Eye = { points: number[]; width: number; extra: number[]; opacity: number };
 export type Pose = { left: Eye; right: Eye; tilt: number; lift: number; scale: number; dot: number; dim: number; error: number };
@@ -22,6 +22,9 @@ export function poseFor(expression:Expression):Pose {
     case "coding": p.left=eye(line(42,61,52,70),6,line(52,70,42,79),1); p.right=eye(line(78,79,96,79),6); break;
     case "listening": p.left=eye(curve(39,73)); p.right=eye(curve(79,73)); break;
     case "surprised": case "waking": p.left=eye(line(46,59,46,78),9); p.right=eye(line(86,59,86,78),9); p.scale=1.035; p.lift=-3; break;
+    case "dizzy":
+      p.left=eye([40,63,54,58,55,80,43,76],6);p.right=eye([78,76,92,81,96,59,84,63],6);p.tilt=-3;p.scale=.985;break;
+    case "hesitant": p.left=eye(line(46,60,46,75),8); p.right=eye(line(78,73,95,70));p.tilt=3;break;
     case "confused": p.left=eye(line(46,59,46,75),8); p.right=eye(line(78,76,95,73)); p.tilt=11; break;
     case "sleepy": p.left=eye(line(40,74,53,74),6); p.right=eye(line(79,77,95,77),6); p.lift=3; p.dim=.55; break;
     case "sleeping": p.left=eye(line(40,77,54,77),5); p.right=eye(line(80,77,96,77),5); p.lift=4; p.dot=.7; p.dim=.25; break;
@@ -50,13 +53,17 @@ export class Springs {
 }
 export class BitController {
   activity:Activity="idle";
-  reaction:{expression:Expression;until:number;started:number;source:"incidental"|"visitor"|"context"}|null=null;
+  reaction:{expression:Expression;until:number;started:number;source:"incidental"|"visitor"|"context"|"adaptive"}|null=null;
   lastInteraction=0;
   private lastReaction=-Infinity;
   interact(now:number) { const sleeping=this.activity==="sleeping" || this.activity==="sleepy"; this.lastInteraction=now; if(sleeping) this.react("waking",now,700); }
-  react(expression:Expression,now:number,duration=900,force=false,source:"incidental"|"visitor"|"context"="incidental") {
-    if(!force && source==="context" && this.reaction?.source==="visitor" && now<this.reaction.until)return false;
-    if(!force && this.reaction && now<this.reaction.until && priority[expression]<priority[this.reaction.expression] && !(source==="context" && this.reaction.source==="context")) return false;
+  react(expression:Expression,now:number,duration=900,force=false,source:"incidental"|"visitor"|"context"|"adaptive"="incidental") {
+    if(!force && this.reaction && now<this.reaction.until){
+      if((source==="context"||source==="adaptive")&&this.reaction.source==="visitor")return false;
+      if(source!=="adaptive"&&this.reaction.source==="adaptive")return false;
+      if(source==="adaptive"&&this.reaction.source==="adaptive"&&this.reaction.expression===expression){this.reaction.until=now+duration;return true;}
+    }
+    if(!force && this.reaction && now<this.reaction.until && priority[expression]<priority[this.reaction.expression] && !(source==="context" && this.reaction.source==="context") && !(source==="adaptive"&&this.reaction.source!=="visitor"&&this.reaction.expression!=="error"&&this.reaction.expression!=="waking")) return false;
     if(!force && now-this.lastReaction<250 && this.reaction?.expression===expression) return false;
     this.reaction={expression,until:now+duration,started:now,source}; this.lastReaction=now; return true;
   }

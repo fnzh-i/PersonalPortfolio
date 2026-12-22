@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { AnchorStability, anchorPoint, bitAnchors, chooseAnchor } from "../src/app/components/mascot/bitAnchors.ts";
+import { AnchorStability, anchorDecision, anchorPoint, bitAnchors, chooseAnchor } from "../src/app/components/mascot/bitAnchors.ts";
 import { BitJump, bitJumpConfig, jumpCurve } from "../src/app/components/mascot/bitJump.ts";
 import { curveVelocity } from "../src/app/components/mascot/bitMovement.ts";
 
@@ -64,4 +64,36 @@ test("new landing contexts replace obsolete landing contexts without overriding 
   const {BitController}=await import('../src/app/components/mascot/bitEngine.ts');const c=new BitController();
   c.react('proud',0,1100,false,'context');assert.ok(c.react('coding',400,1100,false,'context'));assert.equal(c.resolve(500,'listening'),'coding');
   c.react('excited',600,900,true,'visitor');assert.equal(c.react('thinking',700,1100,false,'context'),false);assert.equal(c.resolve(800,'listening'),'excited');assert.equal(c.resolve(1600,'listening'),'listening');
+});
+
+test("near-tie is reported separately from committed anchor and cooldown has an exact wake deadline",()=>{
+  const entries=[{id:'experience-crowdsource' as const,regionBounds:{x:80,y:120,width:1200,height:300},enabled:true},{id:'experience-alphaexplora' as const,regionBounds:{x:80,y:460,width:1200,height:300},enabled:true}];
+  const decision=anchorDecision(entries,900,81,'experience-crowdsource');
+  assert.equal(decision.ambiguous,true);assert.equal(decision.id,'experience-crowdsource');
+  const n=new AnchorStability();n.update('portrait',0,true);
+  n.update('selected-work-home',20);
+  assert.equal(n.pending,true);assert.equal(n.nextWake(20),280);
+  n.update('portrait',90);assert.equal(n.pending,false);
+  n.update('selected-work-home',100);assert.equal(n.update('selected-work-home',299),'portrait');
+  assert.equal(n.update('selected-work-home',300),'selected-work-home');assert.equal(n.pending,false);
+});
+
+test("validated retarget uses the remaining flight duration, not a new animation clock",()=>{
+  const jump=new BitJump({x:80,y:320});jump.start({x:520,y:580},0);jump.sample(430);
+  const point={...jump.position},velocity={...jump.velocity};
+  const now=430,target={x:310,y:430},duration=jump.retargetDuration(now);
+  const route=jumpCurve(point,target,velocity,duration,60);
+  jump.retarget(target,now,route);jump.sample(now);
+  assert.deepEqual(jump.position,point);
+  assert.ok(Math.abs(jump.velocity.x-velocity.x)<1e-9);
+  assert.ok(Math.abs(jump.velocity.y-velocity.y)<1e-9);
+  assert.equal(jump.flightMs,duration);assert.equal(jump.curve,route);
+  jump.sample(now+duration+bitJumpConfig.landingMs+bitJumpConfig.settlingMs+1);
+  assert.deepEqual(jump.position,target);assert.equal(jump.phase,'resting');
+});
+
+test("semantic contexts use safe dynamic placement rather than a fabricated locked anchor",async()=>{
+ const {policy}=await import('../src/app/components/mascot/spatial/geometry.ts');
+ assert.equal(policy('context:project-detail'),'dynamic');
+ assert.equal(policy('portrait'),'locked');assert.equal(policy('selected-work-home'),'locked');
 });

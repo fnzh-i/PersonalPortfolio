@@ -26,7 +26,7 @@ export default function UndocumentedFeatures(){
       switch(event.type){
         case 'terminal':if(!config.terminal.enabled)return;setPanel('terminal');achievementStore.unlock('hello-world');if(event.source==='keyboard')achievementStore.unlock('no-mouse-needed');emit({type:'reaction',expression:'coding'});break;
         case 'panel':setPanel(event.panel);break;
-        case 'project':achievementStore.project(event.id);emit({type:'dialogue',trigger:projectTrigger(event.id)});break;
+        case 'project':achievementStore.project(event.id);if(!location.pathname.startsWith('/projects/'))emit({type:'dialogue',trigger:projectTrigger(event.id)});break;
         case 'theme':if(event.manual){if(event.theme==='dark')achievementStore.unlock('dark-side');if(themes.add(Date.now()))emit({type:'dialogue',trigger:'theme'});}break;
         case 'secret':achievementStore.secret(event.id);break;
         case 'collaboration':emit({type:'reaction',expression:'happy'});emit({type:'dialogue',trigger:'hire'});break;
@@ -52,12 +52,11 @@ export default function UndocumentedFeatures(){
     let idleTimer=0;
     const activity=()=>{clearTimeout(idleTimer);if(!document.hidden)idleTimer=window.setTimeout(()=>emit({type:'dialogue',trigger:'idle'}),config.dialogue.idleMs);};
     const visibility=()=>{clearTimeout(idleTimer);if(!document.hidden)activity();};activity();
-    let lastY=scrollY,lastScroll=performance.now(),settle=0,fastDistance=0,upDistance=0,upRuns=0,upAt=0,lastDirection=0;
+    let lastY=scrollY,settle=0,upDistance=0,upRuns=0,upAt=0,lastDirection=0;
     const scroll=()=>{
-      activity();const now=performance.now(),dy=scrollY-lastY,elapsed=now-lastScroll;lastY=scrollY;lastScroll=now;
-      if(Math.abs(dy)>10&&elapsed<120&&Math.abs(dy)/Math.max(16,elapsed)>1.5)fastDistance+=Math.abs(dy);
+      activity();const now=performance.now(),dy=scrollY-lastY;lastY=scrollY;
       if(dy<0){if(lastDirection>=0)upDistance=0;upDistance-=dy;if(upDistance>=250){if(now-upAt>12000)upRuns=0;upAt=now;upRuns++;upDistance=-Infinity;}}lastDirection=Math.sign(dy);
-      clearTimeout(settle);settle=window.setTimeout(()=>{if(fastDistance>800)emit({type:'dialogue',trigger:'scroll'});else if(upRuns>=3){emit({type:'dialogue',trigger:'upward'});upRuns=0;}fastDistance=0;},600);
+      clearTimeout(settle);settle=window.setTimeout(()=>{if(upRuns>=3){emit({type:'dialogue',trigger:'upward'});upRuns=0;}},600);
     };
     let selectionTimer=0;
     const selection=()=>{clearTimeout(selectionTimer);selectionTimer=window.setTimeout(()=>{const selected=getSelection();if(selected&&!selected.isCollapsed&&selected.rangeCount&&!isEditing(document.activeElement)&&!panelRef.current){const r=selected.getRangeAt(0).getBoundingClientRect();if(r.width>24&&r.height>8)emit({type:'dialogue',trigger:'selection'});}},700);};
