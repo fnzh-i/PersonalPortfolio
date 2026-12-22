@@ -1,4 +1,4 @@
-import { PROJECTS_DATA } from "../components/data/projectsData.ts";
+import { PROJECTS_DATA, projectImageSize } from "../components/data/projectsData.ts";
 
 export const SITE_ORIGIN = "https://fnsh.dev";
 export const OWNER_NAME = "Evert Matthew Matias";
@@ -9,13 +9,13 @@ export const HOME_DESCRIPTION = "I'm Evert Matthew Matias, a full-stack software
 export const SEO_PAGES = [
   { path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION },
   { path: "/about", title: `About — ${OWNER_NAME}`, description: "Meet Evert Matthew Matias, a Full Stack Software Engineer and Computer Science student based in the Philippines." },
-  { path: "/skills", title: `Technical Capabilities — ${OWNER_NAME}`, description: "Frontend, backend, native iOS, and infrastructure capabilities of Evert Matthew Matias." },
+  { path: "/skills", title: `Technical Capabilities — ${OWNER_NAME}`, description: "Frontend, backend, native iOS and macOS, and infrastructure capabilities of Evert Matthew Matias." },
   { path: "/stack", title: `Technology Stack — ${OWNER_NAME}`, description: "The languages, frameworks, databases, and tools behind Evert Matthew Matias’s software projects." },
   { path: "/projects", title: `Projects — ${OWNER_NAME}`, description: `Explore ${PROJECTS_DATA.map(project => project.title).join(", ")} by ${OWNER_NAME}.` },
   ...PROJECTS_DATA.map(project => ({
     path: `/projects/${project.id}`,
-    title: `${project.title}${project.id === "notako" ? " — Smart Action Tracker" : project.id === "huling-piraso" ? " — Privacy-Preserving Computing" : ""} | ${OWNER_NAME}`,
-    description: project.summary,
+    title: project.seoTitle ?? `${project.title} | ${OWNER_NAME}`,
+    description: project.seoDescription ?? project.summary,
   })),
 ];
 
@@ -29,8 +29,8 @@ export function getPageSeo(pathname: string) {
     indexable: Boolean(page),
     image: `${SITE_ORIGIN}${project?.imageUrl ?? "/images/social-preview.png"}`,
     imageAlt: project?.imageAlt ?? "FN.SH — Evert Matthew Matias. Full Stack Software Engineer.",
-    imageWidth: project ? project.id === "notako" ? 662 : project.id === "notedbro" ? 1024 : 1440 : 1200,
-    imageHeight: project ? project.id === "notako" ? 1440 : project.id === "notedbro" ? 644 : 900 : 630,
+    imageWidth: project ? projectImageSize(project).width : 1200,
+    imageHeight: project ? projectImageSize(project).height : 630,
   };
 }
 
@@ -40,13 +40,20 @@ export function getProjectStructuredData(pathname: string) {
   if (!project) return null;
   return {
     "@context": "https://schema.org",
-    "@type": project.id === "dolphub" ? "WebApplication" : project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
+    "@type": project.id === "dolphub" ? "WebApplication" : project.software || project.appStoreUrl ? "SoftwareApplication" : "SoftwareSourceCode",
     name: project.title,
-    description: project.summary,
+    description: project.seoDescription ?? project.summary,
     url: `${SITE_ORIGIN}${path}`,
     image: `${SITE_ORIGIN}${project.imageUrl}`,
     ...(project.repoUrl && project.id !== "redrum" ? { codeRepository: project.repoUrl } : {}),
-    ...(project.appStoreUrl ? { installUrl: project.appStoreUrl, operatingSystem: "iOS", applicationCategory: "ProductivityApplication" } : {}),
+    ...(project.software ? {
+      operatingSystem: project.software.operatingSystem,
+      applicationCategory: project.software.applicationCategory,
+      ...(project.software.version ? { softwareVersion: project.software.version } : {}),
+      ...(project.software.downloadUrl ? { downloadUrl: project.software.downloadUrl } : {}),
+      author: { "@type": "Person", name: OWNER_NAME, url: `${SITE_ORIGIN}/` },
+    } : {}),
+    ...(project.appStoreUrl ? { installUrl: project.appStoreUrl } : {}),
     ...(project.liveUrl ? { sameAs: project.liveUrl } : {}),
   };
 }

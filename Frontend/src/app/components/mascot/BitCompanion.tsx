@@ -33,7 +33,7 @@ export default function BitCompanion() {
   useEffect(()=>{
     const project=(event:Event)=>{
       const id=(event as CustomEvent<{id:string;direction:number}>).detail.id;
-      const reaction:Expression=id==="notako"?"happy":id==="notedbro"?"thinking":"curious";
+      const reaction:Expression=id==="notako"?"happy":id==="notchako"?"wink":id==="notedbro"?"thinking":"curious";
       handleRef.current?.react(reaction,800);
       handleRef.current?.look((event as CustomEvent<{direction:number}>).detail.direction);
     };

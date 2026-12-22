@@ -15,6 +15,8 @@ const content:Record<Trigger,{expression:Expression;lines:string[]}>={
   offline:{expression:'confused',lines:['Well, there goes the cloud.','Cloud unavailable. Local vibes only.','The internet has left the meeting.','Network dependency failed successfully.',"At least I'm rendered locally."]},
   online:{expression:'happy',lines:['Connection restored. The cloud has returned.','Network dependency restored.']},
   project:{expression:'proud',lines:['He actually shipped this one.','Not just another tutorial project.','Built. Shipped. Still working.','Production deployment survived.','Yes, this one exists outside localhost.','A real product. Revolutionary concept.']},
+  // One restrained reaction for the macOS notch app. Same cooldowns and rarity as every trigger.
+  notchako:{expression:'wink',lines:['Finally, another rounded rectangle.','The notch has officially been employed.','Professionally engineered. Effortlessly unbothered.',"We're both very good at being unnecessarily expressive."]},
   selection:{expression:'focused',lines:['Taking notes? Good strategy.','Copying the good parts, I see.']},
   midnight:{expression:'sleepy',lines:['Neither of us should be awake.','The sleep scheduler appears to be broken.','Production hours are getting questionable.']},
   shake:{expression:'confused',lines:['My coordinate system has concerns.','Motion sickness is now a dependency.','Please stop benchmarking my physics.','I think my transform matrix is upside down.']},
@@ -31,6 +33,8 @@ export const dialogueRegistry:Dialogue[]=Object.entries(content).flatMap(([trigg
   ...rare.map((text,i)=>({id:`rare-${i}`,trigger:trigger as Trigger,text,rarity:'rare' as const,expression,durationMs:6000,priority:40})),
   ...legendary.map((text,i)=>({id:`legendary-${i}`,trigger:trigger as Trigger,text,rarity:'legendary' as const,expression,durationMs:6000,priority:40})),
 ]);
+/** Project-specific dialogue, falling back to the shared shipped-product lines. */
+export const projectTrigger=(id:string):Trigger=>id==='notchako'?'notchako':'project';
 export function chooseRarity(random=Math.random):Rarity{const n=random();return n<.65?'common':n<.9?'uncommon':n<.99?'rare':'legendary';}
 export class DialogueController {
   last=-Infinity;triggers=new Map<Trigger,number>();seen=new Set<string>();

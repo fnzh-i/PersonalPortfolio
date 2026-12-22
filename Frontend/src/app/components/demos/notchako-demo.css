@@ -1,0 +1,225 @@
+/* Notchako demonstration: a dark Mac desktop in either portfolio theme. */
+.detail-demo { aspect-ratio: auto; overflow: hidden; background: #0b0b0c; }
+.detail-demo > .project-visual { aspect-ratio: 16 / 9; height: auto; }
+.notchako-demo {
+  --nk-scale: 1;
+  position: relative;
+  height: calc(300px * var(--nk-scale));
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 50% 0%, #2a2a2e 0%, transparent 70%),
+    linear-gradient(#141416, #0b0b0c);
+  color: #fff;
+  font-family: var(--font-sans, inherit);
+}
+.nk-canvas {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 760px;
+  height: 300px;
+  transform: translateX(-50%) scale(var(--nk-scale));
+  transform-origin: top center;
+}
+/* The menu bar spans the whole desktop; only the notch canvas is scaled. */
+.nk-menubar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  height: calc(32px * var(--nk-scale));
+  padding: 0 calc(16px * var(--nk-scale));
+  align-items: center;
+  background: rgb(255 255 255 / 4%);
+  color: rgb(255 255 255 / 72%);
+  font-size: calc(12px * var(--nk-scale));
+  font-weight: 500;
+}
+.nk-menubar b { font-weight: 650; margin-right: 10px; }
+.nk-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--nk-width);
+  height: var(--nk-height);
+  transform: translateX(-50%);
+  background: #000;
+  border-radius: 0 0 var(--nk-radius) var(--nk-radius);
+  box-shadow: 0 0 0 rgb(0 0 0 / 0%);
+  transition-property: width, height, border-radius, box-shadow;
+  transition-duration: var(--nk-duration);
+  transition-timing-function: cubic-bezier(.3, 1.25, .5, 1);
+  z-index: 2;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .nk-notch { transition-timing-function: var(--nk-ease); }
+}
+@supports (corner-shape: squircle) {
+  .nk-notch { corner-shape: squircle; }
+}
+.nk-notch[data-open="true"] { box-shadow: 0 14px 34px rgb(0 0 0 / 55%); }
+.nk-ear {
+  position: absolute;
+  top: 0;
+  width: var(--nk-ear);
+  height: var(--nk-ear);
+  fill: #000;
+  transition: width 300ms, height 300ms, left 300ms, right 300ms;
+}
+.nk-ear-left { left: calc(var(--nk-ear) * -1 + .5px); }
+.nk-ear-right { right: calc(var(--nk-ear) * -1 + .5px); }
+.nk-squash { position: absolute; inset: 0; transform-origin: top center; border-radius: inherit; overflow: hidden; }
+.nk-trigger { position: absolute; inset: 0 -12px -12px; border: 0; background: transparent; cursor: pointer; }
+.nk-trigger:focus-visible { outline: 2px solid #91a6ff; outline-offset: 2px; border-radius: 0 0 16px 16px; }
+.nk-content {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  animation: nk-content-in 300ms 70ms cubic-bezier(.23, 1, .32, 1) both;
+}
+.nk-page { flex: 1; min-height: 0; padding: 4px 14px 14px; animation: nk-content-in 300ms 40ms cubic-bezier(.23, 1, .32, 1) both; }
+@keyframes nk-content-in { from { opacity: 0; filter: blur(8px); transform: scale(.94); } }
+.nk-content { transform-origin: top center; }
+.nk-strip { display: flex; justify-content: space-between; align-items: center; height: 34px; padding: 0 14px; }
+.nk-strip [role="toolbar"], .nk-battery { display: flex; align-items: center; gap: 4px; }
+.nk-strip button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 160ms;
+}
+.nk-strip button:hover, .nk-strip button:focus-visible { background: rgb(255 255 255 / 18%); }
+.nk-strip button:focus-visible { outline: 2px solid #91a6ff; outline-offset: 1px; }
+.nk-battery { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.nk-battery .fluid-root { min-width: 3ch; text-align: right; }
+.nk-muted { color: rgb(255 255 255 / 55%); font-size: 12px; font-weight: 500; }
+.nk-home { display: flex; gap: 12px; height: 100%; align-items: center; }
+.nk-clock { width: 150px; padding-left: 10px; flex: none; }
+.nk-clock > p:first-child { display: flex; align-items: baseline; gap: 4px; font-size: 32px; font-weight: 650; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.nk-clock > p:first-child > span:last-child { font-size: 11px; color: rgb(255 255 255 / 55%); letter-spacing: 0; }
+.nk-player { display: flex; flex: 1; gap: 14px; align-items: center; min-width: 0; }
+.nk-artwork { width: 96px; height: 96px; flex: none; border-radius: 20px; background: linear-gradient(135deg, #ff9f0a, #ff375f 55%, #bf5af2); }
+@supports (corner-shape: squircle) { .nk-artwork { corner-shape: squircle; } }
+.nk-player-body { flex: 1; min-width: 0; }
+.nk-track { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.nk-title { font-size: 15px; font-weight: 650; line-height: 1.3; }
+.nk-bars { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+.nk-bars i { width: 3.5px; height: 40%; border-radius: 3px; background: #ff375f; animation: nk-bar 900ms ease-in-out infinite alternate; }
+.nk-bars i:nth-child(2) { animation-duration: 620ms; animation-delay: -200ms; }
+.nk-bars i:nth-child(3) { animation-duration: 1100ms; animation-delay: -450ms; }
+.nk-bars i:nth-child(4) { animation-duration: 760ms; animation-delay: -120ms; }
+@keyframes nk-bar { to { height: 100%; } }
+.nk-progress { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: rgb(255 255 255 / 55%); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.nk-progress i { position: relative; flex: 1; height: 4px; border-radius: 4px; background: rgb(255 255 255 / 15%); overflow: hidden; }
+.nk-progress b { position: absolute; inset: 0 auto 0 0; width: 38%; border-radius: inherit; background: #ff375f; animation: nk-progress 20s linear forwards; }
+@keyframes nk-progress { to { width: 60%; } }
+.nk-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 0 4px; }
+.nk-controls svg:first-child, .nk-controls svg:last-child { color: #ff375f; }
+.nk-shelf { display: flex; gap: 10px; height: 100%; }
+.nk-shelf ul { display: flex; flex: 1; gap: 6px; align-items: center; list-style: none; margin: 0; padding: 0; }
+.nk-shelf li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 88px;
+  padding: 6px 0;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 85%);
+  animation: nk-pop 420ms calc(100ms + var(--nk-i) * 45ms) cubic-bezier(.3, 1.4, .5, 1) both;
+}
+.nk-file { width: 46px; height: 46px; border-radius: 11px; box-shadow: 0 6px 14px rgb(0 0 0 / 35%); }
+@keyframes nk-pop { from { opacity: 0; transform: scale(.4); } }
+.nk-airdrop {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 100px;
+  border: 1.5px dashed rgb(255 255 255 / 22%);
+  border-radius: 28px;
+  color: rgb(255 255 255 / 75%);
+  font-size: 11px;
+  font-weight: 650;
+}
+@supports (corner-shape: squircle) { .nk-airdrop, .nk-widget { corner-shape: squircle; } }
+.nk-custom { display: flex; flex-direction: column; gap: 8px; height: 100%; }
+.nk-widgets { display: flex; gap: 8px; flex: 1; min-height: 0; }
+.nk-widget {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 7%);
+  animation: nk-wiggle 260ms ease-in-out infinite alternate;
+}
+.nk-widget:nth-child(2) { animation-delay: -130ms; }
+.nk-widget > i {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #3a3a3c;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1;
+}
+.nk-widget-clock { width: 150px; flex: none; }
+.nk-widget-clock .nk-clock { width: auto; padding: 0; }
+.nk-widget-clock .nk-clock > p:first-child { font-size: 26px; }
+.nk-widget-music { flex: 1; min-width: 0; }
+.nk-widget-music .nk-artwork { width: 62px; height: 62px; border-radius: 14px; }
+.nk-widget-music .nk-controls { margin-top: 4px; }
+.nk-widget-music .nk-progress { margin-top: 4px; }
+.nk-widget-apps { display: grid; grid-template-columns: repeat(2, 26px); gap: 8px; width: 92px; flex: none; justify-content: center; align-content: center; }
+.nk-widget-apps span { width: 26px; height: 26px; border-radius: 8px; }
+@keyframes nk-wiggle { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
+.nk-custom-bar { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.nk-pill { padding: 5px 10px; border-radius: 999px; background: rgb(255 255 255 / 10%); font-weight: 600; }
+.nk-custom-bar .nk-muted { margin-left: auto; font-size: 11px; }
+.nk-done { padding: 5px 12px; border: 0; border-radius: 999px; background: #fff; color: #000; font: inherit; font-weight: 700; cursor: pointer; }
+.nk-done:focus-visible { outline: 2px solid #91a6ff; outline-offset: 2px; }
+.nk-hint {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgb(255 255 255 / 60%);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  animation: nk-hint 1.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes nk-hint { 50% { transform: translate(-50%, -4px); } }
+.nk-label {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  color: rgb(255 255 255 / 45%);
+  font: 10px/1.4 var(--font-mono);
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nk-notch, .nk-ear { transition-duration: 1ms !important; }
+  .nk-content, .nk-page, .nk-shelf li, .nk-widget, .nk-hint, .nk-bars i, .nk-progress b { animation: none !important; }
+  .nk-bars i { height: 60%; }
+  .nk-bars i:nth-child(odd) { height: 85%; }
+}
+

@@ -3,17 +3,21 @@ import assert from "node:assert/strict";
 import { capabilities, stackCategories } from "../src/app/components/data/capabilities.ts";
 import { PROJECTS_DATA } from "../src/app/components/data/projectsData.ts";
 
-test("Mobile development features the existing Notako project and verified iOS stack", () => {
-  const mobile = capabilities[2];
+test("Native Apple development covers verified iOS and macOS work without duplicate tools", () => {
+  const apple = capabilities[2];
   const notako = PROJECTS_DATA.find((project) => project.id === "notako")!;
-  assert.equal(mobile.title, "Mobile development");
-  assert.equal(mobile.description, "Building native, privacy-focused iOS applications. From thoughtful user experiences to on-device data management and App Store distribution.");
-  assert.deepEqual(mobile.tools, ["Swift", "SwiftUI", "SwiftData", "iOS"]);
-  assert.deepEqual(mobile.tools.slice(0, -1), notako.technologies);
-  assert.equal(mobile.reference, notako.title);
-  assert.equal(mobile.href, `/projects/${notako.id}`);
+  const notchako = PROJECTS_DATA.find((project) => project.id === "notchako")!;
+  assert.equal(capabilities.length, 4);
+  assert.equal(apple.title, "Native Apple development");
+  assert.equal(apple.description, "Building native iOS and macOS applications with thoughtful interfaces, fluid interactions, local-first architecture, and platform-specific distribution.");
+  assert.deepEqual(apple.tools, ["Swift", "SwiftUI", "SwiftData", "AppKit", "iOS", "macOS"]);
+  assert.equal(new Set(apple.tools).size, apple.tools.length);
+  for (const technology of [...notako.technologies, ...notchako.technologies]) assert.ok(apple.tools.includes(technology));
+  assert.equal(apple.reference, notako.title);
+  assert.equal(apple.href, `/projects/${notako.id}`);
+  assert.deepEqual(apple.secondary, { reference: notchako.title, href: `/projects/${notchako.id}` });
   for (const capability of capabilities) {
-    assert.ok(PROJECTS_DATA.some((project) => capability.href === `/projects/${project.id}`));
+    for (const href of [capability.href, capability.secondary?.href].filter(Boolean)) assert.ok(PROJECTS_DATA.some((project) => href === `/projects/${project.id}`));
   }
 });
 

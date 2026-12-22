@@ -1,8 +1,9 @@
 import test from 'node:test';
 import { BitController } from '../src/app/components/mascot/bitEngine.ts';
 import assert from 'node:assert/strict';
-import { AchievementStore, achievements, emptyProgress, parseProgress } from '../src/app/features/undocumented/achievements.ts';
-import { DialogueController, chooseRarity, dialogueRegistry } from '../src/app/features/undocumented/dialogue.ts';
+import { AchievementStore, achievements, emptyProgress, parseProgress, productIds } from '../src/app/features/undocumented/achievements.ts';
+import { PROJECTS_DATA } from '../src/app/components/data/projectsData.ts';
+import { DialogueController, chooseRarity, dialogueRegistry, projectTrigger } from '../src/app/features/undocumented/dialogue.ts';
 import { BurstDetector, KonamiDetector, ShakeDetector, konami } from '../src/app/features/undocumented/detectors.ts';
 import { bubblePosition } from '../src/app/features/undocumented/placement.ts';
 import { executeCommand, publicCommands, secretCommands } from '../src/app/features/undocumented/commands.ts';
@@ -17,7 +18,7 @@ test('exactly eight achievements validate minimal versioned storage and recover 
 });
 test('achievement conditions, simultaneous unlocks, duplicate prevention, reset, preferences and memory fallback',()=>{
   const store=new AchievementStore();store.init();assert.ok(store.unlock('hello-world'));assert.equal(store.unlock('hello-world'),false);store.unlock('no-mouse-needed');assert.equal(Object.keys(store.state.unlocked).length,2);
-  store.project('notako');store.project('notedbro');store.project('private');assert.equal(store.state.unlocked['shipped-happens'],undefined);store.project('dolphub');assert.ok(store.state.unlocked['shipped-happens']);assert.equal(store.state.exploredProjects.length,3);
+  store.project('notako');store.project('notedbro');store.project('private');store.project('dolphub');assert.equal(store.state.unlocked['shipped-happens'],undefined);store.project('notchako');assert.ok(store.state.unlocked['shipped-happens']);assert.equal(store.state.exploredProjects.length,3);
   store.secret('ordinary');assert.equal(store.state.unlocked['professional-overthinker'],undefined);store.secret('legacy');assert.equal(store.state.retro,true);assert.ok(store.state.unlocked['professional-overthinker']);
   store.preference('notifications',false);assert.equal(store.notifications.length,0);store.unlock('personal-space');assert.equal(store.notifications.length,0);store.reset();assert.deepEqual(store.state,emptyProgress());
   store.sync(JSON.stringify({...emptyProgress(),unlocked:{'source-curious':{unlockedAt:5}}}));assert.ok(store.state.unlocked['source-curious']);
@@ -46,7 +47,7 @@ test('Konami sequence, timeout, wrong sequence, bursts and intentional shake',()
 });
 test('all public and secret commands are simulated, dynamic data and explicit destinations',()=>{
   for(const command of Object.keys(publicCommands))assert.equal(typeof executeCommand(command).text,'string');for(const command of Object.keys(secretCommands))assert.equal(executeCommand(command).secret,command);
-  assert.match(executeCommand('projects').text,/Notako[\s\S]*NotedBro[\s\S]*Dolphub/);assert.equal(executeCommand('open notako').route,'/projects/notako');assert.equal(executeCommand('open github').route,'https://github.com/fnzh-i');
+  assert.match(executeCommand('projects').text,/01 \/ Notako[\s\S]*02 \/ Notchako[\s\S]*03 \/ NotedBro/);assert.ok(!executeCommand('projects').text.includes('Dolphub'));assert.equal(executeCommand('open dolphub').route,'/projects/dolphub');assert.equal(executeCommand('open notchako').route,'/projects/notchako');assert.equal(executeCommand('open notako').route,'/projects/notako');assert.equal(executeCommand('open github').route,'https://github.com/fnzh-i');
   assert.equal(executeCommand('theme dark').theme,'dark');assert.equal(executeCommand('theme reset').theme,'system');assert.equal(executeCommand('theme retro').action,undefined);
   for(const input of ['open javascript:alert(1)','open https://evil.example','open //evil.example','<img src=x onerror=alert(1)>','$(touch /tmp/unsafe)','eval(alert(1))','constructor','__proto__','open notako && rm -rf /'])assert.equal(executeCommand(input).route,undefined);
   assert.equal(config.easterEggs.hiddenProject,false);assert.equal(executeCommand('open /experiments').route,undefined);
@@ -57,3 +58,23 @@ test('404 probabilities and approved source signature stay separate from SEO',()
 });
 
 test('context dialogue never interrupts a deliberate visitor reaction and recovers to presence',()=>{const controller=new BitController();controller.react('wink',10,900,true,'visitor');assert.equal(controller.react('happy',20,1000,false,'context'),false);assert.equal(controller.resolve(30,'listening'),'wink');assert.equal(controller.resolve(911,'listening'),'listening');});
+
+test('Shipped Happens follows the featured deck, not a hardcoded product list',()=>{
+  assert.deepEqual(productIds,PROJECTS_DATA.filter(project=>project.featured).map(project=>project.id));
+  assert.deepEqual(productIds,['notako','notchako','notedbro']);
+  assert.match(achievements.find(a=>a.id==='shipped-happens')!.description,new RegExp(['','one','two','three','four','five'][productIds.length]));
+  // Earlier progress on the archived Dolphub cover is dropped, so the current products are required.
+  assert.deepEqual(parseProgress(JSON.stringify({version:1,unlocked:{},exploredProjects:['notako','dolphub','notedbro']})).exploredProjects,['notako','notedbro']);
+});
+test('Notchako has one restrained BIT dialogue set that reuses cooldowns and rarity',()=>{
+  assert.equal(projectTrigger('notchako'),'notchako');assert.equal(projectTrigger('notako'),'project');assert.equal(projectTrigger('dolphub'),'project');
+  const lines=dialogueRegistry.filter(d=>d.trigger==='notchako'&&(d.rarity==='common'||d.rarity==='uncommon')).map(d=>d.text);
+  assert.deepEqual(lines,['Finally, another rounded rectangle.','The notch has officially been employed.','Professionally engineered. Effortlessly unbothered.',"We're both very good at being unnecessarily expressive."]);
+  assert.ok(dialogueRegistry.filter(d=>d.trigger==='notchako').every(d=>d.expression==='wink'));
+  const controller=new DialogueController();
+  assert.ok(controller.choose('notchako',100000,{},()=>0));
+  // A second selection inside the global or trigger cooldown stays silent, as for every trigger.
+  assert.equal(controller.choose('notchako',100000+config.dialogue.globalCooldownMs+1,{},()=>0),null);
+  assert.equal(controller.choose('project',100000+1000,{},()=>0),null);
+  assert.ok(controller.choose('notchako',100000+config.dialogue.triggerCooldownMs+1,{},()=>0));
+});

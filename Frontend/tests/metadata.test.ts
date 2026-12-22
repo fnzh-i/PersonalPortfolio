@@ -70,7 +70,22 @@ test("build generates unique crawlable metadata for every route and structured p
     const notako = await readFile(join(directory, "dist/projects/notako/index.html"), "utf8");
     assert.match(notako, /"@type":"SoftwareApplication"/);
     assert.match(notako, /"installUrl":"https:\/\/apps.apple.com/);
+    assert.match(notako, /"operatingSystem":"iOS"/);
+    const notchako = await readFile(join(directory, "dist/projects/notchako/index.html"), "utf8");
+    assert.match(notchako, /<title>Notchako — Native macOS Notch Utility \| FN.SH<\/title>/);
+    assert.match(notchako, /"@type":"SoftwareApplication"/);
+    assert.match(notchako, /"operatingSystem":"macOS 15 or later"/);
+    assert.match(notchako, /"applicationCategory":"UtilitiesApplication"/);
+    assert.match(notchako, /"downloadUrl":"https:\/\/github.com\/fnzh-i\/Notchako-Unbothered-Notch\/releases\/download\/v1.0.0\/Notchako-1.0.0.zip"/);
+    assert.ok(!notchako.includes("installUrl"), "No unverified Mac App Store link");
+    assert.match(notchako, /property="og:image"\s+content="https:\/\/fnsh.dev\/projects\/notchako.png"/);
+    assert.match(notchako, /property="og:image:width" content="1440"/);
+    assert.match(notchako, /property="og:image:height" content="900"/);
+    assert.match(notchako, /Explore Notchako, a lightweight native macOS utility/);
+    assert.match(await readFile(join(directory, "dist/sitemap.xml"), "utf8"), /<loc>https:\/\/fnsh.dev\/projects\/notchako<\/loc>/);
     const huling = await readFile(join(directory, "dist/projects/huling-piraso/index.html"), "utf8");
+    assert.match(huling, /<title>Huling Piraso — Privacy-Preserving Computing \| Evert Matthew Matias<\/title>/);
+    assert.match(notako, /<title>Notako — Smart Action Tracker \| Evert Matthew Matias<\/title>/);
     assert.ok(!huling.includes("codeRepository"));
     for (const route of [
       "skills",
@@ -79,6 +94,7 @@ test("build generates unique crawlable metadata for every route and structured p
       "projects/redrum",
       "projects/mdt_mobile_integration",
       "projects/notako",
+      "projects/notchako",
       "projects/huling-piraso",
     ])
       assert.ok(

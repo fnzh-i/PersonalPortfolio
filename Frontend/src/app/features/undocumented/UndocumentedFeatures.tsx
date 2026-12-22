@@ -6,6 +6,7 @@ import type { AchievementId } from './achievements';
 import { config } from './config';
 import { emit, isEditing, subscribe } from './events';
 import { BurstDetector, KonamiDetector, ShakeDetector } from './detectors';
+import { projectTrigger } from './dialogue';
 import './undocumented.css';
 const Terminal=lazy(()=>import('./DeveloperTerminal'));
 const Collections=lazy(()=>import('./Collections'));
@@ -25,7 +26,7 @@ export default function UndocumentedFeatures(){
       switch(event.type){
         case 'terminal':if(!config.terminal.enabled)return;setPanel('terminal');achievementStore.unlock('hello-world');if(event.source==='keyboard')achievementStore.unlock('no-mouse-needed');emit({type:'reaction',expression:'coding'});break;
         case 'panel':setPanel(event.panel);break;
-        case 'project':achievementStore.project(event.id);emit({type:'dialogue',trigger:'project'});break;
+        case 'project':achievementStore.project(event.id);emit({type:'dialogue',trigger:projectTrigger(event.id)});break;
         case 'theme':if(event.manual){if(event.theme==='dark')achievementStore.unlock('dark-side');if(themes.add(Date.now()))emit({type:'dialogue',trigger:'theme'});}break;
         case 'secret':achievementStore.secret(event.id);break;
         case 'collaboration':emit({type:'reaction',expression:'happy'});emit({type:'dialogue',trigger:'hire'});break;

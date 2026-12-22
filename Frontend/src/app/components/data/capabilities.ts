@@ -1,8 +1,21 @@
 import { PROJECTS_DATA } from "./projectsData.ts";
 
 const notako = PROJECTS_DATA.find((project) => project.id === "notako")!;
+const notchako = PROJECTS_DATA.find((project) => project.id === "notchako")!;
+// Shared Swift and SwiftUI appear once; each product adds its own framework.
+const appleTools = [...new Set([...notako.technologies, ...notchako.technologies])];
 
-export const capabilities = [
+export type Capability = {
+  title: string;
+  description: string;
+  tools: string[];
+  reference: string;
+  href: string;
+  /** Optional second example, rendered inline after the first. */
+  secondary?: { reference: string; href: string };
+};
+
+export const capabilities: Capability[] = [
   {
     title: "Frontend engineering",
     description:
@@ -20,12 +33,13 @@ export const capabilities = [
     href: "/projects/mdt_mobile_integration",
   },
   {
-    title: "Mobile development",
+    title: "Native Apple development",
     description:
-      "Building native, privacy-focused iOS applications. From thoughtful user experiences to on-device data management and App Store distribution.",
-    tools: [...notako.technologies, "iOS"],
+      "Building native iOS and macOS applications with thoughtful interfaces, fluid interactions, local-first architecture, and platform-specific distribution.",
+    tools: [...appleTools, "iOS", "macOS"],
     reference: notako.title,
     href: `/projects/${notako.id}`,
+    secondary: { reference: notchako.title, href: `/projects/${notchako.id}` },
   },
   {
     title: "Data & infrastructure",

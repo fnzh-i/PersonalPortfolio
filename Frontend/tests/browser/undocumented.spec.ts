@@ -32,7 +32,7 @@ test('meaningful project routes, footer, manual appearance, GitHub intent and fi
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   const bit=page.locator('.bit-companion .bit-button');await expect(bit).toBeVisible();await bit.focus();for(let i=0;i<5;i++)await page.keyboard.press('Enter');
   await expect.poll(async()=>page.evaluate(()=>!!JSON.parse(localStorage.getItem('fnsh-achievements-v1')!).unlocked['personal-space'])).toBeTruthy();
-  for(const id of ['notako','notedbro','dolphub']){await open(page);await run(page,'open '+id);await expect(page).toHaveURL(new RegExp('/projects/'+id));}
+  for(const id of ['notako','notchako','notedbro']){await open(page);await run(page,'open '+id);await expect(page).toHaveURL(new RegExp('/projects/'+id));}
   await open(page);await run(page,'open contact');await expect(page).toHaveURL(/#contact/);await page.locator('.site-footer').scrollIntoViewIfNeeded();
   await expect.poll(async()=>page.evaluate(()=>!!JSON.parse(localStorage.getItem('fnsh-achievements-v1')!).unlocked['read-everything'])).toBeTruthy();
   const state=await page.evaluate(()=>JSON.parse(localStorage.getItem('fnsh-achievements-v1')!));expect(state.unlocked['shipped-happens']).toBeTruthy();

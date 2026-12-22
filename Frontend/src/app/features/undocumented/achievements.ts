@@ -1,4 +1,5 @@
 import { config } from './config.ts';
+import { PROJECTS_DATA } from '../../components/data/projectsData.ts';
 export const achievements = [
   {id:'hello-world',title:'Hello, World!',description:'Discover the hidden terminal.',icon:'⌘',hidden:false},
   {id:'personal-space',title:'Personal Space',description:'Annoy BIT by clicking him five times.',icon:'↔',hidden:false},
@@ -12,7 +13,8 @@ export const achievements = [
 export type AchievementId = typeof achievements[number]['id'];
 export type Progress = {version:1;unlocked:Partial<Record<AchievementId,{unlockedAt:number}>>;exploredProjects:string[];discoveredSecrets:string[];preferences:{dialogue:boolean;notifications:boolean;animations:boolean};retro:boolean};
 export const emptyProgress = ():Progress => ({version:1,unlocked:{},exploredProjects:[],discoveredSecrets:[],preferences:{dialogue:true,notifications:true,animations:true},retro:false});
-export const productIds = ['notako','notedbro','dolphub'];
+// Shipped Happens follows the live featured deck, never a stale hardcoded list.
+export const productIds = PROJECTS_DATA.filter(project=>project.featured).map(project=>project.id);
 const secretIds = ['konami','shake','legacy','rm -rf /','git status','git blame','npm install motivation','make me a sandwich','sudo make me a sandwich','touch grass','404','42','hire me','bit --version','bit sleep','bit wake','bit dance'];
 export function parseProgress(raw:string|null):Progress {
   const result=emptyProgress();
