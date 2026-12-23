@@ -23,7 +23,7 @@ test('all eight contextual landings are real section-relative slots with the ret
 });
 test('mobile equivalents use the same section and do not add rows or clipped characters',async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
-  for(const id of ids){await show(page,id,id.startsWith('experience-'));const bit=page.locator('.bit-companion');await expect(bit).toHaveAttribute('data-requested-placement',id);if(await bit.isHidden()){await expect(bit).toHaveAttribute('data-holding','true');continue;}await expect(bit).toHaveAttribute('data-holding','false');const b=await bit.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(12);expect(b!.x+b!.width).toBeLessThanOrEqual(378);expect(b!.y).toBeGreaterThanOrEqual(84);expect(b!.y+b!.height).toBeLessThanOrEqual(832);expect(id==='selected-work-home'?[64]:[60,56,48]).toContain(b!.width);}
+  for(const id of ids){await show(page,id,id.startsWith('experience-'));const bit=page.locator('.bit-companion');await expect(bit).toHaveAttribute('data-requested-placement',id);if(await bit.isHidden()){await expect(bit).toHaveAttribute('data-holding','true');continue;}await expect(bit).toHaveAttribute('data-holding','false');const b=await bit.boundingBox();expect(b!.x).toBeGreaterThanOrEqual(12);expect(b!.x+b!.width).toBeLessThanOrEqual(378);expect(b!.y).toBeGreaterThanOrEqual(84);expect(b!.y+b!.height).toBeLessThanOrEqual(832);expect(id==='selected-work-home'?[64]:id==='contact-final'?[110,96,80,68,60,56,48]:[60,56,48]).toContain(b!.width);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
 });
 test('rapid section skips settle safely, including reversals and unavailable corridors',async({page})=>{

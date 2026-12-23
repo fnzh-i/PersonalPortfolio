@@ -1,5 +1,6 @@
 import FluidText from "./fluid/FluidText";
 import CollaborationAction from "../features/undocumented/CollaborationAction";
+import { config as discoveriesConfig } from "../features/undocumented/config";
 import { Link } from "react-router";
 import BitAnchor from "./mascot/BitAnchor";
 import type { BitAnchorId } from "./mascot/bitAnchors";
@@ -71,7 +72,9 @@ export function Contact() {
       aria-labelledby="contact-title"
     >
       <div className="contact-top">
-        <FluidText as="p" mode="block" className="eyebrow">Let’s make it happen</FluidText>
+        <FluidText as="p" mode="block" className="eyebrow">
+          {discoveriesConfig.contact.available ? "Available for work · Makati, PH" : "Makati, PH"}
+        </FluidText>
         <FluidText as="p" mode="line">
           Have a project, opportunity, or technical
           <br className="desktop-break" /> challenge in mind? Let’s connect.
@@ -83,8 +86,11 @@ export function Contact() {
           <br />
           SOMETHING<span className="accent">.</span>
         </FluidText>
+      </a>
+      <a className="contact-arrow" href={`mailto:${CONTACT_EMAIL}`} aria-label="Get in touch by email">
         <span aria-hidden="true">↗</span>
       </a>
+      <CollaborationAction/>
       <div className="contact-links">
         <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL} ↗</a>
         <a href="https://github.com/fnzh-i" target="_blank" rel="noreferrer">
@@ -98,7 +104,6 @@ export function Contact() {
           LinkedIn ↗
         </a>
       </div>
-      <CollaborationAction/>
       <BitAnchor id="contact-final" className="bit-contact-anchor"/>
     </section>
   );

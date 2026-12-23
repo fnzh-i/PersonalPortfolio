@@ -1,0 +1,25 @@
+# Contact-section refinement — approved design
+
+## 8. Approved contact-section refinement — Dec 23, 2026 (v3)
+
+**User decision:** Keep the original editorial FN.SH contact composition, reduce redundant copy and unnecessary lower whitespace, and enlarge BIT only at Contact. The approved third layout is the inward BIT concept (not the rejected three-column bottom row). BIT moves up and left into the breathing space next to the second line of LET’S BUILD SOMETHING., between the headline and original blue arrow. Keep the CTA buttons, signature and social links grouped and left aligned below the title. The section ends naturally close beneath those links. The reviewed desktop visualization is a design reference, not code or a fixed-size screenshot to embed.
+
+### Design / layout
+- One headline and supporting invitation. Availability eyebrow is AVAILABLE FOR WORK · MAKATI, PH when availability is enabled. Remove the repeated smaller headline, duplicate availability sentence and redundant top divider from the collaboration area; preserve dynamic response after actual activation.
+- Preserve giant typography, blue arrow, theme tokens, reactive dots, fluid typography, and exact visible public email, GitHub and LinkedIn links. Initialize collaboration() still establishes the local state and presents the explicit Send an email action; Copy email still announces success/failure; NO NPM INSTALL REQUIRED. remains a quiet signature.
+- Desktop: reserve the contact perch inside the heading composition near 72% of its usable width, with BIT’s visible body roughly 143–160px (200–216px SVG viewport) and the bubble in clear space above or beside it. Keep the far-right arrow and headline separate from BIT’s interactive hitbox, including the scanner’s protected link rectangle. No second mascot or duplicated DOM character. The farewell line is “Thanks for stopping by!”
+- Tablet/mobile: measured responsive safe caps and smaller reserved perch, no overlap at 320–390px, zoom or dynamic collaboration state. On cramped screens relocate naturally to a compact safe in-flow slot, not a rigid desktop offset. Prefer natural content-height/grid sizing; no fixed section height and no invisible filler. All original navigation, contact anchor, footer and focus behavior remain.
+
+### Engineering
+- Editorial.tsx Contact and CollaborationAction.tsx consolidate existing content and real actions; site CSS and contact-only bit.css placement rules implement layout. Keep accessibility, focus and keyboard labels plus data-scroll-label, data-bit-context and data-bit-anchor="contact-final" keys. Do not add a duplicate guide or decorative fake BIT.
+- spatial/geometry.ts, useBitMovement.ts and related motion logic choose a larger contact-only size from measured marker dimensions and real viewport/obstacle fit, with safe smaller fallback. A transition entering/leaving the larger perch should maintain continuous position and velocity; grow only inside validated landing bounds, shrink when traveling if the larger envelope cannot pass. Honor app/OS reduced motion; preserve exact portrait and selected-work perches and adaptive guide, cooldowns and collision policy.
+- bitGuideRegistry.ts contact farewell text. Ordinary guide speech yields to deliberate collaboration/copy actions; no extra spam or persistent popup. Preserve prior project and 404 coverage.
+- New local branch feat/refined-contact-bit-perch from verified c3fab98 (BIT implementation). No push or deployment unless separately authorized.
+
+### Acceptance gate
+1. Only one static contact headline/invitation, all three links present, actions and second-step email still function, clipboard success/error reachable. No duplicate mascot, duplicate section ID or changes to existing rail/SEO/sitemap.
+2. At 1440px and 1920px, enlarged true BIT is within measured contact anchor and between title and arrow; no overlap with heading, arrow, links, bubble or controls. Natural section end within reasonable padding below left links. Light/dark, 768px tablet and 320/390px mobile: no overflow, clipping, giant dead space or inaccessible controls.
+3. Contact landing from scrolling/direct hash route, rapid departure/reversal, mobile orientation change and reduced motion, plus modal/guide keyboard focus. BIT enlarges only at the contact perch; return to normal size outside Contact. Safe placement under changing CTA state and no duplicate speech/achievement.
+4. Run unit, lint, typecheck, relevant prior BIT spatial/contextual/scroll continuity, new responsive contact, guide, copy, route/footer and navigation tests; actual desktop/mobile visual QA and preview/production builds. Report exactly what was rerun and measured, no unverified deployment or universal collision/FPS claims.
+
+**Execution lanes:** Layout/contact interactions and measured contact-specific motion sizing in parallel (bounded actual worker capacity, no synthetic live agents); root integrates guide and case tests, independently verifies approved screenshot against real responsive preview, commits locally and reports results.

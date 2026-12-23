@@ -41,11 +41,13 @@ html[data-undocumented-open] .footer-tagline {visibility:hidden;}
 .bit-companion:hover .bit-discovery-toggle,.bit-companion[data-keyboard-focus="true"] .bit-discovery-toggle {opacity:1;visibility:visible;pointer-events:auto;}
 .bit-discovery-menu {position:absolute;right:0;bottom:32px;display:grid;gap:5px;width:160px;padding:8px;background:var(--background);border:1px solid var(--subtle-border);border-radius:10px;}
 .bit-discovery-menu button {text-align:left;font:11px var(--font-mono);}
-.collaboration {max-width:560px;margin:32px 0 16px;border-top:1px solid var(--subtle-border);padding-top:24px;}
-.collaboration h3 {font-size:22px;letter-spacing:-.03em;margin:12px 0;}
-.collaboration p {font-size:13px;}
-.collaboration .eyebrow {font-size:10px;}
-.collaboration .copy-result {font:12px/1.5 var(--font-mono);color:var(--muted);min-height:18px;}
+.collaboration {min-width:0;max-width:560px;}
+.collaboration .secret-actions {margin:0 0 12px;gap:12px;}
+.collaboration .secret-actions :is(button,a) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--subtle-border);border-radius:6px;font:400 clamp(12px,1.05vw,15px)/1.35 var(--font-body);text-align:left;}
+.collaboration .secret-actions :is(button,a):hover {border-color:var(--accent);background:transparent;color:var(--accent);}
+.collaboration .eyebrow {font-size:11px;color:var(--muted);}
+.collaboration .copy-result {font:12px/1.5 var(--font-mono);color:var(--muted);overflow-wrap:anywhere;}
+.collaboration .copy-result:not(:empty) {margin-top:8px;}
 .not-found h1 {max-width:1000px;}
 .not-found>.eyebrow:last-child {margin-top:24px;}
 .undocumented-lab {padding:30px 0;}.undocumented-lab pre {white-space:pre-wrap;}

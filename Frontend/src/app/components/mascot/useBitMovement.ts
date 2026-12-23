@@ -6,7 +6,7 @@ import type { Box, Curve, Point } from './bitMovement';
 import { achievementStore } from '../../features/undocumented/achievements';
 import type { Expression } from './bitEngine';
 import type { BitHandle } from './BitMascot';
-import { clip, destinations, envelope, occupancy, policy, safe, sizes, spatialConfig, trajectorySafe, type Candidate } from './spatial/geometry';
+import { clip, centerInBox, contactAnchorPoint, contactTravel, destinations, envelope, envelopeMargins, occupancy, policy, safe, sizes, spatialConfig, trajectorySafe, type Candidate } from './spatial/geometry';
 import { box, scanSpatialMap, type SpatialMap } from './spatial/scanner';
 import type { SpatialDebugFrame } from './spatial/BitSpatialDebugOverlay';
 
@@ -20,13 +20,16 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
     let activeId:BitAnchorId|null=null,reading:string|null=null,size=80,lastMove=-Infinity,lastInput=performance.now(),lastCompute=-Infinity,reason='mount';
     let debugSize:number|null=null,debugCandidate:number|null=null;
     let attachment:{region:HTMLElement;dx:number;dy:number}|null=null;
+    // While travelling, the actual box stays ordinary-sized. The validated
+    // enlarged Contact landing belongs to a separate, interruptible plan.
+    let contactLanding:{point:Point;size:number}|null=null;
     let fast=false,settled=true,uncertainSince:number|null=null,uncertain=false;
     let layoutDirty=true;
     let preference=achievementStore.state.preferences.animations;
     const visited:Point[]=[],observed=new Set<HTMLElement>();
     const reduced=()=>paused||media.matches||!preference;
     const obstacles=(id:BitAnchorId|null=activeId)=>map?[...map.hard.filter(b=>id!=='portrait'||!map!.perch.includes(b)),...map.restricted]:[];
-    const reset=()=>{cancelAnimationFrame(frame);frame=0;jump.rest(jump.position);locomotionRef.current=neutralLocomotion();element.dataset.travel='resting';element.dataset.jumpPhase='resting';};
+    const reset=()=>{contactLanding=null;cancelAnimationFrame(frame);frame=0;jump.rest(jump.position);locomotionRef.current=neutralLocomotion();element.dataset.travel='resting';element.dataset.jumpPhase='resting';};
     const setUncertain=(active:boolean)=>{
       if(active===uncertain)return;uncertain=active;element.dataset.anchorUncertain=String(active);
       document.dispatchEvent(new CustomEvent('bit:anchor-uncertain',{detail:{active}}));
@@ -49,6 +52,15 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       const airborne=jump.phase==='airborne'||jump.phase==='observing'||jump.phase==='anticipating';
       const valid=map&&!map.blocked&&safe(jump.position,size,map.viewport,airborne&&element.dataset.pathValidated==='overflight'?map.restricted:obstacles());
       if(!valid){hide();schedule();return;}
+      if(jump.phase==='resting'&&contactLanding){
+        const landing=contactLanding;contactLanding=null;
+        // Growth is permitted only at the still-safe final slot. All smaller
+        // centered boxes fit inside the final, checked envelope.
+        const zone=zones.find(z=>z.id==='contact-final');
+        if(map&&!dirty&&!map.blocked&&activeId==='contact-final'&&zone&&sizes(innerWidth,zone.id,box(zone.element)).includes(landing.size)&&safe(landing.point,landing.size,clip(box(zone.region),map.viewport),obstacles())){
+          size=landing.size;jump.rest(landing.point);element.dataset.resizing='direct';element.style.setProperty('--bit-size',`${size}px`);
+        }else{activeId=null;attachment=null;element.dataset.holding='true';element.dataset.placement='holding';dirty=true;}
+      }
       draw();
       if(jump.phase==='resting'){context();schedule();}else frame=requestAnimationFrame(animate);
     };
@@ -124,6 +136,17 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       element.dataset.requestedPlacement=requested?.id??'route-heading';
       element.dataset.scrollFast=String(fast);
       const focusHeld=element.contains(document.activeElement);
+      const contactOversize=size>80&&(activeId==='contact-final'||element.dataset.section==='contact');
+      // A fast/ambiguous hold must not carry the special Contact size into
+      // another section. Center-preserving contraction keeps the same focus.
+      if(contactOversize&&(holdingIntent||focusHeld&&requested?.id!=='contact-final')&&jump.phase==='resting'){
+        const point=centerInBox(jump.position,size,80);
+        if(safe(point,80,available,obstacles(null))){
+          reset();jump.rest(point);size=80;activeId=null;attachment=null;
+          element.style.setProperty('--bit-size','80px');element.dataset.resizing='direct';
+          element.dataset.placement='holding';element.dataset.holding='true';element.dataset.navigationMode='fallback';draw();
+        }
+      }
       // Focus is an intentional interaction, not an ambiguous destination.
       // Preserve an existing safe perch (including the approved portrait surface)
       // so the discovery/guide trigger and its keyboard focus don't move.
@@ -136,13 +159,15 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       if(zone?.region.hasAttribute('data-bit-restricted')){hide();return;}
       let region=holdingIntent||focusHeld&&initialized?available:clip(zone?box(zone.region):box(document.querySelector('.page-heading')??document.getElementById('main-content')!),available);
       const mode=zone?policy(zone.id):'fallback',same=zone?.id===activeId;
-      const preferred=zone?anchorPoint(box(zone.element),sizes(innerWidth,zone.id)[0]):{x:region.x+region.width-100,y:region.y+24};
+      const contact=zone?.id==='contact-final',slot=zone?box(zone.element):undefined;
+      const anchorAt=(n:number)=>slot?(contact?contactAnchorPoint(slot,n):anchorPoint(slot,n)):{x:region.x+region.width-100,y:region.y+24};
+      const allowed=sizes(innerWidth,zone?.id??'route',contact?slot:undefined);
+      const preferred=anchorAt(allowed[0]);
       let grid=occupancy(region,map.hard,spatialConfig.cell,map.restricted,zone?[box(zone.element)]:[]);
       let selected:Candidate|null=null,candidates:Candidate[]=[],holdingFallback=holdingIntent||focusHeld&&initialized;
-      const allowed=sizes(innerWidth,zone?.id??'route');
       if(import.meta.env.DEV&&debugSize&&mode!=='locked'&&allowed.includes(debugSize))allowed.splice(0,allowed.indexOf(debugSize));
       // Retain a safe chosen size until it becomes invalid; avoid resize oscillation.
-      if(same&&!debugSize&&allowed.includes(size)){allowed.splice(allowed.indexOf(size),1);allowed.unshift(size);}
+      if(same&&!debugSize&&allowed.includes(contactLanding?.size??size)&&(!contact||!settled)){const retainedSize=contactLanding?.size??size;allowed.splice(allowed.indexOf(retainedSize),1);allowed.unshift(retainedSize);}
       // Hold the live presentation or its already validated destination during
       // ambiguous/fast intervals, without pretending that it is an anchor.
       if(holdingFallback){
@@ -151,17 +176,18 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         else if(initialized&&safe(jump.target,size,available,obs))selected={point:{...jump.target},size,score:1,source:'current'};
       }
       // An attached perch follows only after checking current, refreshed geometry.
-      if(!holdingFallback&&same&&attachment&&jump.phase==='resting'&&zone&&attachment.region===zone.region&&(!explore||!settled)&&debugCandidate===null&&!debugSize){
-        const b=box(attachment.region),point=mode==='locked'?anchorPoint(box(zone.element),size):{x:b.x+attachment.dx,y:b.y+attachment.dy};
+      if(!holdingFallback&&same&&attachment&&jump.phase==='resting'&&zone&&attachment.region===zone.region&&(!explore||!settled)&&debugCandidate===null&&!debugSize&&(!contact||!settled||size===allowed[0])){
+        const b=box(attachment.region),point=mode==='locked'||contact?anchorAt(size):{x:b.x+attachment.dx,y:b.y+attachment.dy};
         const travel=Math.hypot(point.x-jump.position.x,point.y-jump.position.y);
         if(travel>.5&&travel<=24&&safe(point,size,region,obs)){
           jump.rest(point);draw();selected={point,size,score:1,source:'current'};
         }
       }
       for(const proposedSize of selected?[]:allowed){
-        const point=zone?anchorPoint(box(zone.element),proposedSize):preferred;
+        const point=anchorAt(proposedSize);
         if(mode!=='dynamic'&&safe(point,proposedSize,region,obs)){selected={point,size:proposedSize,score:1,source:'anchor'};break;}
         if(mode==='locked')break;
+        if(contact&&proposedSize>80)continue; // Enlargement is reserved for the measured inward slot alone.
         candidates=destinations(grid,proposedSize,obs,jump.position,preferred,visited);
         if(candidates.length){selected=candidates[0];break;}
       }
@@ -171,6 +197,7 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         if(section&&section!==zone.region){
           region=clip(box(section),available);grid=occupancy(region,map.hard,spatialConfig.cell,map.restricted);
           for(const proposedSize of allowed){
+            if(contact&&proposedSize>80)continue;
             candidates=destinations(grid,proposedSize,obs,jump.position,preferred,visited);
             if(candidates.length){selected=candidates[0];break;}
           }
@@ -184,6 +211,7 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         else{
           const fallbackGrid=occupancy(available,map.hard,spatialConfig.cell,map.restricted);
           for(const proposedSize of [...new Set([size,...sizes(innerWidth,'fallback')])]){
+            if(contactOversize&&proposedSize>80)continue;
             const alternatives=destinations(fallbackGrid,proposedSize,obs,jump.position,preferred,visited);
             if(alternatives.length){selected=alternatives[0];break;}
           }
@@ -214,9 +242,10 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       }
       // Ignore small target drift during flight unless the old landing is no
       // longer safe. On settled geometry exact locked-anchor offsets still win.
-      const distanceToTarget=Math.hypot(target.x-jump.target.x,target.y-jump.target.y);
+      const plannedTarget=contactLanding?.point??jump.target,plannedSize=contactLanding?.size??size;
+      const distanceToTarget=Math.hypot(target.x-plannedTarget.x,target.y-plannedTarget.y);
       const samePlacement=placedId===activeId&&element.dataset.holding===String(holdingFallback);
-      const unchanged=initialized&&samePlacement&&size===newSize&&(distanceToTarget<1||!reduced()&&jump.phase!=='resting'&&distanceToTarget<8&&safe(jump.target,size,region,obs));
+      const unchanged=initialized&&samePlacement&&plannedSize===newSize&&(distanceToTarget<1||!reduced()&&jump.phase!=='resting'&&distanceToTarget<8&&safe(plannedTarget,plannedSize,region,obs));
       if(unchanged&&(!reduced()||jump.phase==='resting')){
         if(jump.phase!=='resting'){if(!frame)frame=requestAnimationFrame(animate);}else draw();
         element.dataset.holding=String(holdingFallback);
@@ -224,20 +253,24 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       }
       // Sample presentation state before redirecting; never restart at the old anchor.
       if(jump.phase!=='resting')locomotionRef.current=jump.sample(now);
-      const distance=Math.hypot(target.x-jump.position.x,target.y-jump.position.y);
+      const transfer=(placedId==='contact-final'||activeId==='contact-final'||contactOversize||contactLanding!==null)&&(size>80||newSize>80);
+      const flight=transfer?contactTravel(jump.position,size,target,newSize):{size:newSize,from:jump.position,to:target};
+      const routeSize=transfer?flight.size:Math.max(size,newSize);
+      const distance=Math.hypot(flight.to.x-flight.from.x,flight.to.y-flight.from.y);
       const retarget=samePlacement&&jump.phase!=='resting';
       const duration=retarget?jump.retargetDuration(now):Math.max(350,Math.min(650,300+distance*.35));
-      const routes=[1,.55,.2,0,-.5].map(h=>jumpCurve(jump.position,target,jump.velocity,duration,Math.min(110,Math.max(24,distance*.22))*h));
-      const rejected=routes.filter(c=>!trajectorySafe(c,Math.max(size,newSize),available,obs));
+      const routes=[1,.55,.2,0,-.5].map(h=>jumpCurve(flight.from,flight.to,jump.velocity,duration,Math.min(110,Math.max(24,distance*.22))*h));
+      const rejected=routes.filter(c=>!trajectorySafe(c,routeSize,available,obs));
       let route=routes.find(c=>!rejected.includes(c));
       const collisionClear=!!route;
       if(!route&&!explore&&!manual){
         // Scroll transitions are decorative overflight, as in the original rig.
         // Safe landings remain mandatory; pointer input is disabled in flight.
-        const bound=(p:Point)=>({x:Math.max(available.x+4,Math.min(available.x+available.width-newSize-4,p.x)),y:Math.max(available.y+12,Math.min(available.y+available.height-newSize-4,p.y))});
-        const curve=jumpCurve(jump.position,target,jump.velocity,duration,Math.min(70,Math.max(24,distance*.16)));
+        const {side,top,bottom}=envelopeMargins(flight.size);
+        const bound=(p:Point)=>({x:Math.max(available.x+side,Math.min(available.x+available.width-flight.size-side,p.x)),y:Math.max(available.y+top,Math.min(available.y+available.height-flight.size-bottom,p.y))});
+        const curve=jumpCurve(flight.from,flight.to,jump.velocity,duration,Math.min(70,Math.max(24,distance*.16)));
         curve.c1=bound(curve.c1);curve.c2=bound(curve.c2);
-        if(trajectorySafe(curve,newSize,available,map.restricted))route=curve;
+        if(trajectorySafe(curve,flight.size,available,map.restricted))route=curve;
       }
       if(initialized&&!reduced()&&!route){
         // If the source still fits, retain it rather than teleport across a
@@ -248,16 +281,24 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         if(safe(jump.position,size,available,map.restricted)){hide();return;}
       }
       cancelAnimationFrame(frame);frame=0;activeId=placedId;
-      element.dataset.resizing=same&&jump.phase==='resting'&&safe(target,Math.max(size,newSize),region,obs)?'smooth':'direct';size=newSize;
+      const animated=initialized&&!reduced()&&!!route&&distance>=1;
+      element.dataset.resizing=!transfer&&same&&jump.phase==='resting'&&safe(target,Math.max(size,newSize),region,obs)?'smooth':'direct';
+      // Apply the full box only after a safe Contact landing. Shrink a departing
+      // large rig around its current center before starting the next flight.
+      if(animated&&transfer){
+        jump.shift(flight.from.x-jump.position.x,flight.from.y-jump.position.y);
+        size=flight.size;
+        contactLanding=newSize>size?{point:{...target},size:newSize}:null;
+      }else{contactLanding=null;size=newSize;}
       element.dataset.pathValidated=collisionClear?'true':route?'overflight':'direct';
       element.style.setProperty('--bit-size',`${size}px`);element.dataset.placement=holdingFallback?'holding':zone?.id??'route-heading';element.dataset.section=zone?.sectionId??pathname;element.dataset.navigationMode=holdingFallback?'fallback':mode;element.dataset.holding=String(holdingFallback);element.dataset.contextual='true';
       attachment=zone&&!holdingFallback?{region:zone.region,dx:target.x-box(zone.region).x,dy:target.y-box(zone.region).y}:null;
       // No unsafe animation fallback: use a brief fade for a safe direct relocation.
-      if(!initialized||reduced()||!route||distance<1){
+      if(!animated){
         reset();jump.rest(target);draw();context();
       }else{
-        handleRef.current?.look(Math.sign(target.x-jump.position.x));
-        if(retarget){jump.retarget(target,now,route!);}else jump.start(target,now,{},route);
+        handleRef.current?.look(Math.sign(flight.to.x-jump.position.x));
+        if(retarget){jump.retarget(flight.to,now,route!);}else jump.start(flight.to,now,{},route);
         draw();frame=requestAnimationFrame(animate);
       }
       initialized=true;lastMove=now;visited.push({...target});if(visited.length>8)visited.shift();
