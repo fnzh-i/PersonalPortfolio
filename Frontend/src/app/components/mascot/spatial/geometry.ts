@@ -5,9 +5,16 @@ export const spatialConfig={cell:20,dwellMs:10000,exploreMs:30000,improvement:1.
 export function policy(id:string):NavigationMode {
   return (id==='selected-work-home'||id==='portrait')?'locked':(id.startsWith('experience-')||id.startsWith('context:'))?'dynamic':'preferred';
 }
-export function sizes(width:number,id:string):number[]{
+export function sizes(width:number,id:string,slot?:Box):number[]{
   if(id==='selected-work-home')return [width<=600?64:80];
   if(id==='portrait')return width<=600?[64]:[80];
+  if(id==='contact-final'){
+    const preferred=width>=1200?[200,176,160,128,112,96]:width>=768?[128,112,96]:[110,96];
+    // The measured Contact slot caps enlargement; ordinary sizes remain
+    // available for safe whitespace fallback when the reserved slot is clipped.
+    const fit=slot?Math.min(slot.width,slot.height):Infinity;
+    return [...preferred.filter(n=>n<=fit+.5),80,68,60,56,48];
+  }
   if(id==='404')return width<=600?[180,64,48]:[210,80,60];
   return width<480?[56,48]:width<1024?[60,48]:[80,68,56];
 }
@@ -15,7 +22,22 @@ export const contains=(a:Box,b:Box)=>b.x>=a.x&&b.y>=a.y&&b.x+b.width<=a.x+a.widt
 export const inflate=(b:Box,n:number):Box=>({x:b.x-n,y:b.y-n,width:b.width+2*n,height:b.height+2*n});
 // Entire SVG, status dot, ±12° rotation, hover, spring overshoot and wake lift.
 // SVG's internal 20-unit body inset absorbs most deformation; reserve extra above it.
-export function envelope(p:Point,size:number):Box{return {x:p.x-4,y:p.y-12,width:size+8,height:size+16};}
+export function envelopeMargins(size:number){const scale=Math.max(1,size/80);return {side:4*scale,top:12*scale,bottom:4*scale};}
+export function envelope(p:Point,size:number):Box{
+  const {side,top,bottom}=envelopeMargins(size);
+  return {x:p.x-side,y:p.y-top,width:size+2*side,height:size+top+bottom};
+}
+export function contactAnchorPoint(slot:Box,size:number):Point{
+  return {x:slot.x+(slot.width-size)/2,y:slot.y+(slot.height-size)/2};
+}
+export function centerInBox(point:Point,boxSize:number,size:number):Point{
+  return {x:point.x+(boxSize-size)/2,y:point.y+(boxSize-size)/2};
+}
+/** Enlarged Contact BIT travels at the ordinary rig size; only settle larger. */
+export function contactTravel(from:Point,fromSize:number,to:Point,toSize:number){
+  const size=Math.min(80,fromSize,toSize);
+  return {size,from:centerInBox(from,fromSize,size),to:centerInBox(to,toSize,size)};
+}
 export function safe(p:Point,size:number,region:Box,obstacles:Box[]):boolean {
   const b=envelope(p,size);return contains(region,b)&&!obstacles.some(o=>overlaps(b,o));
 }
@@ -50,8 +72,9 @@ export function occupancy(region:Box,obstacles:Box[],cell=20,restricted:Box[]=[]
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y);
 export function destinations(grid:Grid,size:number,obstacles:Box[],current:Point,preferred:Point,visited:Point[]):Candidate[]{
   const candidates:Candidate[]=[],seen=new Set<string>(),diagonal=Math.hypot(grid.region.width,grid.region.height)||1;
+  const {side,top,bottom}=envelopeMargins(size);
   for(const space of grid.spaces)for(const [u,v] of [[.5,.5],[0,0],[1,0],[0,1],[1,1]]){
-    const point={x:space.x+4+(space.width-size-8)*u,y:space.y+12+(space.height-size-16)*v};
+    const point={x:space.x+side+(space.width-size-2*side)*u,y:space.y+top+(space.height-size-top-bottom)*v};
     const key=`${Math.round(point.x/12)},${Math.round(point.y/12)}`;
     if(seen.has(key)||!safe(point,size,grid.region,obstacles))continue;seen.add(key);
     const b=envelope(point,size);
@@ -66,7 +89,8 @@ export function destinations(grid:Grid,size:number,obstacles:Box[],current:Point
 // conservative continuous test, rather than accepting gaps between sampled frames.
 export function trajectorySafe(curve:Curve,size:number,region:Box,obstacles:Box[],depth=0):boolean {
   const pts=[curve.from,curve.c1,curve.c2,curve.to],xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
-  const hull={x:Math.min(...xs)-4,y:Math.min(...ys)-12,width:Math.max(...xs)-Math.min(...xs)+size+8,height:Math.max(...ys)-Math.min(...ys)+size+16};
+  const {side,top,bottom}=envelopeMargins(size);
+  const hull={x:Math.min(...xs)-side,y:Math.min(...ys)-top,width:Math.max(...xs)-Math.min(...xs)+size+2*side,height:Math.max(...ys)-Math.min(...ys)+size+top+bottom};
   if(contains(region,hull)&&!obstacles.some(o=>overlaps(hull,o)))return true;
   if(depth>=12||!safe(curve.from,size,region,obstacles)||!safe(curve.to,size,region,obstacles))return false;
   const mid=(a:Point,b:Point)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});

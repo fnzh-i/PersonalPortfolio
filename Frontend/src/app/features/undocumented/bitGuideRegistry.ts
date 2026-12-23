@@ -21,7 +21,7 @@ const context = (id: string, overview: string, detail: string, expression: Expre
   href?: string, automatic = true): GuideContext => ({ id, overview, detail, expression, href, automatic });
 
 const shared = {
-  contact: context("contact", "Ready to build something together?", "This is Evert’s contact section. Use the email or professional links to discuss a project, opportunity, or technical challenge.", "happy"),
+  contact: context("contact", "Thanks for stopping by!", "This is Evert’s contact section. Use the email or professional links to discuss a project, opportunity, or technical challenge.", "happy"),
   footer: context("footer", "You made it to the end!", "The footer has links to the main portfolio pages and a shortcut back to the top.", "proud", "/"),
 };
 

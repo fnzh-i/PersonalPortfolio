@@ -11,9 +11,9 @@ for(const [width,height] of viewports)test(`ASN validates real geometry at ${wid
  for(const id of ids){
   await page.locator(`[data-bit-anchor="${id}"]`).evaluate(e=>(e.closest('article')??e.closest('section'))!.scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForTimeout(350);await page.evaluate(()=>document.dispatchEvent(new Event('bit:spatial-refresh')));await page.waitForTimeout(120);
-  const state=await page.evaluate(()=>{
+  const state=await page.evaluate(async()=>{
    const e=document.querySelector<HTMLElement>('.bit-companion')!,b=e.getBoundingClientRect(),d=(window as unknown as {spatial:{map:{hard:{x:number;y:number;width:number;height:number}[];viewport:{x:number;y:number;width:number;height:number}};selected:unknown;mode:string;duration:number}}).spatial;
-   const visible=getComputedStyle(e).visibility==='visible',envelope={x:b.x-4,y:b.y-12,width:b.width+8,height:b.height+16},v=d.map.viewport;
+   const {envelope:bitEnvelope}=await import('/src/app/components/mascot/spatial/geometry.ts');const visible=getComputedStyle(e).visibility==='visible',envelope=bitEnvelope({x:b.x,y:b.y},b.width),v=d.map.viewport;
    const hits=d.map.hard.filter(o=>envelope.x<o.x+o.width&&envelope.x+envelope.width>o.x&&envelope.y<o.y+o.height&&envelope.y+envelope.height>o.y);
    return {visible,hits,placement:e.dataset.placement,holding:e.dataset.holding==='true',mode:d.mode,size:b.width,selected:!!d.selected,duration:d.duration,contained:envelope.x>=v.x&&envelope.y>=v.y&&envelope.x+envelope.width<=v.x+v.width+.1&&envelope.y+envelope.height<=v.y+v.height+.1};
   });results.push({id,...state});
