@@ -82,7 +82,21 @@ test("shared Lanyard activity and committed deck navigation drive the same chara
   await expect(svg).toHaveAttribute('data-activity','jamming');await expect(svg.locator('[data-dot]')).toHaveCSS('opacity','0');await page.locator('.bit-companion .bit-button').click();await expect(svg).toHaveAttribute('data-expression','happy');await expect(svg).toHaveAttribute('data-activity','jamming');expect(connections).toBe(1);
   const music=rawPresence();music.activities=music.activities.filter(a=>a.type!==0);
   socket!.send(JSON.stringify({op:0,t:'PRESENCE_UPDATE',d:music}));await expect(svg).toHaveAttribute('data-expression','listening');
-  await page.getByRole('button',{name:'Next project',exact:true}).click();await page.locator('.bit-companion .bit-button').scrollIntoViewIfNeeded();await expect(svg).toHaveAttribute('data-expression',/thinking|proud/);await expect(svg).toHaveAttribute('data-expression','listening');
+  // The refreshed deck starts on Notchako, followed by Notako. BIT's
+  // existing committed-deck reaction for Notako is happy, then music resumes.
+  // Capture the transient pose before the click instead of waiting for an
+  // incidental anchor landing or scrolling BIT itself into view.
+  await svg.evaluate(node=>{
+    const poses:string[]=[];
+    const observer=new MutationObserver(()=>poses.push(node.getAttribute('data-expression')??''));
+    observer.observe(node,{attributes:true,attributeFilter:['data-expression']});
+    Object.assign(window,{bitDeckPoses:poses,stopBitDeckPoseTrace:()=>observer.disconnect()});
+  });
+  await page.getByRole('button',{name:'Next project',exact:true}).click();
+  await expect(page.locator('.project-deck').getByRole('status')).toContainText('2 of 4: Notako');
+  await expect.poll(()=>page.evaluate(()=>(window as unknown as {bitDeckPoses:string[]}).bitDeckPoses)).toContain('happy');
+  await expect(svg).toHaveAttribute('data-expression','listening');await expect(svg).toHaveAttribute('data-activity','jamming');
+  await page.evaluate(()=>(window as unknown as {stopBitDeckPoseTrace:()=>void}).stopBitDeckPoseTrace());
   socket!.send(JSON.stringify({op:0,t:'PRESENCE_UPDATE',d:rawPresence('offline')}));await expect(svg).toHaveAttribute('data-expression','idle');expect(connections).toBe(1);
 });
 

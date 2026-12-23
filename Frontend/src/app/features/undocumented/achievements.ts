@@ -11,8 +11,8 @@ export const achievements = [
   {id:'professional-overthinker',title:'Professional Overthinker',description:'Find a secret Easter egg.',icon:'✧',hidden:true},
 ] as const;
 export type AchievementId = typeof achievements[number]['id'];
-export type Progress = {version:1;unlocked:Partial<Record<AchievementId,{unlockedAt:number}>>;exploredProjects:string[];discoveredSecrets:string[];preferences:{dialogue:boolean;notifications:boolean;animations:boolean};retro:boolean};
-export const emptyProgress = ():Progress => ({version:1,unlocked:{},exploredProjects:[],discoveredSecrets:[],preferences:{dialogue:true,notifications:true,animations:true},retro:false});
+export type Progress = {version:1;unlocked:Partial<Record<AchievementId,{unlockedAt:number}>>;exploredProjects:string[];discoveredSecrets:string[];preferences:{dialogue:boolean;notifications:boolean;animations:boolean;guide:boolean};retro:boolean};
+export const emptyProgress = ():Progress => ({version:1,unlocked:{},exploredProjects:[],discoveredSecrets:[],preferences:{dialogue:true,notifications:true,animations:true,guide:true},retro:false});
 // The existing achievement ID is preserved; progress follows the live featured deck.
 export const productIds = PROJECTS_DATA.filter(project=>project.featured).map(project=>project.id);
 const secretIds = ['konami','shake','legacy','rm -rf /','git status','git blame','npm install motivation','make me a sandwich','sudo make me a sandwich','touch grass','404','42','hire me','bit --version','bit sleep','bit wake','bit dance'];
@@ -24,7 +24,7 @@ export function parseProgress(raw:string|null):Progress {
     for(const {id} of achievements){const at=data.unlocked?.[id]?.unlockedAt;if(typeof at==='number'&&Number.isFinite(at)&&at>0)result.unlocked[id]={unlockedAt:at};}
     result.exploredProjects=PROJECTS_DATA.map(project=>project.id).filter(id=>Array.isArray(data.exploredProjects)&&data.exploredProjects.includes(id));
     result.discoveredSecrets=secretIds.filter(id=>Array.isArray(data.discoveredSecrets)&&data.discoveredSecrets.includes(id));
-    for(const key of ['dialogue','notifications','animations'] as const)if(typeof data.preferences?.[key]==='boolean')result.preferences[key]=data.preferences[key];
+    for(const key of ['dialogue','notifications','animations','guide'] as const)if(typeof data.preferences?.[key]==='boolean')result.preferences[key]=data.preferences[key];
     result.retro=data.retro===true && result.discoveredSecrets.some(id=>id==='konami'||id==='legacy');
   }catch{/* Corrupt or inaccessible storage never blocks rendering. */}
   return result;

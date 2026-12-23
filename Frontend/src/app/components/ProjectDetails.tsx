@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from "react";
 import NotFound from "../features/undocumented/NotFound";
 import { emit } from "../features/undocumented/events";
+import { guideContextSlug } from "../features/undocumented/bitGuideRegistry";
 import { Link, useParams } from "react-router";
 import { PROJECTS_DATA, type ProjectSection } from "./data/projectsData";
 import { PageHeading } from "./Editorial";
@@ -14,7 +15,7 @@ const demos = {
 };
 
 function DetailSection({ section }: { section: ProjectSection }) {
-  return <div className="detail-section">
+  return <div className="detail-section" data-bit-context={`project:section:${guideContextSlug(section.title)}`}>
     <h3>{section.title}</h3>
     <p>{section.body}</p>
     {section.items && <ul className="detail-highlights">
@@ -41,28 +42,28 @@ export default function ProjectDetails() {
         description={project.summary}
       />
       {Demo ? (
-        <div className="detail-image detail-demo">
+        <div className="detail-image detail-demo" data-bit-context="project:visual">
           {/* The static artwork stays in place until the demonstration has loaded. */}
           <Suspense fallback={artwork}><Demo /></Suspense>
         </div>
       ) : project.imageUrl?.startsWith("/") && (
-        <div className="detail-image">{artwork}</div>
+        <div className="detail-image" data-bit-context="project:visual">{artwork}</div>
       )}
-      <section className="project-overview section">
+      <section className="project-overview section" data-bit-context="project:overview">
         <p className="eyebrow">Overview / Engineering notes<br /><span className="project-status">{project.status}</span></p>
         <div>
           <h2>Behind the build.</h2>
           <p>{project.fullSummary}</p>
           {lead.map(section => <DetailSection key={section.title} section={section} />)}
           <h3>Technical approach</h3>
-          <ul className="detail-highlights">
+          <ul className="detail-highlights" data-bit-context="project:technical">
             {project.highlights.map((h) => (
               <li key={h}>{h.trim()}</li>
             ))}
           </ul>
           {rest.map(section => <DetailSection key={section.title} section={section} />)}
           {project.screenshots && <ProjectScreenshots project={project} />}
-          <div className="hero-actions">
+          <div className="hero-actions" data-bit-context="project:links">
             {project.releaseUrl && <a className="button" href={project.releaseUrl} target="_blank" rel="noreferrer">{project.releaseLabel ?? "Get release"} ↗</a>}
             {project.documentationUrl && <a className="text-link" href={project.documentationUrl} target="_blank" rel="noreferrer">Read documentation ↗</a>}
             {project.relatedLinks?.map(link => <a key={link.href} className="text-link" href={link.href} target="_blank" rel="noreferrer">{link.label} ↗</a>)}

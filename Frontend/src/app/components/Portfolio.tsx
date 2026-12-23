@@ -13,6 +13,7 @@ export default function Portfolio() {
       <section
         className="hero"
         id="introduction"
+        data-bit-context="intro"
         data-scroll-label="Introduction"
         tabIndex={-1}
       >
@@ -61,6 +62,7 @@ export default function Portfolio() {
       <section
         className="section"
         id="capabilities"
+        data-bit-context="capabilities"
         data-scroll-label="Capabilities"
         tabIndex={-1}
       >
@@ -79,6 +81,7 @@ export default function Portfolio() {
       <section
         className="about-preview section"
         id="about-me"
+        data-bit-context="about-me"
         data-scroll-label="About me"
         tabIndex={-1}
       >

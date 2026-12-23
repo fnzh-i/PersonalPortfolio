@@ -2,7 +2,7 @@ import type { Project } from "./projectsData";
 
 export function ProjectScreenshots({ project }: { project: Project }) {
   if (!project.screenshots?.length) return null;
-  return <div className="project-screenshots">
+  return <div className="project-screenshots" data-bit-context="project:gallery">
     <h3>Screenshots</h3>
     <p>Rendered from {project.title}’s own interface with demo content.</p>
     <ul>

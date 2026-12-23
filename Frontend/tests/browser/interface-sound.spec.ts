@@ -185,7 +185,10 @@ test('project covers tick once on entry; nested actions and dragging stay silent
   await page.mouse.move(heading!.x + 20, heading!.y + 10);
   await expect.poll(() => ticks(page)).toBe(before + 1);
   await page.waitForTimeout(100);
-  const link = await card.getByRole('link', { name: 'View Notako project' }).boundingBox();
+  // Use the committed active cover, not the old default project order.
+  // Keep the exact nested-link hover and drag assertions independent of titles.
+  const activeTitle = (await card.locator('h3').innerText()).trim();
+  const link = await card.getByRole('link', { name: `View ${activeTitle} project`, exact: true }).boundingBox();
   await page.mouse.move(link!.x + 20, link!.y + 10);
   expect(await ticks(page)).toBe(before + 1);
   const box = await card.locator('.project-visual').boundingBox();

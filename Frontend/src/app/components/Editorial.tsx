@@ -48,7 +48,7 @@ export function PageHeading({
   description: string;
 }) {
   return (
-    <header className="page-heading">
+    <header className="page-heading" data-bit-context="page-heading">
       <FluidText as="p" mode="block" className="eyebrow">
         {number} / {label}
       </FluidText>
@@ -64,6 +64,7 @@ export function Contact() {
   return (
     <section
       id="contact"
+      data-bit-context="contact"
       data-scroll-label="Contact"
       tabIndex={-1}
       className="contact-section container"
@@ -107,6 +108,7 @@ export function Experience() {
     <section
       className="experience section"
       id="experience"
+      data-bit-context="experience"
       data-scroll-label="Experience & education"
       tabIndex={-1}
       aria-labelledby="experience-title"
@@ -122,7 +124,7 @@ export function Experience() {
         </div>
       </div>
       <div className="timeline">
-        <article>
+        <article data-bit-context="experience:crowdsource">
           <FluidText as="p" mode="block" className="eyebrow">
             Sep — Dec 2026
             <br />
@@ -149,7 +151,7 @@ export function Experience() {
           </div>
           <BitAnchor id="experience-crowdsource" className="bit-experience-anchor"/>
         </article>
-        <article>
+        <article data-bit-context="experience:alphaexplora">
           <FluidText as="p" mode="block" className="eyebrow">
             Apr — Jul 2026
             <br />
@@ -175,7 +177,7 @@ export function Experience() {
           </div>
           <BitAnchor id="experience-alphaexplora" className="bit-experience-anchor"/>
         </article>
-        <article>
+        <article data-bit-context="experience:fullstack">
           <FluidText as="p" mode="block" className="eyebrow">2022 — Present</FluidText>
           <div>
             <FluidText as="h3" mode="word">Full-Stack Developer</FluidText>
@@ -186,7 +188,7 @@ export function Experience() {
           </div>
           <BitAnchor id="experience-fullstack" className="bit-experience-anchor"/>
         </article>
-        <article>
+        <article data-bit-context="experience:education">
           <FluidText as="p" mode="block" className="eyebrow">In progress</FluidText>
           <div>
             <FluidText as="h3" mode="word">Philippine Christian University–Manila</FluidText>

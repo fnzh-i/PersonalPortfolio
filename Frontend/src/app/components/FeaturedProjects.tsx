@@ -12,6 +12,7 @@ export function FeaturedProjects({
     <section
       className="section"
       id="selected-work"
+      data-bit-context="selected-work"
       data-scroll-label="Selected work"
       tabIndex={-1}
     >

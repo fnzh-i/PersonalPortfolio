@@ -45,7 +45,7 @@ export default function Projects({
           </button>
         ))}
       </div>
-      <section className="project-grid section" aria-label="Projects">
+      <section className="project-grid section" aria-label="Projects" data-bit-context="project-index">
         {filtered.map((project) => (
           <ProjectCard
             key={project.id}

@@ -1,6 +1,7 @@
 import FluidText from "./fluid/FluidText";
 import { PageHeading } from "./Editorial";
 import { stackCategories } from "./data/capabilities";
+import { guideContextSlug } from "../features/undocumented/bitGuideRegistry";
 export default function TechStack() {
   return (
     <div className="container">
@@ -13,9 +14,10 @@ export default function TechStack() {
       <section
         className="stack-grid section"
         aria-label="Technology categories"
+        data-bit-context="stack"
       >
         {stackCategories.map((category, index) => (
-          <article key={category.title}>
+          <article key={category.title} data-bit-context={`stack:${guideContextSlug(category.title)}`}>
             <FluidText as="p" mode="block" className="eyebrow">0{index + 1} / Toolkit</FluidText>
             <FluidText as="h2" mode="word">{category.title}</FluidText>
             <ul>

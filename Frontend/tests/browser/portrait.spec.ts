@@ -134,9 +134,10 @@ test("reduced motion keeps a neutral portrait and supports immediate hover feedb
 });
 
 test("touch retains the neutral halftone without downloading directional poses", async ({
-  browser,
+  browser, baseURL,
 }) => {
   const context = await browser.newContext({
+    baseURL,
     hasTouch: true,
     isMobile: true,
     viewport: { width: 390, height: 844 },
@@ -148,7 +149,7 @@ test("touch retains the neutral halftone without downloading directional poses",
       if (/\/portraits\/(?:up|down|left|right)/.test(request.url()))
         directionalRequests.push(request.url());
     });
-    await page.goto("http://127.0.0.1:5173/");
+    await page.goto("/");
     const media = page.locator(".hero-portrait-media");
     await media.tap();
     await expect(media).toHaveAttribute("data-pose", "default");

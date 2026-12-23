@@ -10,7 +10,7 @@ export default function About() {
         title="A curious mind. A builder at heart"
         description="Full Stack Software Engineer. Computer Science student. Based in the Philippines."
       />
-      <section className="about-profile section">
+      <section className="about-profile section" data-bit-context="profile">
         <figure className="portrait">
           <img
             src="https://avatars.githubusercontent.com/u/198473281?v=4"
@@ -54,7 +54,7 @@ export default function About() {
           </Link>
         </div>
       </section>
-      <section className="section">
+      <section className="section" data-bit-context="capabilities">
         <div className="section-heading">
           <div>
             <p className="eyebrow">Approach / End to end</p>

@@ -53,3 +53,28 @@ html[data-undocumented-open] .footer-tagline {visibility:hidden;}
 @media (max-width:600px) {.undocumented-dialog {width:calc(100vw - 16px);height:calc(100dvh - 32px);border-radius:12px;}.undocumented-dialog>header {padding:12px;}.terminal-output {padding:16px;}.terminal-input {margin:0 12px;gap:4px;flex-wrap:wrap;}.terminal-input input {width:80px;}.terminal-help {margin:10px 12px;}.secret-collection {padding:16px;}.bit-dialogue {max-width:210px;font-size:11px;}.achievement-toast {right:16px;bottom:16px;}}
 @media (pointer:coarse) {.bit-discovery-toggle {width:36px;height:36px;}}
 @media (prefers-reduced-motion:reduce) {.undocumented-dialog[open],.bit-dialogue,.achievement-toast {animation:none;}.bit-discovery-toggle {transition:none;}}
+
+/* BIT's guide is opt-in on activation, using the same visual language as discoveries. */
+.bit-guide-trigger {position:absolute;left:0;bottom:0;width:27px;height:27px;border:1px solid var(--subtle-border);border-radius:50%;background:var(--background);color:var(--muted);font:600 12px var(--font-mono);cursor:pointer;pointer-events:auto;z-index:1;}
+.bit-guide-trigger:hover,.bit-guide-trigger:focus-visible {color:var(--foreground);border-color:var(--accent);outline-offset:2px;}
+.bit-companion:not([data-travel="resting"]) .bit-guide-trigger {visibility:hidden;pointer-events:none;}
+.bit-guide-surface {width:min(440px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 32px);inset:0;margin:auto;}
+.bit-guide-content {padding:20px;overflow:auto;min-height:0;}
+.bit-guide-answer {border:1px solid var(--subtle-border);border-radius:12px;padding:14px;white-space:normal;overflow-wrap:anywhere;font-size:13px;line-height:1.65;}
+.bit-guide-actions {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center;}
+.bit-guide-actions button[aria-pressed="true"] {border-color:var(--accent);}
+.bit-guide-actions button:disabled {opacity:.5;cursor:default;}
+.bit-guide-content .secret-preferences {margin-bottom:0;}
+.bit-dialogue[data-side="below"]::after {bottom:auto;top:-4px;border:0;border-left:1px solid var(--subtle-border);border-top:1px solid var(--subtle-border);}
+.bit-dialogue[data-side="left"]::after {left:auto;right:-4px;bottom:50%;border:0;border-top:1px solid var(--subtle-border);border-right:1px solid var(--subtle-border);}
+.bit-dialogue[data-side="right"]::after {left:-4px;bottom:50%;border:0;border-bottom:1px solid var(--subtle-border);border-left:1px solid var(--subtle-border);}
+.bit-motion-viewport:has(svg[data-motion="reduced"]) .bit-dialogue {animation:none;}
+@media(pointer:coarse){.bit-guide-trigger{width:32px;height:32px;}}
+@media(max-width:600px){.bit-guide-content{padding:14px;}.bit-guide-surface{height:fit-content;}}
+
+.bit-dialogue::after {left:var(--bit-bubble-arrow-x,18px);}
+.bit-dialogue[data-side="left"]::after,.bit-dialogue[data-side="right"]::after {bottom:auto;top:var(--bit-bubble-arrow-y,50%);}
+.bit-dialogue[data-side="left"]::after{left:auto;}
+.bit-dialogue[data-side="right"]::after{left:-4px;}
+
+.bit-discovery-menu[data-side="below"] {bottom:auto;top:34px;}

@@ -49,6 +49,7 @@ export default function GitHubActivity() {
     <section
       className="section"
       id="github-activity"
+      data-bit-context="github-activity"
       data-scroll-label="GitHub activity"
       tabIndex={-1}
       aria-labelledby="activity-title"

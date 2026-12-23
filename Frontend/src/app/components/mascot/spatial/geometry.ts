@@ -3,7 +3,7 @@ export type NavigationMode='locked'|'preferred'|'dynamic'|'fallback';
 export type Candidate={point:Point;size:number;score:number;source:'anchor'|'dynamic'|'current'};
 export const spatialConfig={cell:20,dwellMs:10000,exploreMs:30000,improvement:1.15,clearance:12};
 export function policy(id:string):NavigationMode {
-  return (id==='selected-work-home'||id==='portrait')?'locked':id.startsWith('experience-')?'dynamic':'preferred';
+  return (id==='selected-work-home'||id==='portrait')?'locked':(id.startsWith('experience-')||id.startsWith('context:'))?'dynamic':'preferred';
 }
 export function sizes(width:number,id:string):number[]{
   if(id==='selected-work-home')return [width<=600?64:80];

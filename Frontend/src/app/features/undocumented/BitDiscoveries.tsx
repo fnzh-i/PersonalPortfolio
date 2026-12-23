@@ -19,7 +19,21 @@ export default function BitDiscoveries(){
     return()=>{document.removeEventListener('click',press);document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',pointer);document.removeEventListener('focusin',focus);if(companion)delete companion.dataset.keyboardFocus;};
   },[]);
   const [open,setOpen]=useState(false);const root=useRef<HTMLDivElement>(null);
-  useEffect(()=>{if(!open)return;const dismiss=(e:PointerEvent)=>{if(!root.current?.contains(e.target as Node))setOpen(false);};document.addEventListener('pointerdown',dismiss);return()=>document.removeEventListener('pointerdown',dismiss);},[open]);
+  useEffect(()=>{
+    if(!open)return;
+    const place=()=>{
+      const popover=root.current?.querySelector<HTMLElement>('.bit-discovery-menu');if(!popover)return;
+      popover.style.removeProperty('transform');popover.dataset.side='above';
+      const header=(document.querySelector('.nav-bar')??document.querySelector('.site-header'))?.getBoundingClientRect().bottom??0;
+      if(popover.getBoundingClientRect().top<header+8)popover.dataset.side='below';
+      const r=popover.getBoundingClientRect(),dx=Math.max(8-r.left,Math.min(0,innerWidth-r.right-8));
+      if(dx)popover.style.transform='translateX('+dx+'px)';
+    };
+    const frame=requestAnimationFrame(place);
+    const dismiss=(e:PointerEvent)=>{if(!root.current?.contains(e.target as Node))setOpen(false);};
+    document.addEventListener('pointerdown',dismiss);window.addEventListener('resize',place);window.addEventListener('scroll',place,{passive:true});
+    return()=>{cancelAnimationFrame(frame);document.removeEventListener('pointerdown',dismiss);window.removeEventListener('resize',place);window.removeEventListener('scroll',place);};
+  },[open]);
   if(!revealed)return null;
   return <div ref={root} className="bit-discoveries" onKeyDown={e=>{if(e.key==='Escape'){setOpen(false);root.current?.querySelector('button')?.focus();}}}>
     <button type="button" className="bit-discovery-toggle" aria-label="BIT discoveries" aria-expanded={open} onClick={()=>setOpen(value=>!value)}>···</button>

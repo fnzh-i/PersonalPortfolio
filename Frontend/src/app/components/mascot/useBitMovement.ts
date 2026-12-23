@@ -1,44 +1,60 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { activeSectionAt } from '../../hooks/useActiveSection';
-import { anchorPoint, AnchorStability, bitAnchors, bitNavigation, chooseAnchor, type BitAnchorId } from './bitAnchors';
+import { anchorPoint, AnchorStability, bitAnchors, anchorDecision, type BitAnchorId } from './bitAnchors';
 import { BitJump, jumpCurve, neutralLocomotion, type Locomotion } from './bitJump';
 import type { Box, Curve, Point } from './bitMovement';
+import { achievementStore } from '../../features/undocumented/achievements';
+import type { Expression } from './bitEngine';
 import type { BitHandle } from './BitMascot';
 import { clip, destinations, envelope, occupancy, policy, safe, sizes, spatialConfig, trajectorySafe, type Candidate } from './spatial/geometry';
 import { box, scanSpatialMap, type SpatialMap } from './spatial/scanner';
 import type { SpatialDebugFrame } from './spatial/BitSpatialDebugOverlay';
 
-type Zone={id:BitAnchorId;sectionId:string;expression:typeof bitAnchors[number]['expression'];element:HTMLElement;region:HTMLElement};
+type Zone={id:BitAnchorId;sectionId:string;expression:Expression;element:HTMLElement;region:HTMLElement};
 export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathname:string,disabled:boolean,paused:boolean,locomotionRef:RefObject<Locomotion>,handleRef:RefObject<BitHandle|null>){
   const retained=useRef<Point>({x:0,y:0});
   useEffect(()=>{
     const element=ref.current;if(!element||disabled)return;
     const viewport=element.parentElement!,media=matchMedia('(prefers-reduced-motion: reduce)'),jump=new BitJump(retained.current),stability=new AnchorStability();
-    let zones:Zone[]=[],map:SpatialMap|null=null,dirty=true,disposed=false,initialized=false,frame=0,scheduled=0,timer=0,autonomous=false;
+    let zones:Zone[]=[],map:SpatialMap|null=null,dirty=true,disposed=false,initialized=false,frame=0,scheduled=0,computeTimer=0,stabilityTimer=0,uncertaintyTimer=0,autonomous=false;
     let activeId:BitAnchorId|null=null,reading:string|null=null,size=80,lastMove=-Infinity,lastInput=performance.now(),lastCompute=-Infinity,reason='mount';
     let debugSize:number|null=null,debugCandidate:number|null=null;
     let attachment:{region:HTMLElement;dx:number;dy:number}|null=null;
+    let fast=false,settled=true,uncertainSince:number|null=null,uncertain=false;
+    let layoutDirty=true;
+    let preference=achievementStore.state.preferences.animations;
     const visited:Point[]=[],observed=new Set<HTMLElement>();
-    const reduced=()=>paused||media.matches;
+    const reduced=()=>paused||media.matches||!preference;
     const obstacles=(id:BitAnchorId|null=activeId)=>map?[...map.hard.filter(b=>id!=='portrait'||!map!.perch.includes(b)),...map.restricted]:[];
     const reset=()=>{cancelAnimationFrame(frame);frame=0;jump.rest(jump.position);locomotionRef.current=neutralLocomotion();element.dataset.travel='resting';element.dataset.jumpPhase='resting';};
-    const hide=()=>{reset();element.style.visibility='hidden';element.dataset.holding='true';attachment=null;initialized=false;};
+    const setUncertain=(active:boolean)=>{
+      if(active===uncertain)return;uncertain=active;element.dataset.anchorUncertain=String(active);
+      document.dispatchEvent(new CustomEvent('bit:anchor-uncertain',{detail:{active}}));
+    };
+    const clearUncertainty=()=>{clearTimeout(uncertaintyTimer);uncertaintyTimer=0;uncertainSince=null;setUncertain(false);};
+    const hide=()=>{reset();clearUncertainty();element.style.visibility='hidden';element.dataset.holding='true';attachment=null;initialized=false;activeId=null;};
     const draw=()=>{
       element.style.transform=`translate3d(${jump.position.x}px,${jump.position.y}px,0)`;
       element.style.visibility='visible';element.style.opacity='1';
       element.dataset.jumpPhase=jump.phase;element.dataset.travel=jump.phase==='resting'?'resting':'jumping';
     };
-    const context=()=>{const expression=zones.find(z=>z.id===activeId)?.expression;if(expression&&expression!=='idle')handleRef.current?.context(expression,1100);};
+    const context=()=>{if(!activeId||element.dataset.holding==='true'||fast||uncertain)return;const expression=zones.find(z=>z.id===activeId)?.expression;if(expression&&expression!=='idle')handleRef.current?.context(expression,1100);};
     const animate=(now:number)=>{
       frame=0;if(disposed||document.hidden)return;
       // Geometry is refreshed by events, never scanned in the animation loop.
       if(dirty)schedule();
-      locomotionRef.current=jump.sample(now);draw();
+      locomotionRef.current=jump.sample(now);
+      // A route may become invalid after scrolling, resizing or a modal mutation.
+      // Overflight allows ordinary content, never restricted regions or unsafe viewport bounds.
+      const airborne=jump.phase==='airborne'||jump.phase==='observing'||jump.phase==='anticipating';
+      const valid=map&&!map.blocked&&safe(jump.position,size,map.viewport,airborne&&element.dataset.pathValidated==='overflight'?map.restricted:obstacles());
+      if(!valid){hide();schedule();return;}
+      draw();
       if(jump.phase==='resting'){context();schedule();}else frame=requestAnimationFrame(animate);
     };
     const measure=()=>{
       const start=performance.now();
-      zones=bitAnchors.flatMap(def=>{
+      if(layoutDirty){zones=bitAnchors.flatMap<Zone>(def=>{
         const anchor=document.querySelector<HTMLElement>(`[data-bit-anchor="${def.id}"]`),section=document.getElementById(def.sectionId);
         if(!anchor||!section)return [];
         if(def.id==='technical-capabilities-heading'){
@@ -52,6 +68,19 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         if(!observed.has(region)){resize.observe(region);intersection.observe(region);observed.add(region);}
         return [{...def,element:anchor,region}];
       });
+      if(pathname!=='/'){
+        const seen=new Set<string>();
+        for(const marker of document.querySelectorAll<HTMLElement>('#main-content [data-bit-context]')){
+          const key=(marker.dataset.bitContext||marker.id).trim();
+          if(!key||seen.has(key)||marker.closest('[hidden],[inert],[data-bit-restricted]'))continue;
+          seen.add(key);
+          const section=marker.closest<HTMLElement>('[data-scroll-label][id]')??marker;
+          if(!observed.has(marker)){resize.observe(marker);intersection.observe(marker);observed.add(marker);}
+          zones.push({id:`context:${key}`,sectionId:section.id||key,expression:'curious',element:marker,region:marker});
+        }
+      }
+      for(const old of observed)if(!old.isConnected||!zones.some(z=>z.region===old)){resize.unobserve(old);intersection.unobserve(old);observed.delete(old);}
+      layoutDirty=false;}
       map=scanSpatialMap();dirty=false;
       element.dataset.scanMs=(performance.now()-start).toFixed(2);
     };
@@ -72,20 +101,64 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       const sections=[...document.querySelectorAll<HTMLElement>('[data-scroll-label]')].map(s=>({id:s.id,top:box(s).y+scrollY}));
       reading=activeSectionAt(sections,scrollY,innerHeight,document.documentElement.scrollHeight,available.y,reading);
       element.dataset.readingSection=reading??pathname;
-      const next=chooseAnchor(visible,innerHeight,available.y,activeId),id=stability.update(next,now,!initialized||reduced());
-      if(next!==id){clearTimeout(timer);timer=window.setTimeout(schedule,bitNavigation.stabilityMs+5);}
-      const zone=zones.find(z=>z.id===id),obs=obstacles(zone?.id??null);element.dataset.requestedPlacement=zone?.id??'route-heading';
+      // Secondary semantic regions only compete when an explicit anchor is not eligible.
+      const explicit=visible.filter(z=>!z.id.startsWith('context:'));
+      const explicitDecision=anchorDecision(explicit,innerHeight,available.y,stability.active);
+      const semantic=visible.filter(z=>z.id.startsWith('context:'));
+      const line=available.y+(innerHeight-available.y)*.45;
+      // Nested context markers are not independent competing anchors. Prefer a
+      // readable child at the activation line over its containing section.
+      const specific=semantic.filter(z=>!semantic.some(child=>child!==z&&z.region.contains(child.region)&&child.enabled&&child.regionBounds.y<=line&&child.regionBounds.y+child.regionBounds.height>=line));
+      const decision=explicitDecision.id?explicitDecision:anchorDecision(specific,innerHeight,available.y,stability.active);
+      const next=decision.id;
+      const ambiguous=initialized&&!fast&&!reduced()&&decision.ambiguous;
+      if(ambiguous){
+        uncertainSince??=now;
+        if(now-uncertainSince>=220)setUncertain(true);
+        else if(!uncertaintyTimer)uncertaintyTimer=window.setTimeout(()=>{uncertaintyTimer=0;schedule();},Math.max(1,220-(now-uncertainSince)));
+      }else clearUncertainty();
+      const id=fast?stability.active:stability.update(ambiguous&&stability.active?stability.active:next,now,!initialized||reduced());
+      clearTimeout(stabilityTimer);stabilityTimer=0;
+      if(!fast&&stability.pending)stabilityTimer=window.setTimeout(()=>{stabilityTimer=0;schedule();},stability.nextWake(now)+5);
+      const requested=zones.find(z=>z.id===next),holdingIntent=fast||ambiguous;
+      element.dataset.requestedPlacement=requested?.id??'route-heading';
+      element.dataset.scrollFast=String(fast);
+      const focusHeld=element.contains(document.activeElement);
+      // Focus is an intentional interaction, not an ambiguous destination.
+      // Preserve an existing safe perch (including the approved portrait surface)
+      // so the discovery/guide trigger and its keyboard focus don't move.
+      if(focusHeld&&initialized&&jump.phase==='resting'&&safe(jump.position,size,available,obstacles(activeId))){
+        draw();return;
+      }
+      const zone=holdingIntent||focusHeld&&initialized?undefined:zones.find(z=>z.id===id);
+      const obs=obstacles(zone?.id??null);
+      if(requested?.region.hasAttribute('data-bit-restricted')){hide();return;}
       if(zone?.region.hasAttribute('data-bit-restricted')){hide();return;}
-      let region=clip(zone?box(zone.region):box(document.querySelector('.page-heading')??document.getElementById('main-content')!),available);
+      let region=holdingIntent||focusHeld&&initialized?available:clip(zone?box(zone.region):box(document.querySelector('.page-heading')??document.getElementById('main-content')!),available);
       const mode=zone?policy(zone.id):'fallback',same=zone?.id===activeId;
       const preferred=zone?anchorPoint(box(zone.element),sizes(innerWidth,zone.id)[0]):{x:region.x+region.width-100,y:region.y+24};
       let grid=occupancy(region,map.hard,spatialConfig.cell,map.restricted,zone?[box(zone.element)]:[]);
-      let selected:Candidate|null=null,candidates:Candidate[]=[],holdingFallback=false;
+      let selected:Candidate|null=null,candidates:Candidate[]=[],holdingFallback=holdingIntent||focusHeld&&initialized;
       const allowed=sizes(innerWidth,zone?.id??'route');
       if(import.meta.env.DEV&&debugSize&&mode!=='locked'&&allowed.includes(debugSize))allowed.splice(0,allowed.indexOf(debugSize));
       // Retain a safe chosen size until it becomes invalid; avoid resize oscillation.
       if(same&&!debugSize&&allowed.includes(size)){allowed.splice(allowed.indexOf(size),1);allowed.unshift(size);}
-      for(const proposedSize of allowed){
+      // Hold the live presentation or its already validated destination during
+      // ambiguous/fast intervals, without pretending that it is an anchor.
+      if(holdingFallback){
+        if(jump.phase!=='resting')locomotionRef.current=jump.sample(now);
+        if(initialized&&safe(jump.position,size,available,obs))selected={point:{...jump.position},size,score:1,source:'current'};
+        else if(initialized&&safe(jump.target,size,available,obs))selected={point:{...jump.target},size,score:1,source:'current'};
+      }
+      // An attached perch follows only after checking current, refreshed geometry.
+      if(!holdingFallback&&same&&attachment&&jump.phase==='resting'&&zone&&attachment.region===zone.region&&(!explore||!settled)&&debugCandidate===null&&!debugSize){
+        const b=box(attachment.region),point=mode==='locked'?anchorPoint(box(zone.element),size):{x:b.x+attachment.dx,y:b.y+attachment.dy};
+        const travel=Math.hypot(point.x-jump.position.x,point.y-jump.position.y);
+        if(travel>.5&&travel<=24&&safe(point,size,region,obs)){
+          jump.rest(point);draw();selected={point,size,score:1,source:'current'};
+        }
+      }
+      for(const proposedSize of selected?[]:allowed){
         const point=zone?anchorPoint(box(zone.element),proposedSize):preferred;
         if(mode!=='dynamic'&&safe(point,proposedSize,region,obs)){selected={point,size:proposedSize,score:1,source:'anchor'};break;}
         if(mode==='locked')break;
@@ -94,7 +167,7 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       }
       if(!selected&&zone&&mode!=='locked'){
         // Dense mobile rows share a responsive fallback in their own section.
-        const section=document.getElementById(zone.sectionId);
+        const section=zone.id.startsWith('context:')?(zone.region.parentElement?.closest<HTMLElement>('[data-bit-context]')??document.getElementById(zone.sectionId)):document.getElementById(zone.sectionId);
         if(section&&section!==zone.region){
           region=clip(box(section),available);grid=occupancy(region,map.hard,spatialConfig.cell,map.restricted);
           for(const proposedSize of allowed){
@@ -130,20 +203,30 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
       if(!selected){
         // An offscreen anchor is not a request to disappear. Keep the live pose
         // through section hysteresis only while clear; dense content hides it safely.
-        if(initialized&&safe(jump.position,size,available,obs)){if(jump.phase==='resting')locomotionRef.current=neutralLocomotion();draw();element.dataset.holding='true';element.dataset.travel='jumping';if(jump.phase!=='resting'&&!frame)frame=requestAnimationFrame(animate);}
+        if(initialized&&safe(jump.position,size,available,obs)){reset();draw();activeId=null;attachment=null;element.dataset.holding='true';element.dataset.placement='holding';}
         else hide();
         debug(zone,region,grid,candidates,null,[],[],now);return;
       }
-      const target=selected.point,newSize=selected.size;
-      const unchanged=initialized&&same&&size===newSize&&Math.hypot(target.x-jump.target.x,target.y-jump.target.y)<1;
-      if(unchanged){
+      const target=selected.point,newSize=selected.size,placedId=holdingFallback?null:zone?.id??null;
+      if(holdingFallback&&selected.source==='current'&&Math.hypot(target.x-jump.position.x,target.y-jump.position.y)<1){
+        reset();activeId=null;attachment=null;draw();element.dataset.placement='holding';element.dataset.holding='true';element.dataset.navigationMode='fallback';
+        debug(zone,region,grid,candidates,selected,[],[],now);return;
+      }
+      // Ignore small target drift during flight unless the old landing is no
+      // longer safe. On settled geometry exact locked-anchor offsets still win.
+      const distanceToTarget=Math.hypot(target.x-jump.target.x,target.y-jump.target.y);
+      const samePlacement=placedId===activeId&&element.dataset.holding===String(holdingFallback);
+      const unchanged=initialized&&samePlacement&&size===newSize&&(distanceToTarget<1||!reduced()&&jump.phase!=='resting'&&distanceToTarget<8&&safe(jump.target,size,region,obs));
+      if(unchanged&&(!reduced()||jump.phase==='resting')){
         if(jump.phase!=='resting'){if(!frame)frame=requestAnimationFrame(animate);}else draw();
         element.dataset.holding=String(holdingFallback);
         debug(zone,region,grid,candidates,selected,jump.curves,[],now);return;
       }
       // Sample presentation state before redirecting; never restart at the old anchor.
       if(jump.phase!=='resting')locomotionRef.current=jump.sample(now);
-      const distance=Math.hypot(target.x-jump.position.x,target.y-jump.position.y),duration=Math.max(350,Math.min(650,300+distance*.35));
+      const distance=Math.hypot(target.x-jump.position.x,target.y-jump.position.y);
+      const retarget=samePlacement&&jump.phase!=='resting';
+      const duration=retarget?jump.retargetDuration(now):Math.max(350,Math.min(650,300+distance*.35));
       const routes=[1,.55,.2,0,-.5].map(h=>jumpCurve(jump.position,target,jump.velocity,duration,Math.min(110,Math.max(24,distance*.22))*h));
       const rejected=routes.filter(c=>!trajectorySafe(c,Math.max(size,newSize),available,obs));
       let route=routes.find(c=>!rejected.includes(c));
@@ -156,59 +239,70 @@ export default function useBitMovement(ref:RefObject<HTMLDivElement|null>,pathna
         curve.c1=bound(curve.c1);curve.c2=bound(curve.c2);
         if(trajectorySafe(curve,newSize,available,map.restricted))route=curve;
       }
-      if(initialized&&!reduced()&&!route){element.dataset.pathValidated='blocked';draw();return;}
-      cancelAnimationFrame(frame);frame=0;activeId=zone?.id??null;
+      if(initialized&&!reduced()&&!route){
+        // If the source still fits, retain it rather than teleport across a
+        // restricted corridor. If resize made it impossible, use safe recovery.
+        if(safe(jump.position,size,available,obs)){
+          reset();activeId=null;attachment=null;element.dataset.pathValidated='blocked';element.dataset.holding='true';element.dataset.placement='holding';draw();return;
+        }
+        if(safe(jump.position,size,available,map.restricted)){hide();return;}
+      }
+      cancelAnimationFrame(frame);frame=0;activeId=placedId;
       element.dataset.resizing=same&&jump.phase==='resting'&&safe(target,Math.max(size,newSize),region,obs)?'smooth':'direct';size=newSize;
       element.dataset.pathValidated=collisionClear?'true':route?'overflight':'direct';
-      element.style.setProperty('--bit-size',`${size}px`);element.dataset.placement=zone?.id??'route-heading';element.dataset.section=zone?.sectionId??pathname;element.dataset.navigationMode=mode;element.dataset.holding=String(holdingFallback);element.dataset.contextual='true';
+      element.style.setProperty('--bit-size',`${size}px`);element.dataset.placement=holdingFallback?'holding':zone?.id??'route-heading';element.dataset.section=zone?.sectionId??pathname;element.dataset.navigationMode=holdingFallback?'fallback':mode;element.dataset.holding=String(holdingFallback);element.dataset.contextual='true';
       attachment=zone&&!holdingFallback?{region:zone.region,dx:target.x-box(zone.region).x,dy:target.y-box(zone.region).y}:null;
       // No unsafe animation fallback: use a brief fade for a safe direct relocation.
       if(!initialized||reduced()||!route||distance<1){
         reset();jump.rest(target);draw();context();
       }else{
         handleRef.current?.look(Math.sign(target.x-jump.position.x));
-        if(same&&jump.phase!=='resting'){jump.retarget(target,now);jump.curves=[route!];jump.curve=route!;}else jump.start(target,now,{},route);
+        if(retarget){jump.retarget(target,now,route!);}else jump.start(target,now,{},route);
         draw();frame=requestAnimationFrame(animate);
       }
       initialized=true;lastMove=now;visited.push({...target});if(visited.length>8)visited.shift();
       debug(zone,region,grid,candidates,selected,route?[route]:[],rejected,now);
     };
     function schedule(){
-      if(disposed||document.hidden||scheduled)return;
-      scheduled=requestAnimationFrame(()=>{scheduled=0;const remaining=60-(performance.now()-lastCompute);if(remaining>0){clearTimeout(timer);timer=window.setTimeout(schedule,remaining);return;}place();});
+      if(disposed||document.hidden||scheduled||computeTimer)return;
+      scheduled=requestAnimationFrame(()=>{scheduled=0;const remaining=60-(performance.now()-lastCompute);if(remaining>0){computeTimer=window.setTimeout(()=>{computeTimer=0;schedule();},remaining);return;}place();});
     }
-    const invalidate=(event?:Event)=>{reason=event?.type??'layout';dirty=true;schedule();};
+    const invalidate=(event?:Event)=>{reason=event?.type??'layout';dirty=true;layoutDirty=true;schedule();};
     const scroll=()=>{
-      lastInput=performance.now();reason='scroll';
-      if(attachment&&jump.phase==='resting'&&map){
-        const b=box(attachment.region),target={x:b.x+attachment.dx,y:b.y+attachment.dy};
-        // Follow a still-visible perch without sending the source offscreen.
-        if(safe(target,size,map.viewport,[])){jump.rest(target);draw();}
-      }
-      invalidate();
+      lastInput=performance.now();reason='scroll';dirty=true;schedule();
     };
+    const scrollState=(event:Event)=>{
+      const detail=(event as CustomEvent<{fast:boolean;settled:boolean;direction:number}>).detail;
+      if(!detail)return;
+      const holdFast=detail.fast||(fast&&!detail.settled);
+      const changed=fast!==holdFast||settled!==detail.settled;
+      fast=holdFast;settled=detail.settled;
+      if(changed){dirty=true;schedule();}
+    };
+    const preferenceChanged=()=>{const next=achievementStore.state.preferences.animations;if(next!==preference){preference=next;invalidate();}};
+    const unsubscribe=achievementStore.subscribe(preferenceChanged);
     const input=()=>{lastInput=performance.now();};
     const debugSelection=(event:Event)=>{if(import.meta.env.DEV){debugCandidate=Number((event as CustomEvent).detail);invalidate();}};
     const debugSizing=(event:Event)=>{if(import.meta.env.DEV){debugSize=Number((event as CustomEvent).detail)||null;invalidate();}};
     const visibility=()=>{reset();if(!document.hidden)invalidate();};
-    const intersection=new IntersectionObserver(()=>invalidate(),{threshold:[0,.25,.5,1]});
+    const intersection=new IntersectionObserver(()=>{dirty=true;schedule();},{threshold:[0,.25,.5,1]});
     const resize=new ResizeObserver(()=>invalidate());
     const mutation=new MutationObserver(records=>{
       if(records.some(r=>!(r.target instanceof Element&&r.target.closest('.bit-motion-viewport,.bit-spatial-debug'))))invalidate();
     });
-    const root=document.getElementById('main-content');if(root){resize.observe(root);mutation.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','aria-expanded','data-dragging','data-bit-obstacle','data-bit-restricted']});}
+    const root=document.getElementById('main-content');if(root){resize.observe(root);mutation.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','aria-expanded','aria-hidden','inert','data-dragging','data-bit-context','data-bit-obstacle','data-bit-restricted']});}
     const contact=document.getElementById('contact');if(contact&&!root?.contains(contact))mutation.observe(contact,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','data-bit-obstacle','data-bit-restricted']});
     mutation.observe(document.body,{childList:true});
     const nav=document.querySelector('.site-header');if(nav)mutation.observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden','aria-expanded']});
     viewport.style.inset='0';viewport.style.overflow='visible';
     window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',invalidate);window.visualViewport?.addEventListener('resize',invalidate);window.visualViewport?.addEventListener('scroll',invalidate);
-    document.addEventListener('visibilitychange',visibility);document.addEventListener('pointerdown',input);document.addEventListener('keydown',input);document.addEventListener('bit:project',invalidate);document.addEventListener('bit:spatial-refresh',invalidate);document.addEventListener('bit:spatial-size',debugSizing);document.addEventListener('bit:spatial-select',debugSelection);document.addEventListener('toggle',invalidate,true);media.addEventListener('change',invalidate);document.fonts.addEventListener('loadingdone',invalidate);
+    document.addEventListener('bit:scroll-state',scrollState);document.addEventListener('focusout',invalidate);document.addEventListener('visibilitychange',visibility);document.addEventListener('pointerdown',input);document.addEventListener('keydown',input);document.addEventListener('bit:project',invalidate);document.addEventListener('bit:spatial-refresh',invalidate);document.addEventListener('bit:spatial-size',debugSizing);document.addEventListener('bit:spatial-select',debugSelection);document.addEventListener('toggle',invalidate,true);media.addEventListener('change',invalidate);document.fonts.addEventListener('loadingdone',invalidate);
     void document.fonts.ready.then(()=>{if(!disposed)invalidate();});
     const exploration=window.setInterval(()=>{if(!document.hidden&&!reduced()){autonomous=true;schedule();}},spatialConfig.exploreMs);
     place();
     return()=>{
-      retained.current={...jump.position};disposed=true;reset();cancelAnimationFrame(scheduled);clearTimeout(timer);clearInterval(exploration);intersection.disconnect();resize.disconnect();mutation.disconnect();
-      window.removeEventListener('scroll',scroll);window.removeEventListener('resize',invalidate);window.visualViewport?.removeEventListener('resize',invalidate);window.visualViewport?.removeEventListener('scroll',invalidate);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('pointerdown',input);document.removeEventListener('keydown',input);document.removeEventListener('bit:project',invalidate);document.removeEventListener('bit:spatial-refresh',invalidate);document.removeEventListener('bit:spatial-size',debugSizing);document.removeEventListener('bit:spatial-select',debugSelection);document.removeEventListener('toggle',invalidate,true);media.removeEventListener('change',invalidate);document.fonts.removeEventListener('loadingdone',invalidate);
+      retained.current={...jump.position};disposed=true;reset();cancelAnimationFrame(scheduled);clearTimeout(computeTimer);clearTimeout(stabilityTimer);clearUncertainty();unsubscribe();clearInterval(exploration);intersection.disconnect();resize.disconnect();mutation.disconnect();
+      window.removeEventListener('scroll',scroll);window.removeEventListener('resize',invalidate);window.visualViewport?.removeEventListener('resize',invalidate);window.visualViewport?.removeEventListener('scroll',invalidate);document.removeEventListener('bit:scroll-state',scrollState);document.removeEventListener('focusout',invalidate);document.removeEventListener('visibilitychange',visibility);document.removeEventListener('pointerdown',input);document.removeEventListener('keydown',input);document.removeEventListener('bit:project',invalidate);document.removeEventListener('bit:spatial-refresh',invalidate);document.removeEventListener('bit:spatial-size',debugSizing);document.removeEventListener('bit:spatial-select',debugSelection);document.removeEventListener('toggle',invalidate,true);media.removeEventListener('change',invalidate);document.fonts.removeEventListener('loadingdone',invalidate);
     };
   },[ref,pathname,disabled,paused,locomotionRef,handleRef]);
 }
